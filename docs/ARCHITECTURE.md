@@ -148,8 +148,8 @@ Tool folders (`src/lib/tools/<slug>/`, route `/<slug>`):
 | `tokenizer`               | Tokens and byte-pair encoding              | `state.ts` (the slide 9 and 10 texts), `presets.ts` (with the corpus text), `view.ts` (tiles, pair-count rows, the slide 10 table, vocabulary per step, piece counts), `describe.ts` (merge sentences, tie rules), `content.ts` (slide 9 split and table, slide 11 rules of thumb, questions)                                                                                                                                                                                                                                                                                                          |
 | `attention`               | Attention and the transformer block        | `state.ts` (the slide 18 input, the slide 20 sentence, matrix view, block part), `presets.ts`, `view.ts` (single-query run, sentence tokens, the masked matrix with invented vectors, mask counts), `describe.ts` (step and matrix-row sentences), `content.ts` (slides 15–17, 25–27, 37, 41–43, 67, questions)                                                                                                                                                                                                                                                                                        |
 | `mdp`                     | Markov decision processes                  | `view.ts` (value or policy iteration run, per-step values and arrows, inspected backup, slide 11 policies), `describe.ts` (step sentences, backups in the slide 22 arithmetic), `bellman-tree.ts` (slide 17 tree layout), `corridor-view.ts` (per-sweep corridor backups), `discount-view.ts` (return formula), `plan.ts` (typed plans), `format.ts`, `content.ts` (slides 3–26 notes and questions), `presets.ts`, `state.ts`                                                                                                                                                                         |
-| `q-learning`              | Q-learning                                 | `view.ts` (problem MDP, run, per-step Q table and policy, experience log rows, episode jumps, policy comparison), `describe.ts`, `bandit-view.ts` (slide 30 machines and simulations), `format.ts`, `content.ts` (slides 3–5, 27–39 and 62: tables, notes, questions), `presets.ts`, `state.ts`                                                                                                                                                                                                                                                                                                        |
-| `rlhf`                    | Reinforcement learning for language models | `view.ts` (slide 44 episode, GRPO score text, chart scales and paths), `format.ts`, `content.ts` (slides 40–55 and 64–66: tables, notes, questions), `presets.ts`, `state.ts`                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `q-learning`              | Q-learning                                 | `view.ts` (problem MDP, run, per-step Q table and policy, experience log rows, episode jumps, policy comparison), `describe.ts`, `bandit-view.ts` (slide 30 machines and simulations), `format.ts`, `content.ts` (slides 3–5, 27–39, 55 and 62: tables, notes, questions), `presets.ts`, `state.ts`                                                                                                                                                                                                                                                                                                    |
+| `rlhf`                    | Reinforcement learning for language models | `view.ts` (slide 44 episode, GRPO score text, chart scales and paths), `format.ts`, `content.ts` (slides 36–55: tables, notes, questions), `presets.ts`, `state.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 A tool owns `src/routes/<slug>/`, `src/lib/tools/catalog/<slug>.ts`, and (if
 needed) `src/lib/tools/<slug>/`. Tools never edit each other's folders.
@@ -437,7 +437,8 @@ Deck ids `csp` ("CSP 3" below is its slide 3) and `csp-pm` ("AC 3").
 - Drawings: the backtracking tree (`WA=red` nodes below `{ }`) dashes untried consistent values
   (CSP 16–18) and crosses rejected ones; the domain table has a row per assignment on the path
   (CSP 32); the tree algorithm crosses out removed values and circles chosen ones (CSP 46).
-- n-queens: `csp` and `backtracking` use CSP 8's Qᵢ = column of the queen in row i (n = 4–8);
+- n-queens: `csp` and `backtracking` use CSP 8's Qᵢ = column of the queen in row i (`csp`'s n:
+  4–8; `backtracking` draws a board for Q1 … Qn with n = 4–12);
   `min-conflicts` uses the CSP 49 boards' column variables (`rows[c]`, row 1 at the top), with
   each square's conflicts and dashed lines between attacking queens. CSP 7's Xᵢⱼ is not offered.
 - Formulations: cryptarithms (CSP 9) have the letters in order of appearance and carries `X1,
@@ -503,8 +504,8 @@ Slide errors and gaps the tools state:
   values as typed; an atomic event is a full assignment, shown
   `Cavity = false ∧ Toothache = false`; n variables of d values give dⁿ atomic
   events, dⁿ − 1 independent numbers. Events print as propositions
-  (`W = Cloudy ∨ W = Snow`, `(Die1, Die2) ∈ {(5, 6), (6, 5)}`); a marginal
-  entry sums the typed entries (`0.8 + 0.1 = 0.9`).
+  (`Weather = Cloudy ∨ Weather = Snow`, `(Die1, Die2) ∈ {(5, 6), (6, 5)}`);
+  a marginal entry sums the typed entries (`0.8 + 0.1 = 0.9`).
 - **Rules** (slides 12, 19–29): `P(A ∨ B) = P(A) + P(B) − P(A ∧ B)`,
   `P(A | B) = P(A ∧ B) / P(B)`, the product and chain rules; independence is
   `P(x, y) = P(x) P(y)` for all values (given Z: each z with P(z) > 0). The
@@ -544,7 +545,7 @@ Slide errors and gaps the tools state:
   be 1 within 10⁻⁶; a missing event is a warning (0).
 - **Training documents** (`parseCorpus`): `class: text` per line; ≤ 100
   documents, 6 classes, 20,000 characters; diagnostics with spans; k is 0–10.
-- **Network text** (`parseNetwork`): `Name (S) | Parent, Parent: p₁ … p₂ₖ` per
+- **Network text** (`parseNetwork`): `Name (S) | Parent, Parent: p₁ … pₙ` (n = 2ᵏ) per
   line (short name, parents and CPT optional; slide 19's row order); names are
   words or `"quoted"`; `at: Name x y` positions count when every node has one.
   ≤ 20 nodes, 6 parents, 8,000 characters; diagnostics with spans (a cycle is
@@ -560,11 +561,12 @@ Defaults where the slides are silent:
   factor keeps the smallest parent set, ties to the first in the ordering.
 - **Population**: the lcm of the denominators of P(h), P(h) P(e | h) and P(¬h)
   P(e | ¬h), × 10 until ≥ 100 (wedding 730, screening 12,500); above 10⁷, the
-  smallest 10ᵏ ≥ 100 with N·min(P(h), P(¬h)) ≥ 10.
+  smallest 10ᵏ ≥ 100 with N·min(P(h), P(¬h)) ≥ 10, at most 10⁷.
 - **Naïve Bayes**: words are lower-cased letter and digit runs, each
   occurrence counted; prior = share of documents; V = distinct training words;
-  k = 1; words some class lacks are left out; ln; ties to the larger prior,
-  then the first class; a 0 product with a finite log is underflow.
+  k = 1; test words unseen in training (or, with slide 26's parameters, not
+  listed for every class) are left out; ln; ties to the larger prior, then the
+  first class; a 0 product with a finite log is underflow.
 - **Networks**: CPT rows first parent slowest, T first; topological ties go to
   the first listed node; enumeration: query true first, hidden variables in
   that order, true first (≤ 10); construction drops each earlier variable the
@@ -572,7 +574,8 @@ Defaults where the slides are silent:
   reachability.
 - **Not on the slides** (labelled): nova ε = 1/1000; weather 0.6 / 0.29 /
   0.1 / 0.01; fair dice; the textbook's dentist table; a made-up corpus;
-  slide 6's answers, slide 20's 0.000628, ordering M, J, E, B, A (31).
+  Bayesian Networks slide 6's answers and slide 20's 0.000628, ordering
+  M, J, E, B, A (31).
 - **Drills** (`final/practice/prob/`): seeded; answers within 1.5% relative;
   forecast priors exactly N/365, rounded-prior answers accepted; from seed 6,
   ~30% observe the opposite result; independence: non-adjacent X, Y, ≤ 2
@@ -633,7 +636,7 @@ Defaults where the slides are silent:
 - **k-NN**: Euclidean; equal distances rank in list order; a tied vote goes
   to the tied class with the nearest member (`'nearest'`) or stays
   unclassified (`'none'`, unshaded like slide 18's white areas); k is
-  clamped to 1 … n (≤ 50); a training point is its own nearest neighbor.
+  clamped to 1 … n (typed k ≤ 50); a training point is its own nearest neighbor.
 - **Linear**: `sgn(z) = +1` if z > 0, else −1 (the Neural Networks deck), so
   a point on the line is −1; a tie in W x + b goes to the first row.
 - **Figure data** (no numbers printed; said on the page): slide 16 in grid
@@ -699,7 +702,8 @@ restaurant example is Machine Learning (`ml-intro`) slides 13–15.
   `1` / `-1`. Class k is `classTone(k)`: `--tok-1`, `--tok-2`, `--tok-0`, `--tok-3`, … (y = 1 is first).
 - Build sentences: "At Outlook = Sunny (5 examples: 2 Yes, 3 No; entropy 0.971): Humidity has the
   highest information gain (0.971). Split on Humidity into High and Normal." Ties, hand-picked
-  splits and leaf reasons (`LEAF_REASON_TEXT`) are named; the Classify walk has DT 8–13's frames.
+  splits and leaf reasons are named (`random-forest`'s steps use `LEAF_REASON_TEXT`); the
+  Classify walk has DT 8–13's frames.
 - Data table text (`parseDataset`, `formatDataset`; the `data` of `decision-tree` and
   `random-forest`): settings `class:` (default: last column), `classes:` (class order), `id:` (row
   names), `order:` (attribute order), `categorical:`; a header; one example per line, cells split
@@ -803,8 +807,8 @@ Deck id `neural-nets` (23 slides).
   = one full pass, learning rate = a hyperparameter; `⌈N / B⌉` updates per epoch.
 - **Points text** (`parsePointsText`): one `x1 x2 class` per line, fields split by spaces,
   commas or semicolons, `#` comments; numbers `-0.5`, `.5`, `+1` (ASCII signs, no exponents),
-  |x| ≤ 100; classes 0–5, the largest at least 1; ≤ 300 points. Errors carry spans; a class
-  number below the largest with no point is a warning. `formatPointsText` writes three decimals.
+  |x| ≤ 100; classes 0–5, the largest at least 1; ≤ 300 points. Errors in a line carry spans; a class
+  number below the largest with no point is a warning. `formatPointsText` rounds to three decimals.
 - **Layer sizes** (`parseLayerSizes`): `3 4 4 1` or `3-4-4-1` (spaces, commas, `-`, `–`, `x`,
   `×`); 2–8 layers of 1–12 neurons; diagnostics without spans.
 
@@ -823,7 +827,8 @@ Defaults where the slides are silent:
 - **Slide 9 rounding** (default): hidden outputs rounded to two decimals (halves away from zero)
   before the next layer; the full-precision toggle prints outputs and totals to four decimals.
 - **Formats**: true minus sign; sigmoid outputs 2 decimals; e^z and the total 2 (`9.54 × 10⁻⁷`
-  below 0.005 or from 10⁶); probabilities 3 (bar labels 2, as slide 12's chart); loss 2.
+  below 0.001 or from 10⁶, up to 3 decimals from 0.001 to 0.005); probabilities 3 (bar labels 2,
+  as slide 12's chart); loss 2.
 - **Softmax**: the largest score is subtracted first; the top class is the first on ties; 2–10
   classes, |z| ≤ 50, names ≤ 16 characters, T 0.1–10; `crossEntropy(0)` = ∞.
 - **Training** (`trainMlp`): two classes use one sigmoid output (P(class 1)), more a softmax;
@@ -832,7 +837,7 @@ Defaults where the slides are silent:
   one update per batch, the last batch may be smaller. Class: most probable, first on ties.
   Defaults: XOR, one hidden layer of 2 sigmoid neurons, α = 2, batch 4, 2,000 epochs, seed 1.
   Caps: 0–3 hidden layers of 1–8, α 0.0001–100, ≤ 5,000 epochs, epochs × points × parameters ≤
-  10⁷, 200 snapshots (epoch 0, evenly spaced, the last); non-finite weights end the run at the
+  10⁷, ≤ 201 snapshots (epoch 0, evenly spaced, the last); non-finite weights end the run at the
   last finite ones (both with a warning). Decision regions: a 36 × 36 grid.
 - **Data sets** (`makeDataset`, mulberry32, seed 1, three decimals): XOR, AND, OR corners; two
   clusters (60), XOR clusters (80), circle (100: r ≤ 0.5 vs. 0.75–1), spiral (100), three clusters (90).
@@ -852,7 +857,8 @@ Slide errors and gaps the tools state:
 - Slide 8's sigmoid chart prints ticks −0.1, 0.4, 0.9; the tool draws 0, 0.5, 1 and says so.
 - Slide 7 notes count 32 weights without biases; the tool adds the 9 biases (41 numbers).
 - Slide 3 notes give the umbrella weights 1, 3, 0.5 and no bias; b = −2 is labelled the tool's.
-- Slide 6 gives no trace, bias update, α or stopping rule; the learn presets say so.
+- Slide 6 gives no trace, bias update, α or stopping rule; the Learn AND preset notes the missing
+  trace, the perceptron Conventions the random start and the w-only update.
 
 ### 3.15 Large language models (Large Language Models)
 
@@ -901,7 +907,7 @@ Deck id `llm` (67 slides; 63–67 are backup slides after the sources).
 - **Attention text** (`parseAttention`): `q = [1, 1]` (or `query`; `=`/`:` optional), then
   `animal: key [2, 1], value [1, 0]` per word (`k`/`v`, either order, commas optional, `masked`
   for a blocked word; `"quoted"` words); `#` comments. ≤ 8 words, 1–4 numbers per vector, |x| ≤
-  10, ≤ 2,000 characters; keys as long as q, values of one length, not all masked. Spans on errors.
+  10, ≤ 2,000 characters; keys as long as q, values of one length, not all masked. Line errors have spans.
 - **Word text** (`readWords`): runs of letters, digits, `_ ' ’ -` and each other non-space character
   are tokens; ≤ 300 characters, 40 tokens, the mask sentence 10. BPE text ≤ 400 characters.
 
@@ -970,9 +976,9 @@ Deck id `rl` (66 slides): Part 1 MDPs (3–26), Part 2 RL (27–39), Part 3 RL f
   0.33 (0.32776 with slips, slide 8); step rewards −2, −0.04, −0.01, +0.1 at γ = 0.99 (slide 11).
 - **Q-learning** (slide 31): `Q(s,a) ← Q(s,a) + α [r + γ maxₐ′ Q(s′,a′) − Q(s,a)]`, target
   `r + γ max Q(s′,·)`, TD error = target − `Q(s,a)`; **SARSA** (slide 62) uses `Q(s′,a′)`. Slide
-  32's log: `C, Right → Goal (10), r = 0`, `(3,2), Up → −1 (slipped Right), r = −0.04`. **ε-greedy**
-  (slide 30): probability ε a random action, else the best (slide 30's machines at ε = 0.1: B 0.933,
-  A and C 0.033).
+  32's log: `C, Right → Goal (10), r = 0`; a slip in the tool's 4×3-world log reads
+  `(3,2), Up → −1 (slipped Right), r = −0.04`. **ε-greedy** (slide 30): probability ε a random
+  action, else the best (slide 30's machines at ε = 0.1: B 0.933, A and C 0.033).
 - **RL for language models**: state = prompt + text so far, action = next token, reward only at the
   end (slide 44); `P(A beats B) = σ(r(A) − r(B))` (slide 46); `reward − β·KL` (slides 46, 65);
   `G − b`, `A ≈ r + γV(s′) − V(s)` (slide 37); `min(r·A, clip(r, 1−ε, 1+ε)·A)` with r = πnew(a|s) /
@@ -991,7 +997,8 @@ Deck id `rl` (66 slides): Part 1 MDPs (3–26), Part 2 RL (27–39), Part 3 RL f
   **Plans**: move names or first letters, ≤ 30.
 - **Drills** (`final/practice/rl/`): `rl-value-iteration` (one backup from `Vₖ` rounded to three
   decimals as on slide 21, best action ≥ 0.005 ahead; or a corridor row) and `rl-q-learning` (three
-  experiences, the greedy action, ε-greedy probabilities); within 0.002 (grid), 0.01 (corridor).
+  experiences, the greedy action, ε-greedy probabilities); within 0.002 (grid), 0.01 (corridor),
+  0.001 (ε-greedy probabilities).
 
 Defaults where the slides are silent:
 
@@ -1019,9 +1026,9 @@ Defaults where the slides are silent:
   slide's counts; ≤ 1,000 plays; ε = 0, the chosen ε and 1 share a seed; "Never exploring" uses
   chances 0.4 / 0.5 / 0.7, labelled a variation.
 - **RLHF**: GRPO divides by the population std (÷ G; ÷ (G − 1) optional), equal scores give all 0;
-  natural logs; PPO plots ratios 0.4–1.8 by 0.05, ε = 0.2; slide 47's curves (`x − 0.012x²`,
-  `1.6x − 0.28x²`) are labelled illustrative; numbers on formula-only slides (Bradley–Terry, DPO)
-  are examples.
+  natural logs; PPO plots ratios 0.4–1.8 by 0.05 (widened to take in the chosen ratio, ≤ 3),
+  ε = 0.2; slide 47's curves (`x − 0.012x²`, `1.6x − 0.28x²`) are labelled illustrative; numbers on
+  formula-only slides (Bradley–Terry, DPO) are examples.
 
 Slide errors and rounding the tools state:
 
@@ -1036,7 +1043,8 @@ Slide errors and rounding the tools state:
 - Slides 3–15: partitional / hierarchical, complete / partial, exclusive /
   non-exclusive clusterings; well-separated, center-based, contiguous clusters
   (made-up points); **centroid** (the mean), **medoid** (slide 14).
-- **k-means** (slide 17): `k` in sentences, `K` in the verbatim pseudocode,
+- **k-means** (slide 17): `k` in sentences (the manual-start step quotes line 1: "Select K = 3
+  points …"), `K` in the verbatim pseudocode,
   whose current line is highlighted (line 5 notes slide 22's "only 1% of the
   points change clusters" when that rule is chosen). Clusters `C1, C2, …`,
   centroids `c1, c2, …` drawn as `+` crosses (slide 18) with dashed trails;
@@ -1053,7 +1061,7 @@ Slide errors and rounding the tools state:
 - **Hierarchical** (31–44): "dendrogram" (not slide 33's "dendogram"), the
   slide 34 algorithm verbatim, `LINKAGE_NAMES` as on slides 35–40: MIN (single
   link), MAX (complete link), Group average, Distance between centroids,
-  Ward's linkage; O(n²) space, O(n³) time (41, 43); divisive described only.
+  Ward's linkage; O(n²) space, O(n³) time (41–43); divisive described only.
 - Clusters as slide 42 writes them, `{3,6}` (names sharing a prefix shorten
   to their numbers, `shortNames`); terms `MIN({3,6},{2,5})`, `MAX(…)`,
   `AVG(…)`, `d(c{3,6}, c{4})`, `ΔSSE(…)`; new entries are written out:
@@ -1094,7 +1102,7 @@ Defaults where the slides are silent:
 - **Choosing k**: a(i) leaves i out; a singleton has s(i) = 0. The elbow is
   the largest (SSE(k−1) − SSE(k)) / (SSE(k) − SSE(k+1)), first on ties
   (slide 50: k = 4); each k ≤ min(8, n) keeps the least SSE of 10 k-means++
-  runs (seeds 1–10; 5 above 200 points). Medoid: least total distance.
+  runs (seeds 1–10; 5 above 200 points; k = 1 runs once). Medoid: least total distance.
 - **Hierarchical ties**: clusters ordered by their smallest point, the
   matrix scanned row by row, the first smallest entry merged (10⁻⁹ relative),
   as on slide 42. Dendrogram: the earlier-formed cluster goes left, a merged
@@ -1605,7 +1613,7 @@ function cryptarithm(a, b, sum): { puzzle: Cryptarithm | null; diagnostics }; //
 function sudokuText(grid, title?), sudokuVar(r, c), sudokuUnits(), isSudokuGrid(grid); // SUDOKU_SLIDE_1, SUDOKU_SLIDE_10
 const SCHEDULING_TEXT, CROSSWORD_TEXT, K4_TEXT /* CSP 42 */, TREE_TEXT /* CSP 43–46 */; // also *_SOLUTION, CROSSWORD_*
 
-// consistency.ts — supports and revision (gac, ac3, backtracking inference); MAX_SUPPORT_TUPLES = 50_000 per search
+// consistency.ts — supports and revision (gac, backtracking inference; ac3 and tree use removeInconsistentValues); MAX_SUPPORT_TUPLES = 50_000 per search
 function findSupport(c, k, x, domains, budget?): Value[] | null; // first in domain order; a spent budget reports one
 function revise(c, k, domains, budget?): { kept: { value; support }[]; removed: Value[] };
 
@@ -1662,7 +1670,7 @@ function parseNumber(text, { offset?, source?, what? } = {}): ParsedProbability;
 function parseProbability(text, { offset?, source? } = {}): ParsedProbability;  // also checks ≤ 1
 // ParsedProbability: { value: number | null; exact: Fraction /* { num, den: bigint } */ | null; diagnostics }
 function formatDecimals(x, decimals = 3), formatSignificant(x, digits = 3): string; // 0.059; 6.64 × 10⁻⁵
-function formatCount(x), formatLog(x, decimals = 3): string;  // "12,500", "950.4"; "−13.915"
+function formatCount(x), formatLog(x, decimals = 3): string;  // "12,500", "950.4"; "−13.914"
 function approxEqual(a, b, tolerance = TOLERANCE /* 1e-9 */): boolean; // also gcd, lcm, fraction, oneMinus, …
 const MAX_DIGITS = 12, SCIENTIFIC_BELOW = 1e-4;
 
@@ -2211,8 +2219,9 @@ function epsNeighbors(points, i, eps, metric?), withinEps(d, eps), kDistances(po
 //   DBSCAN_MIN_PTS = 4 (46); SILHOUETTE_I, _OWN, _NEAREST, _FARTHER; SLIDE_51 = { a: 1.05, b: 2.55, s: 0.59 }
 ```
 
-`clustering/index.ts` re-exports every module (each union type also has an
-`is…` guard: `isMetric`, `isInitMethod`, `isScaling`, `isLinkage`, …); the
+`clustering/index.ts` re-exports every module (each settings union also has an
+`is…` guard: `isMetric`, `isInitMethod`, `isStopRule`, `isEmptyClusterRule`,
+`isScaling`, `isLinkage`; `StopReason` and `PointKind` have none); the
 tools and drills import only `$lib/theory/clustering`. `text.ts` imports the
 `HighlightToken` type from `$lib/components/ui/types`.
 
@@ -2322,7 +2331,7 @@ reinforcement learning) all accept `{ preset }`, a preset id from the tool's
 | `decision-tree`           | `view`, `data`, `tree`, `algorithm`, `measure`                                                                                                                    |
 | `ensembles`               | `view`, `n`, `eps`, `data`                                                                                                                                        |
 | `random-forest`           | `view`, `data`, `trees`, `m`, `bootstrap`, `seed`                                                                                                                 |
-| `neuron`                  | `x`, `w`, `b`, `activation`, `table`, `lineB`                                                                                                                     |
+| `neuron`                  | `x`, `w`, `b`, `activation`, `table`, `lineW1`, `lineW2`, `lineB`                                                                                                 |
 | `neural-network`          | `tab`, `weights`, `names`, `scores`, `temperature`, `correct`, `dataset`, `points`                                                                                |
 | `gradient-descent`        | `start`, `alpha`, `steps`, `examples`, `batch`, `epochs`                                                                                                          |
 | `tokenizer`               | `text`, `merges`, `tie`, `naming`, `input`, `count`                                                                                                               |
@@ -2335,7 +2344,8 @@ reinforcement learning) all accept `{ preset }`, a preset id from the tool's
 Text fields use the formats of §3.10–§3.17 (for example `bayes-net`'s
 `network` is network text, `decision-tree`'s `data` is data text). The review
 pages link only through these states, and the final page's spec checks that
-every link it makes opens a preset that exists.
+every link on its sheet goes to a registered tool and that every preset it
+names exists.
 
 ### 5.3 Search components (`$lib/components/search/`)
 
@@ -2451,7 +2461,8 @@ supplies its sheet, its `<svelte:head>`, and snippets.
 - `ReviewPage.svelte` (generic over the item type): props `title`, `lede`,
   `sections`, `groups`, `groupsLabel`, `storageKey`, and snippets `intro`,
   `extra(item)`, `practice(item)` plus `practiceTitle(item)`. It renders the
-  progress per part, "Next unchecked topic", "Hide checked topics", "Clear",
+  progress per part, "Next unchecked topic", "Hide checked topics",
+  "Clear check marks" (confirmed with "Clear" or "Keep"),
   the topic navigation (side column on wide screens, a disclosure on narrow
   ones), and a `TopicCard` per item.
 - `TopicCard.svelte`: the item's facts, extra content, "In the tools" links
@@ -2461,15 +2472,20 @@ supplies its sheet, its `<svelte:head>`, and snippets.
 hideChecked }`, ignoring unknown ids; `checklist.svelte.ts` (`Checklist`)
   keeps it in `localStorage` under the page's key and follows `storage`
   events from other tabs.
-- Drills on both pages draw a problem from a seed ("New problem" moves to
-  the next seed), grade answers with the engines (feedback in an `aria-live`
-  callout), and show the worked answer with citations on "Show answer". They
-  keep no URL state. Midterm drills take the strategy or focus they drill as
-  a prop. Final drills take no props, give one feedback line per part without
-  the answer, mark wrong fields `aria-invalid`, and link to the tool opened on
-  the same problem; they are listed in `final/practice/index.ts`, and the
-  final `sheet.spec.ts` checks that every drill is used once and that every
-  tool link opens a preset that exists.
+- Drills grade answers with the engines (feedback in an `aria-live` callout)
+  and keep no URL state. All but the midterm's `PropertiesQuiz` (one fixed
+  strategy table; "Show answers" fills it in) draw a problem from a seed
+  ("New problem" moves to the next seed) and show the worked answer on
+  "Show answer", with citations on the final page. Of the midterm drills,
+  `SearchDrill` and `GameDrill` take the strategy or focus they drill as a
+  prop. Final drills need no props (`AttentionDrill` has an optional
+  `scale`), give one feedback line per part without the answer, mark wrong
+  fields (`aria-invalid`, except the CSP and probability drills, which only
+  outline them), and link to the tool opened on the same problem (the
+  parameter-count drill only for Boolean networks); they are listed in
+  `final/practice/index.ts`, and the final `sheet.spec.ts` checks that every
+  drill is used once and that every link on the sheet names a registered
+  tool and, when it names a preset, one that exists.
 
 ## 6. Quality bar
 
@@ -2486,7 +2502,8 @@ hideChecked }`, ignoring unknown ids; `checklist.svelte.ts` (`Checklist`)
 - Browser storage: the only data the site stores is the theme
   (`cmsc450-theme`) and the review checklists (`cmsc450-midterm-checklist`,
   `cmsc450-final-checklist`, each `{ v: 1, checked, hideChecked }`). All are
-  read in `onMount` and wrapped in `try`/`catch`; missing or corrupt data
+  read in `onMount` (the theme also by the inline script in `app.html`, before
+  first paint) and wrapped in `try`/`catch`; missing or corrupt data
   reads as the default.
 - URL state: "Copy link" reproduces the view, reloading restores it, and
   hashes that fail `validate` (garbage, old shapes) are ignored without
