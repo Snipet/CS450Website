@@ -6,7 +6,7 @@
  * false and the checks last until the page is closed.
  */
 import { SvelteSet } from 'svelte/reactivity';
-import { CHECKLIST_KEY, readChecklist, writeChecklist, type ChecklistData } from './checklist';
+import { readChecklist, writeChecklist, type ChecklistData } from './checklist';
 
 export class Checklist {
 	readonly checked = new SvelteSet<string>();
@@ -20,7 +20,8 @@ export class Checklist {
 	readonly #known: Pick<ReadonlySet<string>, 'has'>;
 	readonly #key: string;
 
-	constructor(order: readonly string[], key = CHECKLIST_KEY) {
+	/** `key`: the localStorage key, one per review page. */
+	constructor(order: readonly string[], key: string) {
 		this.#order = order;
 		this.#known = { has: (id) => order.includes(id) };
 		this.#key = key;

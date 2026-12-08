@@ -1,11 +1,9 @@
 /**
- * The midterm checklist as stored in this browser's localStorage: which
+ * A review page's checklist as stored in this browser's localStorage: which
  * review items are checked off, and whether checked items are hidden.
  * Reading never throws: missing, corrupt, or old data reads as an empty
  * checklist, and ids that are not on the sheet are dropped.
  */
-
-export const CHECKLIST_KEY = 'cmsc450-midterm-checklist';
 
 export interface ChecklistData {
 	checked: Set<string>;
