@@ -57,7 +57,8 @@ export const topics: { id: Topic; title: string; blurb: string; chapter?: string
 	{
 		id: 'csp',
 		title: 'Constraint satisfaction',
-		blurb: 'Variables, domains, and constraints'
+		blurb: 'Variables, domains, and constraints; arc consistency and backtracking search',
+		chapter: 'Chapter 6'
 	},
 	{
 		id: 'planning',
@@ -67,17 +68,38 @@ export const topics: { id: Topic; title: string; blurb: string; chapter?: string
 	{
 		id: 'bayes',
 		title: 'Probabilistic reasoning',
-		blurb: 'Bayesian networks and pattern classifiers'
+		blurb: 'Probability, Bayes’ rule, naïve Bayes, and Bayesian networks',
+		chapter: 'Chapter 13'
+	},
+	{
+		id: 'ml',
+		title: 'Machine learning',
+		blurb: 'Supervised and unsupervised learning, evaluation, overfitting, and clustering'
+	},
+	{
+		id: 'trees',
+		title: 'Decision trees and ensembles',
+		blurb: 'ID3, entropy and information gain, pruning, bagging, boosting, and random forests'
+	},
+	{
+		id: 'neural',
+		title: 'Neural networks',
+		blurb: 'Neurons, multilayer networks, softmax, and gradient descent'
+	},
+	{
+		id: 'llm',
+		title: 'Large language models',
+		blurb: 'Next-token prediction, tokens, attention, and decoding'
 	},
 	{
 		id: 'mdp',
-		title: 'Sequential decisions',
-		blurb: 'Markov decision processes'
+		title: 'Markov decision processes',
+		blurb: 'States, actions, rewards, discounting, and value iteration'
 	},
 	{
-		id: 'learning',
+		id: 'rl',
 		title: 'Reinforcement learning',
-		blurb: 'Learning to act in unknown environments'
+		blurb: 'Q-learning, exploration, and reinforcement learning for language models'
 	}
 ];
 

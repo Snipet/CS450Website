@@ -17,25 +17,8 @@ import {
 } from '$lib/theory/graphs';
 import { encodeGrid, gridPreset } from '$lib/theory/grid';
 import { SLIDE_START } from '$lib/theory/puzzle';
-import type { LinkSlug, LinkStates } from '$lib/tools/links';
+import type { PointGroup, ReviewItem, ReviewSection, Term } from '$lib/components/review/types';
 import type { DrillStrategy } from './practice/search-drill';
-
-/** A link into a tool, opened on `state`. */
-export type ToolExample = {
-	[S in LinkSlug]: { slug: S; state: LinkStates[S]; label: string; note?: string };
-}[LinkSlug];
-
-export interface SlideQuestion {
-	question: string;
-	answer: string;
-	cite: Citation;
-}
-
-export interface Term {
-	term: string;
-	meaning: string;
-	cite?: Citation;
-}
 
 export type Practice =
 	| { kind: 'search'; strategy: DrillStrategy }
@@ -43,48 +26,17 @@ export type Practice =
 	| { kind: 'game'; focus: 'minimax' | 'alphabeta' }
 	| { kind: 'properties' };
 
-export interface Fact {
-	text: string;
-	cite?: Citation;
-}
+export type Extra =
+	'environments' | 'algorithms' | 'pros-cons' | 'glossary' | 'lisp-basics' | 'lisp-patterns';
 
-export interface SheetItem {
-	/** Stable id, also the checklist key and the element id ("search-bfs"). */
-	id: string;
-	letter: string;
-	/** The topic as the sheet words it. */
-	title: string;
-	/** Short heading for the side navigation when the title is long. */
-	short?: string;
-	facts: Fact[];
-	/** Extra content the page renders by id (tables and glossaries). */
-	extra?:
-		'environments' | 'algorithms' | 'pros-cons' | 'glossary' | 'lisp-basics' | 'lisp-patterns';
-	examples: ToolExample[];
-	questions?: SlideQuestion[];
-	practice?: Practice;
-	/** Shown when an item has no lecture material. */
-	note?: string;
-}
-
-export interface SheetSection {
-	id: string;
-	number: number;
-	title: string;
-	items: SheetItem[];
-}
-
-export interface PointGroup {
-	label: string;
-	points: string;
-	sections: string[];
-}
+export type SheetItem = ReviewItem<Practice, Extra>;
+export type SheetSection = ReviewSection<SheetItem>;
 
 /** Point split as on the sheet; sections 1 and 4 share one group. */
 export const POINT_GROUPS: readonly PointGroup[] = [
-	{ label: 'Intro and readings', points: '10–15', sections: ['intro', 'readings'] },
-	{ label: 'Lisp', points: '10–15', sections: ['lisp'] },
-	{ label: 'Search', points: '65–75', sections: ['search'] }
+	{ label: 'Intro and readings', weight: '10–15 points', sections: ['intro', 'readings'] },
+	{ label: 'Lisp', weight: '10–15 points', sections: ['lisp'] },
+	{ label: 'Search', weight: '65–75 points', sections: ['search'] }
 ];
 
 const graphText = (p: GraphProblemSpec) => formatGraphText(p, { positions: true });
