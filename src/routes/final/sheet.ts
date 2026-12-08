@@ -3457,7 +3457,7 @@ export const SHEET: FinalSection[] = [
 						slug: 'ensembles',
 						state: { preset: 'vote-worse' },
 						label: 'ε = 0.6: worse than one classifier',
-						note: 'a vote of bad classifiers'
+						note: 'above ε = 0.5 the vote is worse than one base classifier'
 					}
 				],
 				practice: { drills: ['trees-ensemble-vote'] },
@@ -6631,13 +6631,13 @@ export const SHEET: FinalSection[] = [
 						slug: 'mdp',
 						state: { preset: 'reward-cautious' },
 						label: 'Step reward −0.01: never risk −1',
-						note: 'longer, safer paths'
+						note: 'moves into a wall rather than risk a slip into −1'
 					},
 					{
 						slug: 'mdp',
 						state: { preset: 'reward-living' },
 						label: 'Step reward +0.1, γ = 0.99: avoid both exits',
-						note: 'a reward for living'
+						note: 'living pays, so the agent stays away from both exits'
 					},
 					{
 						slug: 'rlhf',
