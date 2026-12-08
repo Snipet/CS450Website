@@ -70,9 +70,23 @@ describe('citations', () => {
 			'search',
 			'uninformed',
 			'informed',
-			'adversarial'
+			'adversarial',
+			'csp',
+			'csp-pm',
+			'probability',
+			'bayes-inference',
+			'bayes-nets',
+			'ml-intro',
+			'decision-trees',
+			'ensembles',
+			'clustering',
+			'neural-nets',
+			'llm',
+			'rl'
 		]);
 		expect(DECK_ROWS[3].example).toBe('Uninformed Search · slide 2');
+		// Decks that name no textbook chapter show a dash.
+		expect(DECK_ROWS.find((d) => d.id === 'llm')?.chapter).toBe('—');
 	});
 });
 

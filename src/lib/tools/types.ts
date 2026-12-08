@@ -10,12 +10,16 @@ export type Topic =
 	| 'agents'
 	| 'search'
 	| 'informed'
+	| 'games'
 	| 'csp'
 	| 'planning'
-	| 'games'
 	| 'bayes'
+	| 'ml'
+	| 'trees'
+	| 'neural'
+	| 'llm'
 	| 'mdp'
-	| 'learning';
+	| 'rl';
 
 export interface ToolMeta {
 	/** URL path without leading slash, e.g. 'search' → /search. Must match the route folder. */

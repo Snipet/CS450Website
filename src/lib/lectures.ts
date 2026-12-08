@@ -3,15 +3,33 @@
  * slide number, e.g. "Uninformed Search · slide 4". Add a deck here when a
  * new lecture is posted; ids are short topic slugs, listed in lecture order.
  */
-export type DeckId = 'intro' | 'agents' | 'search' | 'uninformed' | 'informed' | 'adversarial';
+export type DeckId =
+	| 'intro'
+	| 'agents'
+	| 'search'
+	| 'uninformed'
+	| 'informed'
+	| 'adversarial'
+	| 'csp'
+	| 'csp-pm'
+	| 'probability'
+	| 'bayes-inference'
+	| 'bayes-nets'
+	| 'ml-intro'
+	| 'decision-trees'
+	| 'ensembles'
+	| 'clustering'
+	| 'neural-nets'
+	| 'llm'
+	| 'rl';
 
 export interface Deck {
 	id: DeckId;
 	title: string;
 	/** Short topic line shown under the title. */
 	topic: string;
-	/** Textbook chapter or sections the deck covers. */
-	chapter: string;
+	/** Textbook chapter or sections the deck covers, when the deck names them. */
+	chapter?: string;
 	/** Number of slides, for validating citations. */
 	slides: number;
 }
@@ -58,6 +76,83 @@ export const decks: Record<DeckId, Deck> = {
 		topic: 'Game trees, minimax, alpha-beta pruning, and evaluation functions',
 		chapter: 'Chapter 5',
 		slides: 28
+	},
+	csp: {
+		id: 'csp',
+		title: 'Constraint Satisfaction Problems',
+		topic: 'CSP formulation, backtracking search, ordering heuristics, forward checking, and AC-3',
+		chapter: 'Chapter 6',
+		slides: 61
+	},
+	'csp-pm': {
+		id: 'csp-pm',
+		title: 'CSPs and Arc Consistency',
+		topic: 'Constraint networks, domain and arc consistency, and domain splitting',
+		chapter: 'Poole & Mackworth, Lecture 4.1',
+		slides: 18
+	},
+	probability: {
+		id: 'probability',
+		title: 'Probability Review',
+		topic: 'Random variables, joint, marginal, and conditional distributions, and independence',
+		chapter: 'Chapter 13',
+		slides: 30
+	},
+	'bayes-inference': {
+		id: 'bayes-inference',
+		title: 'Bayesian Inference and Naïve Bayes',
+		topic: 'Bayes’ rule, worked Bayes problems, and the naïve Bayes model',
+		chapter: 'Chapter 13',
+		slides: 32
+	},
+	'bayes-nets': {
+		id: 'bayes-nets',
+		title: 'Bayesian Networks',
+		topic: 'Network structure, conditional independence, CPTs, and parameter counts',
+		chapter: 'Chapter 13',
+		slides: 38
+	},
+	'ml-intro': {
+		id: 'ml-intro',
+		title: 'Machine Learning',
+		topic: 'Supervised learning, classifiers, generalization, and evaluation',
+		slides: 47
+	},
+	'decision-trees': {
+		id: 'decision-trees',
+		title: 'Decision Trees',
+		topic: 'Tree structure, ID3, entropy and information gain, overfitting, and pruning',
+		slides: 98
+	},
+	ensembles: {
+		id: 'ensembles',
+		title: 'Ensemble Methods',
+		topic: 'Why ensembles work, bagging, boosting, and random forests',
+		slides: 47
+	},
+	clustering: {
+		id: 'clustering',
+		title: 'Clustering',
+		topic: 'Unsupervised learning, k-means, and hierarchical clustering',
+		slides: 52
+	},
+	'neural-nets': {
+		id: 'neural-nets',
+		title: 'Neural Networks',
+		topic: 'Neurons, multilayer networks, softmax, and gradient descent',
+		slides: 23
+	},
+	llm: {
+		id: 'llm',
+		title: 'Large Language Models',
+		topic: 'Next-token prediction, tokens, attention, decoding, and fine-tuning',
+		slides: 67
+	},
+	rl: {
+		id: 'rl',
+		title: 'Reinforcement Learning',
+		topic: 'MDPs, value iteration, Q-learning, exploration, and RL for language models',
+		slides: 66
 	}
 };
 
@@ -68,7 +163,19 @@ export const deckOrder: DeckId[] = [
 	'search',
 	'uninformed',
 	'informed',
-	'adversarial'
+	'adversarial',
+	'csp',
+	'csp-pm',
+	'probability',
+	'bayes-inference',
+	'bayes-nets',
+	'ml-intro',
+	'decision-trees',
+	'ensembles',
+	'clustering',
+	'neural-nets',
+	'llm',
+	'rl'
 ];
 
 export interface Citation {

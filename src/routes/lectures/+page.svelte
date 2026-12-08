@@ -33,8 +33,10 @@
 						<p class="topic">{entry.deck.topic}</p>
 					</div>
 					<p class="meta">
-						<span>{entry.deck.chapter}</span>
-						<span class="dot" aria-hidden="true">·</span>
+						{#if entry.deck.chapter}
+							<span>{entry.deck.chapter}</span>
+							<span class="dot" aria-hidden="true">·</span>
+						{/if}
 						<span>{entry.deck.slides} slides</span>
 					</p>
 				</div>

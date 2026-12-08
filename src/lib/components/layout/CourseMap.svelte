@@ -38,9 +38,13 @@
 			env: 'Stochastic',
 			note: 'Episodic or sequential; rules known or unknown',
 			methods: [
-				{ label: 'Bayesian networks, pattern classifiers', topics: ['bayes'], when: 'Episodic' },
+				{
+					label: 'Bayesian networks, pattern classifiers',
+					topics: ['bayes', 'ml', 'trees', 'neural'],
+					when: 'Episodic'
+				},
 				{ label: 'Markov decision processes', topics: ['mdp'], when: 'Sequential, known' },
-				{ label: 'Reinforcement learning', topics: ['learning'], when: 'Sequential, unknown' }
+				{ label: 'Reinforcement learning', topics: ['rl'], when: 'Sequential, unknown' }
 			]
 		}
 	];

@@ -1305,7 +1305,7 @@ export interface DeckRow {
 export const DECK_ROWS: readonly DeckRow[] = deckOrder.map((id) => ({
 	id,
 	title: decks[id].title,
-	chapter: decks[id].chapter,
+	chapter: decks[id].chapter ?? '—',
 	slides: decks[id].slides,
 	example: formatCitation({ deck: id, slide: 2 })
 }));

@@ -57,6 +57,36 @@ export interface LinkStates {
 	lisp: { code?: string; exercise?: string };
 	/** `graph` uses the graph text format (formatGraphText); it needs h values. */
 	rbfs: { graph?: string };
+
+	// The second half of the course. Every tool accepts `{ preset }` (a preset id
+	// from its presets.ts); the fields after it are what each tool adds.
+	csp: { preset?: string };
+	backtracking: { preset?: string };
+	'arc-consistency': { preset?: string };
+	'csp-structure': { preset?: string };
+	'min-conflicts': { preset?: string };
+	probability: { preset?: string };
+	'bayes-rule': { preset?: string };
+	'naive-bayes': { preset?: string };
+	'bayes-net': { preset?: string };
+	classifiers: { preset?: string };
+	evaluation: { preset?: string };
+	overfitting: { preset?: string };
+	'k-means': { preset?: string };
+	'hierarchical-clustering': { preset?: string };
+	dbscan: { preset?: string };
+	'decision-tree': { preset?: string };
+	ensembles: { preset?: string };
+	'random-forest': { preset?: string };
+	neuron: { preset?: string };
+	'neural-network': { preset?: string };
+	'gradient-descent': { preset?: string };
+	tokenizer: { preset?: string };
+	decoding: { preset?: string };
+	attention: { preset?: string };
+	mdp: { preset?: string };
+	'q-learning': { preset?: string };
+	rlhf: { preset?: string };
 }
 
 export type LinkSlug = keyof LinkStates;
