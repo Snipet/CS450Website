@@ -117,9 +117,3 @@ export function bars(
 		};
 	});
 }
-
-/** Index of the sample nearest to x for evenly spaced samples from x0 with step dx. */
-export function nearestIndex(x: number, x0: number, dx: number, count: number): number {
-	if (count <= 0) return 0;
-	return Math.max(0, Math.min(count - 1, Math.round((x - x0) / (dx || 1))));
-}

@@ -68,7 +68,7 @@ export const RANDOM_FOREST_PRESETS: readonly Preset<RandomForestScenario>[] = [
 		label: 'Restaurant: 10 features, m = ⌊log₂ 10 + 1⌋ = 4',
 		group: BUILD,
 		description:
-			'The 12 restaurant records (Machine Learning, slide 13) with 10 attributes; a subset of log₂d + 1 features at each split.',
+			'The 12 restaurant records (Machine Learning, slide 14) with 10 attributes; a subset of log₂d + 1 features at each split.',
 		cite: { deck: 'ensembles', slide: 41 },
 		value: scenario({ view: 'build', data: RESTAURANT_DATA, subset: 'log2', trees: 7 })
 	},
@@ -94,7 +94,8 @@ export const RANDOM_FOREST_PRESETS: readonly Preset<RandomForestScenario>[] = [
 		id: 'tennis-vote',
 		label: 'Play Tennis: the vote and out-of-bag error',
 		group: USE,
-		description: '11 trees on Play Tennis; each record is also predicted by the trees that never saw it.',
+		description:
+			'11 trees on Play Tennis; each record is also predicted by the trees that never saw it.',
 		cite: { deck: 'ensembles', slide: 43 },
 		value: scenario({ view: 'vote', trees: 11 })
 	},

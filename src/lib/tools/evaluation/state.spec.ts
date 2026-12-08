@@ -45,6 +45,7 @@ describe('isSavedEvaluationState', () => {
 			{ depths: [] },
 			{ depths: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
 			{ leaves: [0] },
+			{ leaves: [1, 2, 3, 4, 5] },
 			{ ks: [1.5] },
 			{ gridSource: 'other' },
 			{ records: 'Yes' },
@@ -98,5 +99,6 @@ describe('parseCandidates', () => {
 		expect(parseCandidates('2, x', 1, 10).error).toBe('“x” is not a whole number.');
 		expect(parseCandidates('2, 11', 1, 10).error).toBe('Values from 1 to 10.');
 		expect(parseCandidates('1 2 3 4 5 6 7 8 9', 1, 10).error).toBe('At most 8 values.');
+		expect(parseCandidates('1 2 3 4 5', 1, 10, 4).error).toBe('At most 4 values.');
 	});
 });

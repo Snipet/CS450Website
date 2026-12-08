@@ -94,19 +94,3 @@ export function medoidOf(
 	}
 	return best;
 }
-
-/** Smallest box holding the points: [minX, minY, maxX, maxY] over the first two coordinates. */
-export function boundsOf(points: readonly Vector[]): [number, number, number, number] | null {
-	if (points.length === 0) return null;
-	let x0 = Infinity;
-	let y0 = Infinity;
-	let x1 = -Infinity;
-	let y1 = -Infinity;
-	for (const p of points) {
-		x0 = Math.min(x0, p[0]);
-		x1 = Math.max(x1, p[0]);
-		y0 = Math.min(y0, p[1]);
-		y1 = Math.max(y1, p[1]);
-	}
-	return [x0, y0, x1, y1];
-}

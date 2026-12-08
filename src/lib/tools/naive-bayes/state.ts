@@ -26,13 +26,13 @@ export function defaultNaiveBayesState(): NaiveBayesState {
 const isObject = (v: unknown): v is Record<string, unknown> =>
 	typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** A smoothing constant: 0 to MAX_K in steps of 0.1. */
+/**
+ * A smoothing constant from 0 to MAX_K. The field steps by 0.5 but keeps any
+ * typed value (0.25), so every number in range is accepted and a reload
+ * restores it.
+ */
 export const isK = (v: unknown): v is number =>
-	typeof v === 'number' &&
-	Number.isFinite(v) &&
-	v >= 0 &&
-	v <= MAX_K &&
-	Math.abs(v * 10 - Math.round(v * 10)) < 1e-9;
+	typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MAX_K;
 
 export function isSavedNaiveBayesState(value: unknown): value is SavedNaiveBayesState {
 	if (!isObject(value)) return false;

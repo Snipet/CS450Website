@@ -292,8 +292,8 @@ export const LINEAR_NOTES: readonly NoteSection[] = [
 		title: 'Visualizing linear classifiers',
 		cite: { deck: 'ml-intro', slide: 21 },
 		points: [
-			'Stretch the image’s pixels into a single column x_i.',
-			'f(x_i; W, b) = W x_i + b gives one score per class (one row of W per class).'
+			'Stretch the image’s pixels into a single column xᵢ.',
+			'f(xᵢ; W, b) = W xᵢ + b gives one score per class (one row of W per class).'
 		],
 		preset: { id: 'class-scores', label: 'Class scores W x + b' }
 	}

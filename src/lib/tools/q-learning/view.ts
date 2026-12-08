@@ -24,7 +24,7 @@ import {
 	type QLearningRun,
 	type QStep
 } from '$lib/theory/rl';
-import { formatNumber, formatSigned } from './format';
+import { formatNumber, formatSigned, inFormula } from './format';
 import type { QToolState } from './state';
 
 export interface QSetup {
@@ -144,8 +144,7 @@ export function qName(mdp: Mdp, s: number, a: number): string {
 
 /** The update as on slide 32: "0 + 0.5 [0 + 0.9 × 10 − 0]". */
 export function updateText(mdp: Mdp, st: QStep): string {
-	const n = (v: number) => (v < 0 ? `(${formatNumber(v)})` : formatNumber(v));
-	return `${formatNumber(st.old)} + ${formatNumber(st.alpha)} [${formatNumber(st.reward)} + ${formatNumber(mdp.gamma)} × ${n(st.nextValue)} − ${n(st.old)}]`;
+	return `${formatNumber(st.old)} + ${formatNumber(st.alpha)} [${formatNumber(st.reward)} + ${formatNumber(mdp.gamma)} × ${inFormula(st.nextValue)} − ${inFormula(st.old)}]`;
 }
 
 /** "Q(C, Right) = 4.5", or "Q(A, Right) stays 0" when nothing changed. */
@@ -240,4 +239,32 @@ export function policyWords(
 		rows.push(`Row ${world.rows - r}: ${cells.join(', ')}`);
 	}
 	return rows.join('; ');
+}
+
+/**
+ * The sentence under the learned policy and value iteration's: where they differ, and how
+ * many squares have no preference yet (every Q value equal, so no arrow).
+ */
+export function compareSummary(
+	mdp: Mdp,
+	learned: readonly (number | null)[],
+	differs: readonly number[]
+): string {
+	const states = ordinary(mdp);
+	const total = states.length;
+	const undecided = states.filter((s) => learned[s] === null).length;
+	if (total && undecided === total)
+		return 'No square has a preference yet: all Q values are equal.';
+	const parts: string[] = [];
+	if (differs.length)
+		parts.push(
+			`The learned policy differs from value iteration’s at ${differs.map((s) => mdp.states[s]).join(', ')}`
+		);
+	else if (!undecided) parts.push('The learned policy matches value iteration’s in every square');
+	else parts.push('Where the learned policy has an arrow, it matches value iteration’s');
+	if (undecided)
+		parts.push(
+			`${undecided} of ${total} squares ${undecided === 1 ? 'has' : 'have'} no preference yet (all ${undecided === 1 ? 'its' : 'their'} Q values are equal)`
+		);
+	return `${parts.join('; ')}.`;
 }

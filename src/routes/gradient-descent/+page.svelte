@@ -12,18 +12,17 @@
 		stepperKeys,
 		type Preset
 	} from '$lib/components/ui';
-	import {
-		MAX_ALPHA_1D,
-		MAX_START,
-		MAX_STEPS,
-		formatNumber,
-		gradientDescent1D
-	} from '$lib/theory/neural';
+	import { MAX_ALPHA_1D, MAX_START, MAX_STEPS, gradientDescent1D } from '$lib/theory/neural';
 	import { tool } from '$lib/tools/catalog/gradient-descent';
 	import { toolLink } from '$lib/tools/links';
 	import DescentChart from '$lib/tools/gradient-descent/DescentChart.svelte';
 	import { NOTES } from '$lib/tools/gradient-descent/content';
-	import { behaviorText, describeDescentStep, sgdText } from '$lib/tools/gradient-descent/describe';
+	import {
+		behaviorText,
+		describeDescentStep,
+		sgdText,
+		valueText
+	} from '$lib/tools/gradient-descent/describe';
 	import {
 		DESCENT_PRESETS,
 		matchSection,
@@ -109,7 +108,7 @@
 		});
 	}
 
-	const num = (v: number) => formatNumber(v, 6);
+	const num = valueText;
 	const chartLabel = $derived(
 		`The loss curve loss = w² and the dots of steps 0 to ${step}: w = ${points
 			.slice(0, step + 1)

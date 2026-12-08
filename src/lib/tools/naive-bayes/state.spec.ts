@@ -44,12 +44,20 @@ describe('naïve Bayes tool state', () => {
 			{ corpus: 3 },
 			{ corpus: 'x'.repeat(30_000) },
 			{ k: -1 },
-			{ k: 0.25 },
+			{ k: '1' },
 			{ k: 11 },
 			{ message: 'x'.repeat(30_000) },
 			{ step: 1.5 }
 		])
 			expect(isSavedNaiveBayesState(bad)).toBe(false);
-		expect([isK(0), isK(0.5), isK(10), isK(NaN)]).toEqual([true, true, true, false]);
+		expect([isK(0), isK(0.5), isK(0.25), isK(10), isK(NaN), isK(-1), isK(10.5)]).toEqual([
+			true,
+			true,
+			true,
+			true,
+			false,
+			false,
+			false
+		]);
 	});
 });

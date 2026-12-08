@@ -30,6 +30,14 @@ describe('step sentences', () => {
 		expect(text).toMatch(/Target r \+ γ Q\(s′, a′\) with a′ = /);
 	});
 
+	it('puts negative numbers in parentheses', () => {
+		const grid = buildSetup(applyPreset(defaultQState(), presetById('grid-early')!));
+		const text = grid.run.steps.map((_, i) => describeStep(grid, i + 1)).join('\n');
+		expect(text).not.toMatch(/[×−] −/);
+		expect(text).toMatch(/TD error −0\.044 − \(−0\.004\) = −0\.04;/);
+		expect(text).toMatch(/r \+ γ × \(−1\) \(the exit’s value\)/);
+	});
+
 	it('says when an episode is cut off', () => {
 		const s = { ...defaultQState(), problem: 'grid' as const, world: 'S . #\n# # +1', episodes: 1 };
 		const setup = buildSetup(s);

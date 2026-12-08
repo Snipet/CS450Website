@@ -22,6 +22,24 @@ describe('perceptron learning rule (slide 6)', () => {
 		expect(run.b).toBe(0);
 	});
 
+	it('gives the same run for any α from zero weights, scaled (no floating-point noise)', () => {
+		// With α = 0.1 the nudges are 0.2, which floating point does not add exactly.
+		for (let i = 0; i < 16; i++) {
+			const table = i.toString(2).padStart(4, '0');
+			const ref = trainPerceptron({ examples: booleanExamples(table), ...start });
+			for (const alpha of [0.1, 0.2, 0.3, 0.05, 0.7]) {
+				const run = trainPerceptron({ examples: booleanExamples(table), ...start, alpha });
+				expect(run.stop).toBe(ref.stop);
+				expect(run.epochs.map((e) => e.mistakes)).toEqual(ref.epochs.map((e) => e.mistakes));
+				run.w.forEach((v, k) => expect(v).toBeCloseTo((ref.w[k] * alpha) / 0.5, 12));
+			}
+		}
+		// NAND with α = 0.1: six epochs, as with α = 0.5 (floating point alone would stop after four).
+		const nand = trainPerceptron({ examples: booleanExamples('1110'), ...start, alpha: 0.1 });
+		expect(nand.epochs.map((e) => e.mistakes)).toEqual([2, 3, 3, 2, 1, 0]);
+		expect(nand.w).toEqual([-0.4, -0.2]);
+	});
+
 	it('never learns XOR: epoch 3 ends where epoch 2 ended', () => {
 		const run = trainPerceptron({ examples: booleanExamples('0110'), ...start });
 		expect(run.stop).toBe('cycle');
@@ -105,7 +123,7 @@ describe('perceptron learning rule (slide 6)', () => {
 	});
 
 	it('reports bad settings as diagnostics', () => {
-		for (const alpha of [0, -1, 20, NaN]) {
+		for (const alpha of [0, 0.0001, -1, 20, NaN]) {
 			const run = trainPerceptron({ examples: booleanExamples('0001'), w: [0, 0], b: 0, alpha });
 			expect(run.diagnostics[0].message).toMatch(/learning rate/);
 			expect(run.steps).toEqual([]);

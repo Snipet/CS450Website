@@ -86,6 +86,20 @@ describe('solveTree (slides 45–46)', () => {
 		const e = solveTree(parse('A in {}\nB in {1}'), 0);
 		expect(e.steps.at(-1)).toMatchObject({ kind: 'fail', variable: 0 });
 	});
+
+	it('applies unary constraints before the backward phase', () => {
+		const r = solveTree(parse(`${TREE_TEXT}\nA != red`), 0);
+		expect(r.steps[1]).toMatchObject({
+			kind: 'unary',
+			removals: [{ variable: 0, values: ['red'] }]
+		});
+		// A = blue leaves B nothing but green, which C rules out.
+		expect(r.solution).toBeNull();
+		const d = solveTree(parse(`${TREE_TEXT}\nD != red`), 0);
+		expect(d.solution).toEqual(['red', 'blue', 'green', 'green', 'blue', 'blue']);
+		const gone = solveTree(parse('A, B in {1}\nA != 1\nA != B'), 1);
+		expect(gone.steps.at(-1)).toMatchObject({ kind: 'fail', variable: 0 });
+	});
 });
 
 describe('cutset conditioning (slide 48)', () => {

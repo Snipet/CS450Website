@@ -150,6 +150,20 @@ describe('ε-greedy runs', () => {
 		});
 		expect(cut.episodes.map((e) => e.exit)).toEqual([null, null]);
 		expect(cut.diagnostics.at(-1)!.message).toMatch(/2 episodes were cut off after 5 steps/);
+		// Always Left from (1,1) never reaches an exit. The episode the run limit interrupts
+		// is not counted as cut off.
+		const left = { ...options, fixedAction: 2, episodes: 3, maxEpisodeSteps: 5 };
+		const mid = runQLearning(world, { ...left, maxSteps: 12 });
+		expect(mid.episodes.map((e) => e.last - e.first + 1)).toEqual([5, 5, 2]);
+		expect(mid.diagnostics.map((d) => d.message)).toEqual([
+			'Stopped after 12 steps (the limit for a run), in episode 3 of 3.',
+			'2 episodes were cut off after 5 steps without reaching an exit.'
+		]);
+		const between = runQLearning(world, { ...left, maxSteps: 10 });
+		expect(between.episodes.length).toBe(2);
+		expect(between.diagnostics[0].message).toBe(
+			'Stopped after 10 steps (the limit for a run), after episode 2 of 3.'
+		);
 		expect(runQLearning(world, { ...options, maxSteps: 1e9 }).options.maxSteps).toBe(MAX_STEPS);
 		expect(
 			runQLearning(world, { ...options, alpha: 0, episodes: 1 }).diagnostics[0].message
@@ -217,12 +231,7 @@ describe('given experiences, worked in order (slide 32 by hand)', () => {
 	});
 
 	it('starts from a given table and reads the values earlier experiences wrote', () => {
-		const initial = [
-			[1, 2],
-			[3, 5],
-			[4, 6],
-			[]
-		];
+		const initial = [[1, 2], [3, 5], [4, 6], []];
 		const { steps, final } = replayExperiences(
 			corridor,
 			[
@@ -284,15 +293,15 @@ describe('ε-greedy on one state (slide 30)', () => {
 	it('gives the best action 1 − ε + ε/n and every other action ε/n', () => {
 		const p = epsilonGreedyActionProbabilities([0.2, 0.7, 0.1, 0.5], 0.1);
 		expect(p.map((x) => Number(x.toFixed(6)))).toEqual([0.025, 0.925, 0.025, 0.025]);
-		expect(epsilonGreedyActionProbabilities([1, 3], 0.2).map((x) => Number(x.toFixed(6)))).toEqual(
-			[0.1, 0.9]
-		);
+		expect(epsilonGreedyActionProbabilities([1, 3], 0.2).map((x) => Number(x.toFixed(6)))).toEqual([
+			0.1, 0.9
+		]);
 	});
 
 	it('splits 1 − ε among exact ties, and is greedy at ε = 0, uniform at ε = 1', () => {
-		expect(epsilonGreedyActionProbabilities([2, 2, 1], 0.3).map((x) => Number(x.toFixed(6)))).toEqual(
-			[0.45, 0.45, 0.1]
-		);
+		expect(
+			epsilonGreedyActionProbabilities([2, 2, 1], 0.3).map((x) => Number(x.toFixed(6)))
+		).toEqual([0.45, 0.45, 0.1]);
 		expect(epsilonGreedyActionProbabilities([0, 4], 0)).toEqual([0, 1]);
 		expect(epsilonGreedyActionProbabilities([0, 4, 1, 2], 1)).toEqual([0.25, 0.25, 0.25, 0.25]);
 		expect(epsilonGreedyActionProbabilities([], 0.1)).toEqual([]);

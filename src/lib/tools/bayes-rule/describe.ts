@@ -37,11 +37,9 @@ export function describeResult(a: BayesAnalysis): string {
 	const r = a.result;
 	if (!r) return 'The inputs have problems; see above.';
 	const s = a.sym;
-	const change = approxEqual(r.posterior, r.prior)
-		? 'does not change'
-		: r.posterior > r.prior
-			? 'raises'
-			: 'lowers';
+	if (approxEqual(r.posterior, r.prior))
+		return `Observing ${s.e} does not change the probability of ${s.h}: the prior and the posterior are both ${fmt(r.posterior)}.`;
+	const change = r.posterior > r.prior ? 'raises' : 'lowers';
 	return `Observing ${s.e} ${change} the probability of ${s.h} from the prior ${fmt(r.prior)} to the posterior ${fmt(r.posterior)}.`;
 }
 

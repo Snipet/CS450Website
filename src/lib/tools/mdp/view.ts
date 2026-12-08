@@ -68,6 +68,12 @@ export function buildRun(
 			diagnostics: vi.diagnostics
 		};
 	const pi = policyIteration(mdp, start);
+	// γ = 1 with a positive step reward: say why values may be infinite (value iteration's
+	// warning), as the value-iteration view does.
+	const unbounded =
+		mdp.gamma >= 1 && mdp.stepReward > 0
+			? vi.diagnostics.filter((d) => d.severity === 'warning')
+			: [];
 	return {
 		algorithm,
 		mdp,
@@ -75,7 +81,7 @@ export function buildRun(
 		pi,
 		steps: pi.rounds.length * 2,
 		start,
-		diagnostics: pi.diagnostics
+		diagnostics: [...unbounded, ...pi.diagnostics]
 	};
 }
 

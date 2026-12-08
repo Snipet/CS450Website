@@ -30,9 +30,19 @@ export const CONCEPTS: readonly NoteSection[] = [
 		cite: { deck: 'clustering', slide: 9 },
 		points: [
 			'Clustering creates a labeling of objects with cluster (class) labels, but the labels are derived exclusively from the data.',
-			'It is sometimes called unsupervised classification: there is no model from training data with class labels.',
-			'Unsupervised learning in general: given only unlabeled data as input, learn some sort of structure; clustering discovers groups of “similar” data points (Machine Learning, slides 34–35).'
+			'It is sometimes called unsupervised classification: there is no model from training data with class labels.'
 		]
+	},
+	{
+		id: 'unsupervised-learning',
+		title: 'Unsupervised learning',
+		cite: { deck: 'ml-intro', slide: [34, 37] },
+		points: [
+			'Given only unlabeled data as input, learn some sort of structure. The objective is often more vague or subjective than in supervised learning.',
+			'Clustering: discover groups of “similar” data points.',
+			'Quantization: map a continuous input to a discrete (more compact) output, such as the number of a point’s group.'
+		],
+		preset: { id: 'ml-intro', label: 'Three groups of points' }
 	},
 	{
 		id: 'clusterings',
@@ -127,7 +137,7 @@ export const NOTES: readonly NoteSection[] = [
 		points: [
 			'SSE is the objective function: the “error” of each point is its distance to its centroid, and SSE is the total of the squared errors.',
 			'Given two clusterings from two runs of k-means, prefer the one with the smaller SSE: it is a better representation.',
-			'Written out (the standard formula; the slide gives it in words): SSE = Σᵢ Σ_{x ∈ Cᵢ} dist(cᵢ, x)².'
+			'Written out (the standard formula; the slide gives it in words): SSE is the sum of dist(cᵢ, x)² over every cluster Cᵢ and every point x in Cᵢ, cᵢ being the centroid of Cᵢ.'
 		],
 		preset: { id: 'random', label: 'Random initial centroids' }
 	},

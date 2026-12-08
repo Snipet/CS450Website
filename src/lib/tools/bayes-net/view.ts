@@ -5,9 +5,11 @@
  * CPT rows a factor uses.
  */
 import {
+	cptEntryText,
 	cptNumber,
 	cptRow,
 	formatSignificant,
+	isQuantified,
 	jointProbability,
 	nodeOf,
 	topologicalOrder,
@@ -20,7 +22,7 @@ import {
 	type NetworkPath,
 	type PathTriple
 } from '$lib/theory/probability';
-import type { BayesNetScenario } from './state';
+import type { BayesNetScenario, NetTab } from './state';
 
 /** Probabilities with three significant digits (6.64 × 10⁻⁵ for tiny ones). */
 export const fmt = (x: number): string => formatSignificant(x, 3);
@@ -33,6 +35,14 @@ const ordered = (net: BayesNet, values: Readonly<Record<string, boolean>>, skip?
 	for (const n of names(net)) if (n !== skip && typeof values[n] === 'boolean') out[n] = values[n];
 	return out;
 };
+
+/**
+ * The tab to show: the joint and inference tabs need a CPT for every node,
+ * so a structure-only network opens on the independence tab instead.
+ */
+export function usableTab(net: BayesNet, tab: NetTab): NetTab {
+	return (tab === 'joint' || tab === 'inference') && !isQuantified(net) ? 'independence' : tab;
+}
 
 /** The scenario's choices restricted to the network, defaults filled in, lists in node order. */
 export function normalizeNetChoices(net: BayesNet, s: BayesNetScenario): BayesNetScenario {
@@ -101,6 +111,15 @@ export function queryText(
 	return e ? `P(${q} | ${e})` : `P(${q})`;
 }
 
+/**
+ * The CPT number a factor uses: the entry as typed for P(x = true | …)
+ * (".90" as on slide 19), its complement for P(x = false | …) (".999").
+ */
+export function factorNumber(net: BayesNet, f: JointFactor): string {
+	const node = nodeOf(net, f.node);
+	return node && f.value ? cptEntryText(node, cptRow(f.parentValues)) : cptNumber(f.p);
+}
+
 /** The factors and their CPT numbers for a full assignment, and the product. */
 export function jointView(net: BayesNet, assignment: Readonly<Record<string, boolean>>) {
 	const { factors, product } = jointProbability(net, assignment);
@@ -109,8 +128,8 @@ export function jointView(net: BayesNet, assignment: Readonly<Record<string, boo
 		product,
 		/** "P(¬b) P(¬e) P(a | ¬b, ¬e) P(j | a) P(m | a)". */
 		symbolic: factors.map((f) => factorText(net, f)).join(' '),
-		/** ".999 × .998 × .001 × .9 × .7". */
-		numeric: factors.map((f) => cptNumber(f.p)).join(' × ')
+		/** ".999 × .998 × .001 × .90 × .70". */
+		numeric: factors.map((f) => factorNumber(net, f)).join(' × ')
 	};
 }
 

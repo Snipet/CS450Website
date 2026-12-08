@@ -47,6 +47,6 @@ describe('RLHF tool state', () => {
 		const s = { ...defaultRlhfState(), step: 3 };
 		expect(decode(encode(s), isSavedRlhfState)).toEqual(s);
 		expect(isScores('01')).toBe(true);
-		expect(isScores('0')).toBe(true);
+		expect(isScores('0')).toBe(false);
 	});
 });

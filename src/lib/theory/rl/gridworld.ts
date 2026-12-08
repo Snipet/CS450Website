@@ -67,6 +67,8 @@ export interface GridSettings {
 export const MAX_COLUMNS = 8;
 export const MAX_ROWS = 8;
 export const MAX_EXIT_VALUE = 100;
+/** Longest grid text read (an 8×8 world fits easily; longer text is an error). */
+export const MAX_GRID_TEXT = 600;
 
 /** The 4×3 world as grid text (slide 7). */
 export const FOUR_BY_THREE_TEXT = '. . . +1\n. # . -1\nS . . .';
@@ -154,6 +156,7 @@ function readNumber(token: string): number {
 /** Highlighting for CodeEditor: walls, the start, exits (positive and negative), open squares. */
 export function highlightGridWorld(text: string): HighlightToken[] {
 	const out: HighlightToken[] = [];
+	if (text.length > MAX_GRID_TEXT) return out;
 	for (const row of tokenize(text))
 		for (const t of row) {
 			let className = '';
@@ -167,8 +170,9 @@ export function highlightGridWorld(text: string): HighlightToken[] {
 }
 
 /**
- * Reads grid text. Errors (unknown squares, ragged rows, too many rows or columns, a second
- * start, exit values out of range, no open square) leave `world` null; a missing start
+ * Reads grid text. Errors (text longer than MAX_GRID_TEXT, unknown squares, ragged rows, too
+ * many rows or columns, a second start, exit values out of range, no open square) leave
+ * `world` null; a missing start
  * (the bottom-left open square is used) and a world without exits are warnings.
  */
 export function parseGridWorld(text: string): {
@@ -182,6 +186,13 @@ export function parseGridWorld(text: string): {
 			message,
 			span: t ? { start: t.start, end: t.end, source: null } : undefined
 		});
+	if (text.length > MAX_GRID_TEXT) {
+		err(`The grid text is too long (at most ${MAX_GRID_TEXT} characters).`, {
+			start: MAX_GRID_TEXT,
+			end: text.length
+		});
+		return { world: null, diagnostics };
+	}
 	const rows = tokenize(text);
 	if (!rows.length) {
 		err('The world is empty: write one line per row of squares, from the top.');

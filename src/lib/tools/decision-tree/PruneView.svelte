@@ -102,6 +102,7 @@ step on the validation records, with the error rates before and after.
 			text={treeText}
 			diagnostics={treeDiagnostics}
 			classes={data.classes}
+			attributes={data.attributes}
 			ontext={ontree}
 			{oncopy}
 			{tree}

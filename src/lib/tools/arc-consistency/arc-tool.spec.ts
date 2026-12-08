@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SCHEDULING_TEXT, parseCspText, type Csp } from '$lib/theory/csp';
+import { SCHEDULING_TEXT, gac, parseCspText, type Csp } from '$lib/theory/csp';
 import { decode, encode } from '$lib/url-state';
 import { NOTES, QUESTIONS } from './content';
 import { OUTCOME_TEXT, describeAc3Step, describeGacStep, pmArcText } from './describe';
@@ -160,6 +160,22 @@ describe('descriptions', () => {
 		const empty = runPreset('scheduling').arc;
 		expect(empty.kind === 'gac' && describeGacStep({ ...empty.run, steps: [] }, 0)).toBe(
 			'No steps.'
+		);
+		// The three limits each get their own closing sentence.
+		const wide = parse(
+			'A, B, C, D, E, F in 0..59\nA + B + C + D + E = F\nA + B + C + D + E + F = 100'
+		);
+		const tuples = runArc(wide, { ...defaultArcState(), text: '' }).arc;
+		expect(tuples.kind === 'gac' && describeGacStep(tuples.run, 999)).toMatch(
+			/^Stopped after \d+ arc checks?: finding supports for an arc of a constraint on many variables tried too many combinations of values \(the limit for this run\)\.$/
+		);
+		const nodes = gac(parse('A, B, C in 1..8\nA != B\nB != C'), { split: true, maxNodes: 3 });
+		expect(describeGacStep(nodes, 999)).toBe(
+			'Stopped after 3 splits of the domain-splitting tree (the limit for this run).'
+		);
+		const checks = gac(parse(SCHEDULING_TEXT), { maxChecks: 5 });
+		expect(describeGacStep(checks, 999)).toBe(
+			'Stopped after 5 arc checks (the limit for this run).'
 		);
 	});
 

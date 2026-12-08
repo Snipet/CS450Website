@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { hasErrors } from '$lib/theory/diagnostics';
-import { TWENTY_GROUPINGS, parsePointsText, silhouette, type Vector } from '$lib/theory/clustering';
+import {
+	TWENTY_GROUPINGS,
+	chooseK,
+	elbowIndex,
+	parsePointsText,
+	silhouette
+} from '$lib/theory/clustering';
 import { KMEANS_PRESETS, matchPreset, presetById, presetWithText } from './presets';
 import { PARSE_OPTIONS } from './state';
 import { runTool } from './view';
@@ -57,8 +63,12 @@ describe('k-means presets', () => {
 		}
 	});
 
-	it('Machine Learning slides 35, 37: groups of 7, 4 and 3', () => {
-		expect([...runOf('ml-intro').result.sizes].sort((a, b) => b - a)).toEqual([7, 4, 3]);
+	it('Machine Learning slides 35, 37: the slide’s groups of 7, 4 and 3', () => {
+		const a = runOf('ml-intro').result.assignment;
+		// Points 1–7 are the slide's group 1 (red), 8–11 group 2 (green), 12–14 group 3 (cyan).
+		const groups = [a.slice(0, 7), a.slice(7, 11), a.slice(11)];
+		for (const g of groups) expect(new Set(g).size).toBe(1);
+		expect(new Set(groups.map((g) => g[0])).size).toBe(3);
 	});
 
 	it('empty clusters: keep (two clusters, 200.62) and farthest point (L7, 146.04)', () => {
@@ -99,10 +109,12 @@ describe('k-means presets', () => {
 		expect(presetById('silhouette')!.value.point).toBe(0);
 	});
 
-	it('four groups: four clusters of 15', () => {
-		const r = runOf('four-groups').result;
-		expect(r.sizes).toEqual([15, 15, 15, 15]);
-		const v: Vector = [0, 0];
-		expect(v).toHaveLength(2);
+	it('four groups: four clusters of 15; the elbow and the best silhouette at k = 4', () => {
+		const run = runOf('four-groups');
+		expect(run.result.sizes).toEqual([15, 15, 15, 15]);
+		const choices = chooseK(run.scaled.points, { kMax: 8, runs: 10 });
+		expect(elbowIndex(choices.map((c) => c.sse))! + 1).toBe(4);
+		const sil = choices.map((c) => c.silhouette ?? -Infinity);
+		expect(sil.indexOf(Math.max(...sil)) + 1).toBe(4);
 	});
 });

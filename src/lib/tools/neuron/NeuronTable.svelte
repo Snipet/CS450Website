@@ -19,7 +19,8 @@ the bias, the total w·x + b, and the output. Inputs can be added and removed.
 		b: number;
 		result: NeuronResult;
 		outputText: string;
-		onchange: () => void;
+		/** Called after an input, weight, or the bias changes. */
+		onchange?: () => void;
 	}
 
 	let {
@@ -37,14 +38,14 @@ the bias, the total w·x + b, and the output. Inputs can be added and removed.
 		if (w.length >= MAX_INPUTS) return;
 		x.push(0);
 		w.push(0);
-		onchange();
+		onchange?.();
 	}
 
 	function removeInput() {
 		if (w.length <= 1) return;
 		x.pop();
 		w.pop();
-		onchange();
+		onchange?.();
 	}
 </script>
 

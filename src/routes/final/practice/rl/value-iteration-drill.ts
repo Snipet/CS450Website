@@ -216,9 +216,10 @@ function clearStates(mdp: Mdp, values: readonly number[]): number[] {
 }
 
 function gridAttempt(seed: number, rand: Random): GridViDrill | null {
-	const world = rand() < 0.5 ? FOUR_BY_THREE : randomWorld(rand);
+	// The first problem is always the slides' 4×3 world with the slides' numbers.
+	const world = seed === 1 || rand() < 0.5 ? FOUR_BY_THREE : randomWorld(rand);
 	const settings: GridSettings =
-		rand() < 0.5
+		seed === 1 || rand() < 0.5
 			? { ...FOUR_BY_THREE_SETTINGS }
 			: {
 					stepReward: pick(rand, STEP_REWARDS),
@@ -392,6 +393,29 @@ export function outcomesText(d: ViDrill, b: ActionBackup): string {
 		.join(', ');
 }
 
+/** "0.8 as intended and 0.1 to each side (at right angles)". */
+export function slipText(settings: GridSettings): string {
+	return `${formatShort(settings.forward, 4)} as intended and ${formatShort((1 - settings.forward) / 2, 4)} to each side (at right angles)`;
+}
+
+/** The grid's accessible name: its size, every square's value, the walls, the asked square. */
+export function gridLabel(d: GridViDrill): string {
+	const { world } = d.mdp;
+	const squares = d.mdp.states.map((name, s) => {
+		const exit = d.mdp.exits[s];
+		return exit !== null
+			? `${name} exit ${exit > 0 ? '+' : ''}${formatShort(exit)}`
+			: `${name} ${valueText(d, d.values[s])}`;
+	});
+	const walls = d.mdp.world.cells.flatMap((c, i) =>
+		c.kind === 'wall'
+			? [`(${(i % world.columns) + 1},${world.rows - Math.floor(i / world.columns)})`]
+			: []
+	);
+	const wallText = walls.length ? `; wall ${walls.join(', ')}` : '';
+	return `${world.columns}×${world.rows} grid world, values after ${d.k} sweep${d.k === 1 ? '' : 's'}: ${squares.join(', ')}${wallText}. ${d.mdp.states[d.state]} is outlined.`;
+}
+
 // ---------------------------------------------------------------------------
 // Grading
 // ---------------------------------------------------------------------------
@@ -448,9 +472,7 @@ export function gradeVi(d: ViDrill, answer: ViAnswer): ViGrade {
 /** One feedback line per part, without giving the answers away. */
 export function viFeedback(d: ViDrill, g: ViGrade): FeedbackLine[] {
 	const name = d.mdp.states[d.state];
-	const lines = [
-		fieldsLine(`Expected values at ${name}`, g.actions, d.mdp.actions.length)
-	];
+	const lines = [fieldsLine(`Expected values at ${name}`, g.actions, d.mdp.actions.length)];
 	if (g.value) lines.push(numberLine(vName(d.k + 1, name), g.value));
 	lines.push(line(`Greedy action at ${name}`, g.action));
 	if (g.row && d.kind === 'corridor')

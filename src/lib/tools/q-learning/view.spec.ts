@@ -3,6 +3,7 @@ import { applyPreset, presetById } from './presets';
 import { defaultQState } from './state';
 import {
 	buildSetup,
+	compareSummary,
 	episodeJump,
 	experienceText,
 	logRows,
@@ -123,5 +124,26 @@ describe('the log and episode jumps', () => {
 		expect(episodeJump(corridor.run, 7, -1)).toBe(6);
 		expect(episodeJump(corridor.run, 6, -1)).toBe(3);
 		expect(episodeJump(corridor.run, 3, -1)).toBe(0);
+	});
+});
+
+describe('compareSummary', () => {
+	const mdp = corridor.mdp;
+	it('says where the learned policy differs and counts squares with no preference', () => {
+		expect(compareSummary(mdp, [null, null, null, null], [])).toBe(
+			'No square has a preference yet: all Q values are equal.'
+		);
+		expect(compareSummary(mdp, [null, 1, 1, null], [])).toBe(
+			'Where the learned policy has an arrow, it matches value iteration’s; 1 of 3 squares has no preference yet (all its Q values are equal).'
+		);
+		expect(compareSummary(mdp, [null, null, 0, null], [2])).toBe(
+			'The learned policy differs from value iteration’s at C; 2 of 3 squares have no preference yet (all their Q values are equal).'
+		);
+		expect(compareSummary(mdp, [1, 1, 1, null], [])).toBe(
+			'The learned policy matches value iteration’s in every square.'
+		);
+		expect(compareSummary(mdp, [0, 1, 0, null], [0, 2])).toBe(
+			'The learned policy differs from value iteration’s at A, C.'
+		);
 	});
 });

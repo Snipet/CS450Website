@@ -64,7 +64,7 @@ networks tool.
 	);
 	const rules = $derived(
 		q.given.length
-			? `For each path between ${q.x} and ${q.y} (arcs in either direction), name the pattern at each inner node and say whether that triple blocks the path given the observed nodes. A path is active when no triple blocks it; ${q.x} and ${q.y} are conditionally independent given the observed nodes when every path is blocked.`
+			? `For each path between ${q.x} and ${q.y} (arcs in either direction), name the pattern at each inner node and say whether that triple blocks the path given the observed nodes. A path is active when no triple blocks it; ${q.x} and ${q.y} are conditionally independent given the observed nodes when every path is blocked. A common effect lets the path through when it or one of its descendants is observed (the descendant case is the textbook’s rule; the slides show only the observed node).`
 			: `For each path between ${q.x} and ${q.y} (arcs in either direction), name the pattern at each inner node and say whether that triple blocks the path when nothing is observed. A path is active when no triple blocks it; ${q.x} and ${q.y} are independent when every path is blocked.`
 	);
 	const lines = $derived(grade ? independenceFeedback(drill, grade) : null);
@@ -164,6 +164,7 @@ networks tool.
 	<div class="graph">
 		<NetworkGraph
 			{scene}
+			fit
 			ariaLabel="Bayesian network with nodes {drill.net.nodes
 				.map((n) => n.name)
 				.join(', ')}. X is {q.x}, Y is {q.y}, observed: {q.given.length
@@ -315,10 +316,6 @@ networks tool.
 		flex-direction: column;
 		gap: var(--space-2);
 		min-width: 0;
-	}
-	/* The whole network stays in view on narrow screens (the drawing shrinks instead of scrolling). */
-	.graph :global(svg[role='group']) {
-		min-width: 0 !important;
 	}
 	.legend {
 		display: flex;

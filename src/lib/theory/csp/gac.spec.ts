@@ -8,6 +8,7 @@ import {
 	type GacStep,
 	type PmArc
 } from './gac';
+import { checkAssignment } from './model';
 import { CROSSWORD_TEXT, K4_TEXT, SCHEDULING_TEXT } from './problems';
 import { parseCspText } from './text';
 import type { Csp } from './types';
@@ -180,7 +181,22 @@ describe('gac with domain splitting (slide 16)', () => {
 		const capped = gac(parse(CROSSWORD_TEXT), { maxChecks: 5 });
 		expect(capped.limited).toBe(true);
 		expect(capped.steps.at(-1)).toMatchObject({ kind: 'end', result: 'limit' });
+		expect(capped.limit).toBe('checks');
 		const small = gac(parse('A, B, C in 1..8\nA != B\nB != C'), { split: true, maxNodes: 3 });
 		expect(small.limited).toBe(true);
+		expect(small.limit).toBe('nodes');
+	});
+
+	it('stops when a support search runs out of value combinations instead of keeping unproven values', () => {
+		// Some values of A have no support among 60⁵ combinations: the search cannot prove it.
+		const wide = parse(
+			'A, B, C, D, E, F in 0..59\nA + B + C + D + E = F\nA + B + C + D + E + F = 100'
+		);
+		const r = gac(wide, { split: true });
+		expect(r.limited).toBe(true);
+		expect(r.limit).toBe('tuples');
+		expect(r.steps.at(-1)).toMatchObject({ kind: 'end', result: 'limit', limit: 'tuples' });
+		// No "solution" that violates the constraints.
+		for (const s of r.solutions) expect(checkAssignment(wide, s).solution).toBe(true);
 	});
 });

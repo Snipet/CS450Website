@@ -43,7 +43,7 @@ or the training loss per epoch (slide 14's "each step moves downhill").
 	const path = $derived(polyline(points.map(([a, b]) => [sx(a), sy(clampY(b))])));
 </script>
 
-<svg viewBox="0 0 {W} {height}" role="img" aria-label={ariaLabel}>
+<svg viewBox="0 0 {W} {height}" style="max-width: {W * 1.25}px" role="img" aria-label={ariaLabel}>
 	{#each yTicks as t (t)}
 		<line class={['grid', { zero: t === 0 }]} x1={M.left} x2={W - M.right} y1={sy(t)} y2={sy(t)} />
 		<text class="tick" x={M.left - 5} y={sy(t)} text-anchor="end" dominant-baseline="central"
@@ -75,6 +75,7 @@ or the training loss per epoch (slide 14's "each step moves downhill").
 		display: block;
 		width: 100%;
 		height: auto;
+		margin: 0 auto;
 	}
 	.grid {
 		stroke: var(--border);

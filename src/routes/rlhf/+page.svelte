@@ -580,7 +580,7 @@
 						aria-pressed={score === 1}
 						aria-label="Answer {i + 1}: {score
 							? 'correct (1)'
-							: 'wrong (0)'}; advantage {formatSigned(group.advantages[i], 3)}"
+							: 'wrong (0)'}; score − group average {formatSigned(group.centered[i], 3)}"
 						onclick={() => (s.scores = toggleScore(s.scores, i))}
 					>
 						<span class="num">#{i + 1}</span>

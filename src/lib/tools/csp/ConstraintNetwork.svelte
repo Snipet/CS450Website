@@ -9,12 +9,15 @@ values struck out, and constraints colored by an assignment's status.
 <script lang="ts">
 	import {
 		formatValue,
+		linkBend,
+		linkPoint,
 		networkLayout,
 		type Assignment,
 		type ConstraintStatus,
 		type Csp,
 		type Domains,
 		type PmArc,
+		type Point,
 		type Value
 	} from '$lib/theory/csp';
 	import { displayName, textWidth } from './view';
@@ -63,8 +66,10 @@ values struck out, and constraints colored by an assignment's status.
 		csp.variables.map((v, i) => {
 			const a = values[i];
 			const gone = removed[i] ?? [];
+			// Kept and struck-out values in the domain's own order.
+			const listed = [...v.domain, ...domains[i].filter((x) => !v.domain.includes(x))];
 			const shown =
-				a !== undefined ? [] : [...domains[i], ...gone.filter((x) => !domains[i].includes(x))];
+				a !== undefined ? [] : listed.filter((x) => domains[i].includes(x) || gone.includes(x));
 			const lines: Oval['lines'] = [[]];
 			let len = 1;
 			shown.forEach((value, k) => {
@@ -119,6 +124,45 @@ values struck out, and constraints colored by an assignment's status.
 	);
 	const layout = $derived(networkLayout(csp, { unary, spacing }));
 
+	/** Larger networks keep straight links (finding bends checks every node). */
+	const MAX_BENT_NODES = 60;
+	/**
+	 * A control point per link ⟨X, c⟩ (key "X:c") whose straight line would run
+	 * through another node: the link is drawn as a curve around it, as slide
+	 * 10 curves its outer arcs.
+	 */
+	const bends = $derived.by(() => {
+		const out: Record<string, Point> = {};
+		if (csp.variables.length + csp.constraints.length > MAX_BENT_NODES) return out;
+		const ovalBoxes = layout.variables.map((p, i) => ({
+			x: p.x,
+			y: p.y,
+			w: ovals[i].w * 0.85,
+			h: ovals[i].h * 0.85
+		}));
+		const rectBoxes = layout.constraints.map((q, i) =>
+			q ? { x: q.x, y: q.y, w: rects[i].w, h: rects[i].h } : null
+		);
+		const n = Math.max(1, layout.variables.length);
+		const center = {
+			x: layout.variables.reduce((s, p) => s + p.x, 0) / n,
+			y: layout.variables.reduce((s, p) => s + p.y, 0) / n
+		};
+		for (const c of csp.constraints) {
+			const q = layout.constraints[c.id];
+			if (!q) continue;
+			for (const v of c.scope) {
+				const others = [
+					...ovalBoxes.filter((_, i) => i !== v),
+					...rectBoxes.filter((b, i): b is NonNullable<typeof b> => b !== null && i !== c.id)
+				];
+				const bend = linkBend(layout.variables[v], q, others, center);
+				if (bend) out[`${v}:${c.id}`] = bend;
+			}
+		}
+		return out;
+	});
+
 	const view = $derived.by(() => {
 		let x0 = Infinity;
 		let y0 = Infinity;
@@ -132,6 +176,14 @@ values struck out, and constraints colored by an assignment's status.
 		};
 		layout.variables.forEach((p, i) => grow(p.x, p.y, ovals[i].w, ovals[i].h));
 		layout.constraints.forEach((p, i) => p && grow(p.x, p.y, rects[i].w, rects[i].h));
+		for (const [key, c] of Object.entries(bends)) {
+			const [v, id] = key.split(':').map(Number);
+			const q = layout.constraints[id];
+			if (q) {
+				const mid = linkPoint(layout.variables[v], q, c, 0.5);
+				grow(mid.x, mid.y, 8, 8);
+			}
+		}
 		if (!Number.isFinite(x0)) return { x: 0, y: 0, w: 100, h: 60 };
 		return { x: x0 - 10, y: y0 - 10, w: x1 - x0 + 20, h: y1 - y0 + 20 };
 	});
@@ -147,96 +199,135 @@ values struck out, and constraints colored by an assignment's status.
 		return { x: p.x + dx * t, y: p.y + dy * t };
 	}
 
+	/**
+	 * On narrow screens the drawing keeps at least MIN_SCALE of its size, so
+	 * its text stays readable, and the box scrolls sideways instead…
+	 */
+	const MIN_SCALE = 0.7;
+	let boxWidth = $state(0);
+	/** …but never needs more than this width, so a desktop panel shows it whole. */
+	const MAX_MIN_WIDTH = 600;
+	const minWidth = $derived(Math.round(Math.min(view.w * MIN_SCALE, MAX_MIN_WIDTH)));
+	const scrolls = $derived(boxWidth > 0 && minWidth > boxWidth + 1);
+
 	const isArc = (v: number, c: number) => arc?.variable === v && arc.constraint === c;
 	const isAdded = (v: number, c: number) =>
 		added.some((a) => a.variable === v && a.constraint === c);
 </script>
 
-<svg
-	class="network"
-	viewBox="{view.x} {view.y} {view.w} {view.h}"
-	style="max-height: {maxHeight}px; max-width: {Math.round(
-		view.w * 1.25
-	)}px; aspect-ratio: {view.w} / {view.h}"
-	role="img"
-	aria-label={label}
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<div
+	class="scroller"
+	bind:clientWidth={boxWidth}
+	role={scrolls ? 'region' : undefined}
+	aria-label={scrolls ? 'Constraint network (scrolls sideways)' : undefined}
+	tabindex={scrolls ? 0 : undefined}
 >
-	{#each csp.constraints as c (c.id)}
-		{@const q = layout.constraints[c.id]}
-		{#if q}
-			{#each c.scope as v (v)}
-				{@const b = boundary(v, q)}
-				<line
-					class={['link', { current: isArc(v, c.id), added: isAdded(v, c.id) }]}
-					x1={b.x}
-					y1={b.y}
-					x2={q.x}
-					y2={q.y}
-				/>
-			{/each}
-		{/if}
-	{/each}
-	{#each csp.constraints as c (c.id)}
-		{@const q = layout.constraints[c.id]}
-		{#if q}
-			{@const r = rects[c.id]}
+	<svg
+		class="network"
+		viewBox="{view.x} {view.y} {view.w} {view.h}"
+		style="max-height: {Math.max(
+			maxHeight,
+			minWidth * (view.h / view.w)
+		)}px; max-width: {Math.round(
+			view.w * 1.25
+		)}px; min-width: {minWidth}px; aspect-ratio: {view.w} / {view.h}"
+		role="img"
+		aria-label={label}
+	>
+		{#each csp.constraints as c (c.id)}
+			{@const q = layout.constraints[c.id]}
+			{#if q}
+				{#each c.scope as v (v)}
+					{@const bend = bends[`${v}:${c.id}`]}
+					{@const b = boundary(v, bend ?? q)}
+					{#if bend}
+						<path
+							class={['link', { current: isArc(v, c.id), added: isAdded(v, c.id) }]}
+							d="M{b.x},{b.y} Q{bend.x},{bend.y} {q.x},{q.y}"
+						/>
+					{:else}
+						<line
+							class={['link', { current: isArc(v, c.id), added: isAdded(v, c.id) }]}
+							x1={b.x}
+							y1={b.y}
+							x2={q.x}
+							y2={q.y}
+						/>
+					{/if}
+				{/each}
+			{/if}
+		{/each}
+		{#each csp.constraints as c (c.id)}
+			{@const q = layout.constraints[c.id]}
+			{#if q}
+				{@const r = rects[c.id]}
+				<g
+					class={[
+						'constraint',
+						{
+							current: arc?.constraint === c.id,
+							violated: status?.[c.id] === 'violated',
+							satisfied: status?.[c.id] === 'satisfied'
+						}
+					]}
+				>
+					<rect x={q.x - r.w / 2} y={q.y - r.h / 2} width={r.w} height={r.h} />
+					<text x={q.x} y={q.y + 5}>{c.label}</text>
+				</g>
+			{/if}
+		{/each}
+		{#each csp.variables as v, i (v.name)}
+			{@const p = layout.variables[i]}
+			{@const o = ovals[i]}
+			{@const a = values[i]}
+			{@const top = p.y - o.h / 2 + 20}
 			<g
 				class={[
-					'constraint',
+					'variable',
 					{
-						current: arc?.constraint === c.id,
-						violated: status?.[c.id] === 'violated',
-						satisfied: status?.[c.id] === 'satisfied'
+						current: arc?.variable === i,
+						empty: a === undefined && domains[i].length === 0,
+						assigned: a !== undefined
 					}
 				]}
 			>
-				<rect x={q.x - r.w / 2} y={q.y - r.h / 2} width={r.w} height={r.h} />
-				<text x={q.x} y={q.y + 5}>{c.label}</text>
-			</g>
-		{/if}
-	{/each}
-	{#each csp.variables as v, i (v.name)}
-		{@const p = layout.variables[i]}
-		{@const o = ovals[i]}
-		{@const a = values[i]}
-		{@const top = p.y - o.h / 2 + 20}
-		<g
-			class={[
-				'variable',
-				{
-					current: arc?.variable === i,
-					empty: a === undefined && domains[i].length === 0,
-					assigned: a !== undefined
-				}
-			]}
-		>
-			<ellipse cx={p.x} cy={p.y} rx={o.w / 2} ry={o.h / 2} />
-			<text class="name" x={p.x} y={top}>{displayName(v.name)}</text>
-			{#if a !== undefined}
-				<text class="dom value" x={p.x} y={top + LINE + 2}>= {formatValue(a)}</text>
-			{:else if domains[i].length === 0 && !removed[i]?.length}
-				<text class="dom emptyset" x={p.x} y={top + LINE + 2}>{'{}'}</text>
-			{:else}
-				{#each o.lines as line, k (k)}
-					<text class="dom" x={p.x} y={top + LINE * (k + 1) + 2}
-						>{k === 0 ? '{' : ''}{#each line as x, j (x.value)}<tspan class:gone={x.gone}
-								>{formatValue(x.value)}</tspan
-							>{j < line.length - 1 || (!x.last && !(k === o.lines.length - 1 && !o.more))
-								? ','
-								: ''}{/each}{k === o.lines.length - 1 && !o.more ? '}' : ''}</text
-					>
-				{/each}
-				{#if o.more}
-					<text class="dom" x={p.x} y={top + LINE * (o.lines.length + 1) + 2}
-						>… {o.more} more&#125;</text
-					>
+				<ellipse cx={p.x} cy={p.y} rx={o.w / 2} ry={o.h / 2} />
+				<text class="name" x={p.x} y={top}>{displayName(v.name)}</text>
+				{#if a !== undefined}
+					<text class="dom value" x={p.x} y={top + LINE + 2}>= {formatValue(a)}</text>
+				{:else if domains[i].length === 0 && !removed[i]?.length}
+					<text class="dom emptyset" x={p.x} y={top + LINE + 2}>{'{}'}</text>
+				{:else}
+					{#each o.lines as line, k (k)}
+						<text class="dom" x={p.x} y={top + LINE * (k + 1) + 2}
+							>{k === 0 ? '{' : ''}{#each line as x, j (x.value)}<tspan class:gone={x.gone}
+									>{formatValue(x.value)}</tspan
+								>{j < line.length - 1 || (!x.last && !(k === o.lines.length - 1 && !o.more))
+									? ','
+									: ''}{/each}{k === o.lines.length - 1 && !o.more ? '}' : ''}</text
+						>
+					{/each}
+					{#if o.more}
+						<text class="dom" x={p.x} y={top + LINE * (o.lines.length + 1) + 2}
+							>… {o.more} more&#125;</text
+						>
+					{/if}
 				{/if}
-			{/if}
-		</g>
-	{/each}
-</svg>
+			</g>
+		{/each}
+	</svg>
+</div>
 
 <style>
+	.scroller {
+		overflow-x: auto;
+		max-width: 100%;
+	}
+	.scroller:focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
 	.network {
 		display: block;
 		width: 100%;
@@ -246,6 +337,7 @@ values struck out, and constraints colored by an assignment's status.
 	.link {
 		stroke: var(--edge);
 		stroke-width: 1.5;
+		fill: none;
 	}
 	.link.added {
 		stroke: var(--info);

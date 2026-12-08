@@ -451,3 +451,75 @@ export function networkLayout(
 	}
 	return { variables, constraints };
 }
+
+// ---------------------------------------------------------------------------
+// Links that bend around other nodes
+// ---------------------------------------------------------------------------
+
+/** A node's box: center and size. */
+export interface Box {
+	x: number;
+	y: number;
+	w: number;
+	h: number;
+}
+
+/** Points sampled along a link when testing it against the nodes. */
+const LINK_SAMPLES = 40;
+
+/** Point `t` (0–1) of the straight link `from`–`to`, or of the quadratic curve with control point `c`. */
+export function linkPoint(from: Point, to: Point, c: Point | null, t: number): Point {
+	if (!c) return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+	const u = 1 - t;
+	return {
+		x: u * u * from.x + 2 * u * t * c.x + t * t * to.x,
+		y: u * u * from.y + 2 * u * t * c.y + t * t * to.y
+	};
+}
+
+/** Whether the link (straight, or curved through control point `c`) runs through one of `boxes`. */
+export function linkCrosses(
+	from: Point,
+	to: Point,
+	c: Point | null,
+	boxes: readonly Box[],
+	margin = 4
+): boolean {
+	for (let k = 1; k < LINK_SAMPLES; k++) {
+		const p = linkPoint(from, to, c, k / LINK_SAMPLES);
+		if (
+			boxes.some(
+				(b) => Math.abs(p.x - b.x) < b.w / 2 + margin && Math.abs(p.y - b.y) < b.h / 2 + margin
+			)
+		)
+			return true;
+	}
+	return false;
+}
+
+/**
+ * The control point of a curve that takes the link `from`–`to` around the
+ * nodes in `boxes` (the nodes it does not join), bending away from `center`
+ * first, as slide 10 (CSPs and Arc Consistency) curves its outer arcs. Null
+ * when the straight line is clear, or when no curve tried is.
+ */
+export function linkBend(
+	from: Point,
+	to: Point,
+	boxes: readonly Box[],
+	center: Point
+): Point | null {
+	if (!linkCrosses(from, to, null, boxes)) return null;
+	const mx = (from.x + to.x) / 2;
+	const my = (from.y + to.y) / 2;
+	const len = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+	const nx = -(to.y - from.y) / len;
+	const ny = (to.x - from.x) / len;
+	const away = nx * (mx - center.x) + ny * (my - center.y) >= 0 ? 1 : -1;
+	for (const f of [0.15, 0.25, 0.35, 0.5, 0.7])
+		for (const side of [away, -away]) {
+			const c = { x: round(mx + nx * side * f * len), y: round(my + ny * side * f * len) };
+			if (!linkCrosses(from, to, c, boxes)) return c;
+		}
+	return null;
+}

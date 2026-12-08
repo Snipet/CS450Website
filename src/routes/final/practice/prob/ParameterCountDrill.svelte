@@ -108,6 +108,7 @@ answer" works out each count and links to the Bayesian networks tool
 	<div class="graph">
 		<NetworkGraph
 			{scene}
+			fit
 			ariaLabel="Bayesian network: {drill.net.nodes
 				.map((n) => (n.parents.length ? `${n.name} with parents ${n.parents.join(', ')}` : n.name))
 				.join('; ')}."
@@ -200,7 +201,7 @@ answer" works out each count and links to the Bayesian networks tool
 			<p>
 				{boolean
 					? 'A Boolean node with k Boolean parents has 2ᵏ rows, one number each: P(X = true | parent values); the false entry is 1 minus it.'
-					: 'A node with d values has one row per combination of its parents’ values and d − 1 numbers per row; the last value’s probability is 1 minus the others.'}
+					: 'A node with d values has one row per combination of its parents’ values and d − 1 numbers per row; the last value’s probability is 1 minus the others. (The slides count Boolean variables only; this is the same reasoning for d values.)'}
 				The numbers per node are in the table.
 			</p>
 			<p class="math">Network: {totalWork(counts)}</p>
@@ -219,6 +220,9 @@ answer" works out each count and links to the Bayesian networks tool
 					<CitationTag cite={drill.origin.cite} />
 				{/if}
 				<CitationTag cite={{ deck: 'bayes-nets', slide: 23 }} />
+				{#if Object.keys(drill.values).length}
+					<CitationTag cite={{ deck: 'probability', slide: 10 }} />
+				{/if}
 				<CitationTag cite={{ deck: 'probability', slide: 15 }} />
 				<CitationTag cite={{ deck: 'probability', slide: 29 }} />
 			</p>
@@ -253,12 +257,8 @@ answer" works out each count and links to the Bayesian networks tool
 		color: var(--text-3);
 		font-size: var(--text-sm);
 	}
-	/* The whole network stays in view on narrow screens (the drawing shrinks instead of scrolling). */
 	.graph {
 		min-width: 0;
-	}
-	.graph :global(svg[role='group']) {
-		min-width: 0 !important;
 	}
 	.answers {
 		display: flex;

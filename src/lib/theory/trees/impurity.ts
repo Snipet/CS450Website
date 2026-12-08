@@ -44,6 +44,31 @@ export function entropy(counts: readonly number[]): number {
 	return h <= 0 ? 0 : h;
 }
 
+/** One term of Entropy(n) = −Σ p_i log₂ p_i, for writing the sum out. */
+export interface EntropyTerm {
+	/** The class count (may be weighted). */
+	count: number;
+	/** p_i: the fraction of the records in this class. */
+	p: number;
+	/** log₂ p_i, or null when p_i = 0 (0 log 0 = 0, slide 34). */
+	log: number | null;
+	/** −p_i log₂ p_i (0 when p_i = 0). */
+	term: number;
+}
+
+/**
+ * The terms of the entropy sum, one per class in count order (slides 28, 46:
+ * −(9/14) log₂(9/14) − (5/14) log₂(5/14) = 0.410 + 0.531 = 0.940). The terms
+ * add up to `entropy(counts)`; an empty node gives p_i = 0 for every class.
+ */
+export function entropyTerms(counts: readonly number[]): EntropyTerm[] {
+	return fractions(counts).map((p, i) => {
+		const log = p > 0 ? Math.log2(p) : null;
+		const term = log === null ? 0 : -p * log;
+		return { count: counts[i], p, log, term: term <= 0 ? 0 : term };
+	});
+}
+
 /** 1 − Σ [p_i]². */
 export function gini(counts: readonly number[]): number {
 	const ps = fractions(counts);

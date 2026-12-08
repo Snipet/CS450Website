@@ -17,6 +17,7 @@ import {
 	MAX_PARENTS,
 	ancestorsOf,
 	childrenOf,
+	cptEntryText,
 	cptHeading,
 	cptNumber,
 	cptRow,
@@ -63,8 +64,10 @@ describe('parseNetwork', () => {
 			short: 'A',
 			parents: ['Burglary', 'Earthquake'],
 			cpt: [0.95, 0.94, 0.29, 0.001],
+			cptText: ['.95', '.94', '.29', '.001'],
 			at: { x: 1.1, y: 1 }
 		});
+		expect(nodeOf(burglary, 'JohnCalls')!.cptText).toEqual(['.90', '.05']);
 		expect(nodeOf(burglary, 'Burglary')!.cpt).toEqual([0.001]);
 		expect(isQuantified(burglary)).toBe(true);
 	});
@@ -231,6 +234,15 @@ describe('formatNetwork and highlightNetwork', () => {
 			expect(net(formatNetwork(n))).toEqual(n);
 		}
 		expect(formatNetwork(net('A (A): .5\nB | A: .9 .1'))).toBe('A (A): .5\nB | A: .9 .1\n');
+	});
+
+	it('keeps CPT entries as typed (".90" as on slide 19)', () => {
+		const n = net('A: .5\nB | A: .90 1/20');
+		const b = n.nodes.find((x) => x.name === 'B')!;
+		expect(b.cpt).toEqual([0.9, 0.05]);
+		expect([cptEntryText(b, 0), cptEntryText(b, 1)]).toEqual(['.90', '1/20']);
+		expect(formatNetwork(n)).toBe('A: .5\nB | A: .90 1/20\n');
+		expect(cptEntryText({ ...b, cptText: null }, 0)).toBe('.9');
 	});
 
 	it('colors names, short names, operators, numbers and comments', () => {

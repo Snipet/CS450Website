@@ -52,6 +52,7 @@ describe('neuron tool state', () => {
 			{ table: '012' },
 			{ lineW1: 500 },
 			{ alpha: 0 },
+			{ alpha: 0.0001 },
 			{ alpha: 11 },
 			{ startB: 'x' },
 			{ step: -1 },

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { SLIDE_92 } from './lecture-data';
 import {
+	averageScore,
 	bestCell,
 	combinations,
 	crossValidate,
+	foldRanges,
 	gridSearch,
 	kFolds,
 	splitThreeWays
@@ -52,6 +54,50 @@ describe('crossValidate', () => {
 	});
 	it('handles no folds', () => {
 		expect(crossValidate(kFolds(0, 3), () => ({ correct: 0, total: 0 })).meanAccuracy).toBe(0);
+	});
+});
+
+describe('averageScore', () => {
+	it('averages the k round scores (slide 91)', () => {
+		expect(averageScore([0.8, 0.85, 0.9, 0.75, 0.8])).toBeCloseTo(0.82, 12);
+		expect(averageScore([1])).toBe(1);
+		expect(averageScore([])).toBe(0);
+	});
+	it('agrees with crossValidate’s mean of the fold accuracies', () => {
+		const cv = crossValidate(kFolds(13, 4, { seed: 3 }), (_, test) => ({
+			correct: test.filter((i) => i % 3 !== 0).length,
+			total: test.length
+		}));
+		expect(averageScore(cv.rounds.map((r) => r.accuracy))).toBeCloseTo(cv.meanAccuracy, 12);
+	});
+});
+
+describe('foldRanges', () => {
+	it('numbers the examples of each fold from 1 (100 examples, 5 folds)', () => {
+		expect(foldRanges(100, 5)).toEqual([
+			{ first: 1, last: 20, size: 20 },
+			{ first: 21, last: 40, size: 20 },
+			{ first: 41, last: 60, size: 20 },
+			{ first: 61, last: 80, size: 20 },
+			{ first: 81, last: 100, size: 20 }
+		]);
+	});
+	it('gives the first n mod k folds one more example, as kFolds does', () => {
+		expect(foldRanges(50, 4).map((r) => [r.first, r.last])).toEqual([
+			[1, 13],
+			[14, 26],
+			[27, 38],
+			[39, 50]
+		]);
+		const ranges = foldRanges(13, 5);
+		expect(ranges.map((r) => r.size)).toEqual(
+			kFolds(13, 5, { shuffle: false }).folds.map((f) => f.length)
+		);
+		expect(ranges.at(-1)!.last).toBe(13);
+	});
+	it('clamps k like kFolds and has no folds for no examples', () => {
+		expect(foldRanges(3, 10)).toHaveLength(3);
+		expect(foldRanges(0, 5)).toEqual([]);
 	});
 });
 

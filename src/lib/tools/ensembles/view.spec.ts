@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { votePieces } from '$lib/theory/trees';
 import {
 	dataOf,
 	isSlideData,
 	multiplicities,
+	piecesText,
 	plotRange,
 	roundAt,
 	runBagging,
@@ -42,5 +44,17 @@ describe('ensembles view helpers', () => {
 		expect(r.from).toBeLessThan(0.1);
 		expect(r.to).toBeGreaterThan(1);
 		expect(plotRange({ x: [2, 2], y: [1, 1] }).to).toBeGreaterThan(2);
+	});
+
+	it('writes the vote along x as the depth-2 tree of slide 24', () => {
+		const run = runBagging(SLIDE_DATA, { bagSource: 'slide', bagRounds: 10, bagSeed: 1 });
+		const pieces = votePieces(
+			run.result.rounds.map((r) => r.stump),
+			null,
+			0,
+			1.1
+		);
+		expect(piecesText(pieces)).toBe('1 for x ≤ 0.35, -1 for 0.35 < x ≤ 0.75, 1 for x > 0.75');
+		expect(piecesText([{ from: 0, to: 1, sign: -1 }])).toBe('-1 for every x');
 	});
 });

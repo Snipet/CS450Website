@@ -227,10 +227,21 @@ export function backtrack(source: Csp, options: BacktrackOptions = {}): Backtrac
 		doms[v].filter((x) => isConsistent(v, x) === null);
 	const legalDomains = (doms: Domains): Value[][] =>
 		doms.map((d, v) => (values[v] !== undefined ? [values[v] as Value] : legal(v, doms)));
+	/**
+	 * Without inference the domains of unassigned variables never change, so
+	 * the legal domains depend on the assignment alone: they are computed once
+	 * per assignment (`version` counts the changes), not once per step.
+	 */
+	let version = 0;
+	let cached: { version: number; domains: Value[][] } | null = null;
+	const legalNow = (doms: Domains): Value[][] => {
+		if (!cached || cached.version !== version) cached = { version, domains: legalDomains(doms) };
+		return cached.domains;
+	};
 
 	const snapshot = (doms: Domains) => ({
 		assignment: values.slice(),
-		domains: opts.inference === 'none' ? legalDomains(doms) : doms,
+		domains: opts.inference === 'none' ? legalNow(doms) : doms,
 		path: path.slice(),
 		counts: { ...counts }
 	});
@@ -246,9 +257,10 @@ export function backtrack(source: Csp, options: BacktrackOptions = {}): Backtrac
 	): Omit<Extract<BtStep, { kind: 'select' }>, keyof StepBase | 'kind'> {
 		const open: number[] = [];
 		for (let v = 0; v < n; v++) if (values[v] === undefined) open.push(v);
+		const legalOf = (v: number) => (opts.inference === 'none' ? legalNow(doms)[v] : legal(v, doms));
 		const candidates: Candidate[] = open.map((v) => ({
 			variable: v,
-			legal: legal(v, doms).length,
+			legal: legalOf(v).length,
 			degree: unassignedNeighbors(v)
 		}));
 		const script = opts.first[depth];
@@ -288,7 +300,9 @@ export function backtrack(source: Csp, options: BacktrackOptions = {}): Backtrac
 
 	function rank(v: number, doms: Domains, list: Value[]): ValueRank[] {
 		const others = nb[v].filter((u) => values[u] === undefined);
-		const before = new Map(others.map((u) => [u, legal(u, doms)]));
+		const before = new Map(
+			others.map((u) => [u, opts.inference === 'none' ? legalNow(doms)[u] : legal(u, doms)])
+		);
 		return list.map((x) => {
 			if (isConsistent(v, x) !== null) return { value: x, ruledOut: null, effects: [] };
 			values[v] = x;
@@ -306,8 +320,8 @@ export function backtrack(source: Csp, options: BacktrackOptions = {}): Backtrac
 		v: number,
 		doms: Domains
 	): { domains: Value[][]; pruned: Pruned[]; emptied: number | null } {
-		const next: Value[][] = doms.map((d) => d as Value[]);
-		next[v] = [values[v] as Value];
+		// Assigned variables are reduced to their value once, not once per arc.
+		const next: Value[][] = withAssigned(doms as Value[][]);
 		const removed = new Map<number, Value[]>();
 		const note = (u: number, gone: Value[]) => {
 			if (!gone.length) return;
@@ -325,7 +339,7 @@ export function backtrack(source: Csp, options: BacktrackOptions = {}): Backtrac
 				const open = c.scope.filter((u) => values[u] === undefined);
 				if (open.length !== 1) continue;
 				const u = open[0];
-				const r = revise(c, c.scope.indexOf(u), withAssigned(next));
+				const r = revise(c, c.scope.indexOf(u), next);
 				if (r.removed.length) {
 					next[u] = next[u].filter((x) => !r.removed.includes(x));
 					note(u, r.removed);
@@ -349,7 +363,7 @@ export function backtrack(source: Csp, options: BacktrackOptions = {}): Backtrac
 			const [u, ci] = queue.shift()!;
 			queued.delete(key(u, ci));
 			const c = csp.constraints[ci];
-			const r = revise(c, c.scope.indexOf(u), withAssigned(next));
+			const r = revise(c, c.scope.indexOf(u), next);
 			if (!r.removed.length) continue;
 			next[u] = next[u].filter((x) => !r.removed.includes(x));
 			note(u, r.removed);
@@ -445,10 +459,11 @@ export function backtrack(source: Csp, options: BacktrackOptions = {}): Backtrac
 			}
 			// add {var = value} to assignment
 			values[v] = x;
+			version++;
 			counts.assigned++;
 			path.push(child.id);
 			let next: Value[][] = doms.map((d, i) => (i === v ? [x] : (d as Value[])));
-			child.domains = opts.inference === 'none' ? legalDomains(next) : next;
+			child.domains = opts.inference === 'none' ? legalNow(next) : next;
 			push(
 				{ kind: 'try', node: child.id, variable: v, value: x, consistent: true, violated: null },
 				next
@@ -479,6 +494,7 @@ export function backtrack(source: Csp, options: BacktrackOptions = {}): Backtrac
 			if (!wipeout && search(child.id, next, depth + 1)) return true;
 			// remove {var = value} from assignment
 			values[v] = undefined;
+			version++;
 			path.pop();
 			counts.backtracks++;
 			child.closed = steps.length;
@@ -491,7 +507,7 @@ export function backtrack(source: Csp, options: BacktrackOptions = {}): Backtrac
 	const start = initialDomains(csp);
 	const root = newNode(null, null, null, start);
 	path.push(root.id);
-	root.domains = opts.inference === 'none' ? legalDomains(start) : start;
+	root.domains = opts.inference === 'none' ? legalNow(start) : start;
 	push({ kind: 'start', node: 0 }, start);
 	let result: BacktrackResult['result'];
 	try {

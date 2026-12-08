@@ -3,7 +3,8 @@
 The 1-D data on an x axis: each instance with its class (1 as a green
 triangle, -1 as an orange circle), how often it is in the current sample
 (stacked marks above it), a stump's split point with each side's
-prediction, and the ensemble's prediction along x as a band below the axis.
+prediction, and the ensemble's prediction along x as a band below the axis,
+with a legend of the marks shown.
 -->
 <script lang="ts">
 	import { type Data1D, type Label, type StumpRule, numberText } from '$lib/theory/trees';
@@ -114,6 +115,41 @@ prediction, and the ensemble's prediction along x as a band below the axis.
 		{/if}
 	{/each}
 </svg>
+<ul class="legend" aria-hidden="true">
+	<li>
+		<svg viewBox="0 0 12 12" width="12" height="12"
+			><path class="pt" style="--c: var(--tok-1)" d="M6 1 l5.5 9.5 h-11 z" /></svg
+		>y = 1
+	</li>
+	<li>
+		<svg viewBox="0 0 12 12" width="12" height="12"
+			><circle class="pt" style="--c: var(--tok-2)" cx="6" cy="6" r="5" /></svg
+		>y = -1
+	</li>
+	{#if weights}
+		<li>
+			<svg viewBox="0 0 12 12" width="12" height="12"
+				><rect class="weight" x="3" y="1" width="6" height="10" /></svg
+			>weight ω
+		</li>
+	{:else if counts}
+		<li>
+			<svg viewBox="0 0 12 12" width="12" height="12"
+				><rect class="draw" x="2" y="3" width="8" height="6" rx="1.5" /></svg
+			>one mark per draw in the sample
+		</li>
+	{/if}
+	{#if ringed?.some(Boolean)}
+		<li>
+			<svg viewBox="0 0 12 12" width="12" height="12"
+				><circle class="ring" cx="6" cy="6" r="4.5" /></svg
+			>misclassified
+		</li>
+	{/if}
+	{#if pieces}
+		<li>band: the ensemble’s prediction</li>
+	{/if}
+</ul>
 
 <style>
 	svg {
@@ -121,6 +157,27 @@ prediction, and the ensemble's prediction along x as a band below the axis.
 		width: 100%;
 		max-width: 600px;
 		height: auto;
+	}
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-3);
+		margin: var(--space-1) 0 0;
+		padding: 0;
+		list-style: none;
+		color: var(--text-2);
+		font-size: var(--text-xs);
+	}
+	.legend li {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+	}
+	.legend svg {
+		display: inline-block;
+		width: 12px;
+		height: 12px;
+		overflow: visible;
 	}
 	.axis {
 		stroke: var(--border-strong);

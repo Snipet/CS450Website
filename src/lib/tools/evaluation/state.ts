@@ -24,6 +24,8 @@ export const MAX_DEPTH = 20;
 export const MAX_LEAF = 50;
 export const MAX_NEIGHBORS = 50;
 export const MAX_CANDIDATES = 8;
+/** min_samples_leaf values: fewer, so a grid stays at most 8 × 4 combinations (× 10 folds). */
+export const MAX_LEAF_CANDIDATES = 4;
 export const MAX_RECORDS_TEXT = 20_000;
 export const MAX_COUNT = 100_000;
 /** Folds allowed here (the engine allows up to MAX_FOLDS). */
@@ -50,11 +52,13 @@ const isInt = (v: unknown, min: number, max: number): v is number =>
 const isIn = (list: readonly unknown[]) => (v: unknown) => list.includes(v);
 
 /** A candidate list: 1 to MAX_CANDIDATES whole numbers in [min, max]. */
-export const isCandidates = (v: unknown, min: number, max: number): v is number[] =>
-	Array.isArray(v) &&
-	v.length >= 1 &&
-	v.length <= MAX_CANDIDATES &&
-	v.every((x) => isInt(x, min, max));
+export const isCandidates = (
+	v: unknown,
+	min: number,
+	max: number,
+	count = MAX_CANDIDATES
+): v is number[] =>
+	Array.isArray(v) && v.length >= 1 && v.length <= count && v.every((x) => isInt(x, min, max));
 
 /** Split percentages: three whole numbers 0–100 summing to 100, with some training data. */
 export const isSplit = (v: unknown): v is [number, number, number] =>
@@ -98,7 +102,7 @@ export function isSavedEvaluationState(value: unknown): value is SavedEvaluation
 		['leaf', (x) => isInt(x, 1, MAX_LEAF)],
 		['neighbors', (x) => isInt(x, 1, MAX_NEIGHBORS)],
 		['depths', (x) => isCandidates(x, 0, MAX_DEPTH)],
-		['leaves', (x) => isCandidates(x, 1, MAX_LEAF)],
+		['leaves', (x) => isCandidates(x, 1, MAX_LEAF, MAX_LEAF_CANDIDATES)],
 		['ks', (x) => isCandidates(x, 1, MAX_NEIGHBORS)],
 		['gridSource', isIn(['computed', 'slide'])],
 		['records', isValidRecords],
@@ -146,13 +150,14 @@ export function completeEvaluationState(saved: SavedEvaluationState): Evaluation
 
 /**
  * Candidate values typed as "2, 4, 8": whole numbers in [min, max], at most
- * MAX_CANDIDATES, duplicates dropped, in the order typed. An error message
+ * `count` of them, duplicates dropped, in the order typed. An error message
  * when the text does not give such a list.
  */
 export function parseCandidates(
 	text: string,
 	min: number,
-	max: number
+	max: number,
+	count = MAX_CANDIDATES
 ): { values: number[] | null; error: string | null } {
 	const parts = text
 		.split(/[\s,;]+/)
@@ -166,7 +171,6 @@ export function parseCandidates(
 		if (v < min || v > max) return { values: null, error: `Values from ${min} to ${max}.` };
 		if (!values.includes(v)) values.push(v);
 	}
-	if (values.length > MAX_CANDIDATES)
-		return { values: null, error: `At most ${MAX_CANDIDATES} values.` };
+	if (values.length > count) return { values: null, error: `At most ${count} values.` };
 	return { values, error: null };
 }

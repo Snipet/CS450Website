@@ -24,9 +24,14 @@ import type { LinkStates } from '$lib/tools/links';
 export type MdpAlgorithm = 'vi' | 'pi';
 export const ALGORITHMS: readonly MdpAlgorithm[] = ['vi', 'pi'];
 
+/** The parts of the page a preset or a link opens. */
+export type MdpPanel = NonNullable<LinkStates['mdp']['panel']>;
+export const PANELS: readonly MdpPanel[] = ['world', 'corridor', 'show', 'discount'];
+
 export const MAX_STEP_REWARD = 10;
 export const MAX_GOAL = 100;
 export const MAX_DISCOUNT_K = 1000;
+/** Longest reward sequence text kept in the hash (longer text is cut when saved). */
 export const MAX_TEXT = 600;
 /** A step index past every run's end: presets use it to open on the last step. */
 export const LAST_STEP = 1_000_000;
@@ -100,9 +105,9 @@ const isText = (v: unknown): v is string => typeof v === 'string' && v.length <=
 export const isAlgorithm = (v: unknown): v is MdpAlgorithm =>
 	(ALGORITHMS as readonly unknown[]).includes(v);
 
-/** Whether grid text parses without errors. */
+/** Whether grid text parses without errors (which includes the length cap, MAX_GRID_TEXT). */
 export function isValidWorld(v: unknown): v is string {
-	return isText(v) && !hasErrors(parseGridWorld(v).diagnostics);
+	return typeof v === 'string' && !hasErrors(parseGridWorld(v).diagnostics);
 }
 
 const isPolicyText = (v: unknown): v is string =>
@@ -119,6 +124,7 @@ export function isSavedMdpState(value: unknown): value is SavedMdpState {
 	if (!isObject(value)) return false;
 	const checks: [string, (x: unknown) => boolean][] = [
 		['preset', (x) => typeof x === 'string' && x.length <= 64],
+		['panel', (x) => (PANELS as readonly unknown[]).includes(x)],
 		['world', isValidWorld],
 		['stepReward', (x) => isNumberIn(x, -MAX_STEP_REWARD, MAX_STEP_REWARD)],
 		['gamma', (x) => isNumberIn(x, 0, 1)],

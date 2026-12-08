@@ -119,8 +119,13 @@ export function describeGacStep(
 				: `Continue with dom(${x}) = ${formatDomain(s.half)}. Only the arcs of ${x}’s constraints go back on TDA: ${arcs.join(', ') || 'none'}.`;
 		}
 		case 'end': {
-			if (s.result === 'limit')
+			if (s.result === 'limit') {
+				if (s.limit === 'nodes')
+					return `Stopped after ${plural(run.tree.length, 'split')} of the domain-splitting tree (the limit for this run).`;
+				if (s.limit === 'tuples')
+					return `Stopped after ${plural(run.checks, 'arc check')}: finding supports for an arc of a constraint on many variables tried too many combinations of values (the limit for this run).`;
 				return `Stopped after ${plural(run.checks, 'arc check')} (the limit for this run).`;
+			}
 			if (run.tree.length > 1)
 				return `Done: domain splitting found ${plural(s.solutions.length, 'solution')} (${plural(run.checks, 'arc check')} in all).`;
 			return `Done: ${OUTCOME_TEXT[run.outcome].toLowerCase()} (${plural(run.checks, 'arc check')}).`;

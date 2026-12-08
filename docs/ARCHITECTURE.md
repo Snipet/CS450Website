@@ -48,6 +48,20 @@ src/
       games/                  game trees and their text format, minimax, alpha-beta, max-n;
                               tic-tac-toe (§4.6)
       lisp/                   a Common Lisp subset: reader, printer, evaluator, TRACE output (§4.7)
+      csp/                    CSPs, their text format, backtracking, arc consistency, tree CSPs,
+                              min-conflicts (§4.8)
+      probability/            joint tables, Bayes' rule, naïve Bayes, Bayesian networks:
+                              inference, independence, construction, parameter counts (§4.9)
+      learning/               k-NN, linear classifiers, data splits, cross-validation, confusion
+                              matrices, model complexity (§4.10)
+      trees/                  impurity, splits, ID3 and Hunt's algorithm, tree text, pruning,
+                              decision regions, bagging, AdaBoost, random forests (§4.11)
+      neural/                 neurons, activations, perceptron rule, networks, softmax, loss,
+                              gradient descent and backprop (§4.12)
+      llm/                    next-token distributions and decoding, BPE, attention (§4.13)
+      rl/                     grid-world MDPs, value and policy iteration, Q-learning, bandits,
+                              RLHF calculators (§4.14)
+      clustering/             points text, k-means, agglomerative clustering, DBSCAN (§4.15)
     components/
       layout/                 SiteHeader, SiteFooter, ThemeToggle, CourseMap
       ui/                     UI kit (§5.4) plus pure helpers: stepper.svelte.ts, tones.ts,
@@ -57,6 +71,9 @@ src/
                               graph-scene.ts, geometry.ts, legend.ts
       games/                  GameTree (§5.5) plus pure helpers: game-tree-scene.ts, summary.ts,
                               types.ts
+      review/                 review pages (§5.6): ReviewPage, TopicCard, TermList, ReviewTable,
+                              CodeBlock; types.ts (the sheet's shape), checklist.ts +
+                              checklist.svelte.ts (check-offs in localStorage)
     tools/
       types.ts                ToolMeta, Topic
       registry.ts             glob-imports catalog/*.ts: tools, topics, toolBySlug(), toolsForTopic()
@@ -73,9 +90,13 @@ src/
                               with the engine and describe.ts, tested) and glyph components
     lectures/+page.svelte     lecture decks with the tools that cite them
     midterm/                  midterm review: +page.svelte, sheet.ts (the review sheet's sections and
-                              items: facts with citations, tool links, slide questions), checklist.ts
-                              + checklist.svelte.ts (check-offs in localStorage), practice/ (drill
-                              generators and graders on the engines), and the drill components
+                              items: facts with citations, tool links, slide questions), practice/
+                              (drill generators and graders on the engines), and the drill components
+    final/                    final review: +page.svelte, sheet.ts (as for the midterm, plus
+                              glossaries, tables and worked computations per item), FinalExtra.svelte,
+                              practice/<group>/ (each topic group's drills: generator + grader
+                              modules with specs, components, index.ts with their metadata) and
+                              practice/index.ts (DRILLS by id)
     <slug>/+page.svelte       one route per tool
 static/                       _headers (Cloudflare Pages response headers), robots.txt
 docs/                         ARCHITECTURE.md (this file), DEPLOYMENT.md
@@ -989,6 +1010,43 @@ helpers and the shared types (`Preset`, `Tone`, `HighlightToken`, `Size`).
 - `game-tree-scene.ts` (layout), `summary.ts` (legend and text summary), and
   `types.ts` are pure and tested.
 
+### 5.6 Review pages (`$lib/components/review/`)
+
+The midterm and final review pages share one page component; each page
+supplies its sheet, its `<svelte:head>`, and snippets.
+
+- `types.ts`: a sheet is `ReviewSection<I>[]` (`id`, `number`, `title`,
+  `items`); an item (`ReviewItem<P, E>`) has `id` (also the checklist key and
+  element id), `letter`, `title`, optional `short` (side navigation),
+  `facts: Fact[]` (text + optional citation), optional `extra: E` (the page
+  renders it), `examples: ToolExample[]` (`{ slug, state, label, note? }`,
+  typed by `LinkStates`), `questions?: SlideQuestion[]` (question, answer,
+  citation), `practice?: P`, and `note?`. `PointGroup` (`label`, `weight` as
+  the sheet gives it, `sections`) groups sections into parts of the exam;
+  `TableRow`/`Term` serve `ReviewTable`/`TermList`.
+- `ReviewPage.svelte` (generic over the item type): props `title`, `lede`,
+  `sections`, `groups`, `groupsLabel`, `storageKey`, and snippets `intro`,
+  `extra(item)`, `practice(item)` plus `practiceTitle(item)`. It renders the
+  progress per part, "Next unchecked topic", "Hide checked topics", "Clear",
+  the topic navigation (side column on wide screens, a disclosure on narrow
+  ones), and a `TopicCard` per item.
+- `TopicCard.svelte`: the item's facts, extra content, "In the tools" links
+  (dropped when `toolLink` returns `null`), questions with answers in
+  `Disclosure`s, and the practice disclosure (rendered when first opened).
+- `checklist.ts` (pure, tested) reads and writes `{ v: 1, checked,
+hideChecked }`, ignoring unknown ids; `checklist.svelte.ts` (`Checklist`)
+  keeps it in `localStorage` under the page's key and follows `storage`
+  events from other tabs.
+- Drills on both pages draw a problem from a seed ("New problem" moves to
+  the next seed), grade answers with the engines (feedback in an `aria-live`
+  callout), and show the worked answer with citations on "Show answer". They
+  keep no URL state. Midterm drills take the strategy or focus they drill as
+  a prop. Final drills take no props, give one feedback line per part without
+  the answer, mark wrong fields `aria-invalid`, and link to the tool opened on
+  the same problem; they are listed in `final/practice/index.ts`, and the
+  final `sheet.spec.ts` checks that every drill is used once and that every
+  tool link opens a preset that exists.
+
 ## 6. Quality bar
 
 - `npm run lint`, `npm run check`, `npm test`, `npm run build` all pass (CI
@@ -1002,9 +1060,10 @@ helpers and the shared types (`Preset`, `Tone`, `HighlightToken`, `Size`).
   `localStorage` access at module top level; read the URL hash in
   `onMount`/`$effect`).
 - Browser storage: the only data the site stores is the theme
-  (`cmsc450-theme`) and the midterm checklist (`cmsc450-midterm-checklist`,
-  `{ v: 1, checked, hideChecked }`). Both are read in `onMount` and wrapped in
-  `try`/`catch`; missing or corrupt data reads as the default.
+  (`cmsc450-theme`) and the review checklists (`cmsc450-midterm-checklist`,
+  `cmsc450-final-checklist`, each `{ v: 1, checked, hideChecked }`). All are
+  read in `onMount` and wrapped in `try`/`catch`; missing or corrupt data
+  reads as the default.
 - URL state: "Copy link" reproduces the view, reloading restores it, and
   hashes that fail `validate` (garbage, old shapes) are ignored without
   errors.

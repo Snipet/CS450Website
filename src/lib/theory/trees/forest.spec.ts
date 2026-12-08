@@ -12,8 +12,6 @@ import {
 	growForest,
 	noisyFeatureDataset,
 	outOfBagError,
-	redundantDataset,
-	subsetCurve,
 	subsetSize,
 	tally,
 	treeGrid,
@@ -85,7 +83,7 @@ describe('growing a forest', () => {
 	});
 
 	it('about 36.8% of the records are out of bag (slide 43)', () => {
-		const data = redundantDataset({ n: 300, seed: 1, copies: 2, flip: 0.2 });
+		const data = noisyFeatureDataset({ rule: 'box', n: 300, seed: 1, extra: 2 });
 		const forest = growForest(data, { trees: 20, m: 2, seed: 1, lean: true });
 		const share =
 			forest.trees.reduce((s, t) => s + t.outOfBag.length, 0) / (20 * data.training.length);
@@ -135,16 +133,6 @@ describe('using the forest: majority vote and out-of-bag error', () => {
 		const one = treePredictions(forest, mammals, mammals.test)[0];
 		const single = one.filter((p, i) => p !== mammals.test[i].label).length / 10;
 		expect(curve[0].test).toBe(single);
-	});
-
-	it('error against m uses the same samples', () => {
-		const data = redundantDataset({ n: 60, seed: 2, copies: 2, flip: 0.2 });
-		const curve = subsetCurve(data, { trees: 5, seed: 1 }, [1, 6]);
-		expect(curve.map((p) => p.m)).toEqual([1, 6]);
-		for (const p of curve) {
-			expect(p.test).toBeGreaterThanOrEqual(0);
-			expect(p.oob).not.toBeNull();
-		}
 	});
 });
 
@@ -211,29 +199,6 @@ describe('decision regions and variance', () => {
 });
 
 describe('generated data', () => {
-	it('redundant features: three factors, copies that disagree with chance flip', () => {
-		const data = redundantDataset({ n: 200, seed: 1, copies: 3, flip: 0 });
-		expect(data.attributes.map((a) => a.name)).toEqual([
-			'A1',
-			'A2',
-			'A3',
-			'B1',
-			'B2',
-			'B3',
-			'C1',
-			'C2',
-			'C3'
-		]);
-		expect(data.training).toHaveLength(200);
-		expect(data.test).toHaveLength(200);
-		for (const e of data.training) {
-			expect(new Set(e.values.slice(0, 3)).size).toBe(1);
-			const yes = [0, 3, 6].filter((j) => e.values[j] === 'Yes').length;
-			expect(e.label).toBe(yes >= 2 ? 'Yes' : 'No');
-		}
-		expect(redundantDataset({ n: 5, seed: 1, copies: 9, flip: 0.9 }).attributes).toHaveLength(15);
-	});
-
 	it('noise features next to X1 and X2', () => {
 		const data = noisyFeatureDataset({ rule: 'linear', n: 50, seed: 2, extra: 2, noise: 0 });
 		expect(data.attributes.map((a) => a.name)).toEqual(['X1', 'X2', 'N1', 'N2']);

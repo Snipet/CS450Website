@@ -20,6 +20,8 @@ export interface NetNode {
 	parents: string[];
 	/** P(X = true | parent row), 2ᵏ numbers; null for a structure-only node. */
 	cpt: number[] | null;
+	/** Each CPT entry as typed (".90" as on slide 19), when the node was parsed from text. */
+	cptText?: string[] | null;
 	/** Drawing position (any units), or null. */
 	at: { x: number; y: number } | null;
 }
@@ -270,6 +272,7 @@ interface Decl {
 	short: string | null;
 	parents: Tok[];
 	cpt: number[] | null;
+	cptText: string[] | null;
 }
 
 export interface ParsedNetwork {
@@ -394,6 +397,7 @@ export function parseNetwork(text: string): ParsedNetwork {
 			}
 		}
 		let cpt: number[] | null = null;
+		let cptText: string[] | null = null;
 		if (toks[i]?.text === ':' && toks[i].kind === 'punct') {
 			const colon = toks[i++];
 			const nums = toks.slice(i).filter((t) => !(t.kind === 'punct' && t.text === ','));
@@ -425,6 +429,7 @@ export function parseNetwork(text: string): ParsedNetwork {
 				return;
 			}
 			cpt = values;
+			cptText = nums.map((t) => t.text);
 		}
 		if (i < toks.length) {
 			err(
@@ -456,7 +461,7 @@ export function parseNetwork(text: string): ParsedNetwork {
 		}
 		mention(nameTok.text, nameTok);
 		for (const p of parents) mention(p.text, p);
-		decls.push({ name: nameTok.text, nameTok, short, parents, cpt });
+		decls.push({ name: nameTok.text, nameTok, short, parents, cpt, cptText });
 	});
 	if (diagnostics.some((d) => d.severity === 'error')) return { net: null, diagnostics };
 	if (!order.length) {
@@ -488,6 +493,7 @@ export function parseNetwork(text: string): ParsedNetwork {
 			short: d?.short ?? null,
 			parents: d ? d.parents.map((p) => p.text) : [],
 			cpt: d?.cpt ?? null,
+			cptText: d?.cptText ?? null,
 			at: pos ? { x: pos.x, y: pos.y } : null
 		};
 	});
@@ -576,13 +582,23 @@ export function cptNumber(x: number): string {
 	return s.startsWith('0.') ? s.slice(1) : s;
 }
 
+/**
+ * CPT entry `row` of a node as the slides print it: as typed when the node
+ * came from text (".90" stays ".90"), else in the ".95" style.
+ */
+export function cptEntryText(node: NetNode, row: number): string {
+	const typed = node.cptText?.[row];
+	if (typed !== undefined && node.cpt && node.cptText!.length === node.cpt.length) return typed;
+	return node.cpt ? cptNumber(node.cpt[row]) : '';
+}
+
 /** The network as text (parses back to the same network). */
 export function formatNetwork(net: BayesNet): string {
 	const lines = net.nodes.map((n) => {
 		let s = quoteName(n.name);
 		if (n.short) s += ` (${n.short})`;
 		if (n.parents.length) s += ` | ${n.parents.map(quoteName).join(', ')}`;
-		if (n.cpt) s += `: ${n.cpt.map(cptNumber).join(' ')}`;
+		if (n.cpt) s += `: ${n.cpt.map((_, r) => cptEntryText(n, r)).join(' ')}`;
 		return s;
 	});
 	if (net.nodes.length && net.nodes.every((n) => n.at))

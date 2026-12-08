@@ -243,9 +243,9 @@ weight update of slide 35), then the weighted vote of slide 37.
 									</tr>
 									<tr>
 										<th scope="row">Update</th>
-										{#each round.weights as w, j (j)}
-											<td class={['num', 'expr', { wrong: round.wrong[j] }]}
-												>× e^{round.wrong[j] ? '' : '-'}{num(round.alpha)}</td
+										{#each round.wrong as isWrong, j (j)}
+											<td class={['num', 'expr', { wrong: isWrong }]}
+												>× e^{isWrong ? '' : '-'}{num(round.alpha)}</td
 											>
 										{/each}
 									</tr>

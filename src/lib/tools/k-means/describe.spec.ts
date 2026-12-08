@@ -90,7 +90,7 @@ describe('describeStep (golden, slide 18)', () => {
 			/^Stop after 6 iterations \(the limit for this run\)/
 		);
 		const bad = runOf('slide-18', { init: 'random', k: 9, points: '1 1' });
-		expect(describeStep(bad, 0)).toMatch(/k = 9 is more than the 1 points/);
+		expect(describeStep(bad, 0)).toBe('k = 9 is more than the 1 point; choose k ≤ 1.');
 		expect(describeResult(bad)).toMatch(/k = 9/);
 	});
 

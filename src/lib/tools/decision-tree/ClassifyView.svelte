@@ -98,6 +98,7 @@ its error rates and confusion matrix on the data (slides 62–64, 75–78).
 			text={treeText}
 			diagnostics={treeDiagnostics}
 			classes={data.classes}
+			attributes={data.attributes}
 			ontext={ontree}
 			{oncopy}
 			{tree}

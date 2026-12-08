@@ -28,6 +28,7 @@ describe('MDP tool state', () => {
 	it('accepts the LinkStates shape', () => {
 		expect(isSavedMdpState({})).toBe(true);
 		expect(isSavedMdpState({ preset: 'shortcut' })).toBe(true);
+		expect(isSavedMdpState({ corridorGamma: 0.5, panel: 'corridor' })).toBe(true);
 		expect(
 			isSavedMdpState({
 				world: 'S . +1',
@@ -61,6 +62,8 @@ describe('MDP tool state', () => {
 			{ chances: [2] },
 			{ discountK: 2000 },
 			{ rewards: 'x'.repeat(700) },
+			{ world: `S +1${' '.repeat(700)}` },
+			{ panel: 'run' },
 			{ preset: 7 }
 		])
 			expect(isSavedMdpState(bad)).toBe(false);

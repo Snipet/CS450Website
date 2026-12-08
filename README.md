@@ -2,8 +2,9 @@
 
 Interactive, browser-only tools for CMSC450 (artificial intelligence): definitions and history
 of AI, rational agents and task environments, search problems, uninformed and informed search,
-adversarial search in games, and a Lisp evaluator. Later topics are added as the course goes
-on.
+adversarial search in games, a Lisp evaluator, constraint satisfaction, probability and Bayesian
+networks, machine learning (classifiers, evaluation, clustering), decision trees and ensembles,
+neural networks, large language models, Markov decision processes, and reinforcement learning.
 
 The site is a fully static [SvelteKit](https://svelte.dev/docs/kit) (Svelte 5) app, prerendered
 with `@sveltejs/adapter-static` and deployed to Cloudflare Pages through its GitHub integration.
@@ -28,12 +29,15 @@ with `@sveltejs/adapter-static` and deployed to Cloudflare Pages through its Git
 | Lisp                          | Lisp evaluator (`/lisp`)                    | Evaluates a Common Lisp subset with TRACE-style call traces and checks exercises: predicting what expressions return and writing basic functions.             |
 
 Reference pages: notation and conventions (`/notation`); lectures (`/lectures`), which lists
-each deck with the tools that cite it and the slides they cite; and the midterm review
+each deck with the tools that cite it and the slides they cite; the midterm review
 (`/midterm`), which goes through the review sheet topic by topic with the facts from the
 slides, links into the tools, practice problems graded by the engines (expansion orders,
 admissibility and consistency, minimax and alpha-beta, the strategy table), and a checklist
-saved in the browser's localStorage. Each tool is registered by a file in
-`src/lib/tools/catalog/`.
+saved in the browser's localStorage; and the final review (`/final`), the same for the final
+review sheet, with practice problems for arc consistency, ordering heuristics, Bayes' rule,
+independence in Bayesian networks, parameter counts, confusion matrices, cross-validation,
+k-means, agglomerative clustering, ID3, ensemble votes, neurons, softmax, decoding, attention,
+value iteration, and Q-learning. Each tool is registered by a file in `src/lib/tools/catalog/`.
 
 ## Development
 
@@ -71,10 +75,13 @@ src/
     site.ts               site metadata and navigation
     lectures.ts           lecture decks and citations
     url-state.ts          share-link state in the URL hash
-    theory/               engine: search, graphs, 8-puzzle, grids, agents, games, Lisp (pure TS + tests)
-    components/           layout, UI kit, search visualizations
+    theory/               engine: search, graphs, 8-puzzle, grids, agents, games, Lisp, CSPs,
+                          probability, learning, clustering, trees, neural nets, LLMs, RL
+                          (pure TS + tests)
+    components/           layout, UI kit, search and game-tree visualizations, review pages
     tools/                tool registry, catalog, cross-tool links, tool-specific code
-  routes/                 home, notation, lectures, midterm review, one page per tool (all prerendered)
+  routes/                 home, notation, lectures, midterm and final review, one page per tool
+                          (all prerendered)
 static/                   _headers (Cloudflare Pages response headers), robots.txt
 docs/                     architecture and deployment notes
 vite.config.ts            SvelteKit and Vitest configuration

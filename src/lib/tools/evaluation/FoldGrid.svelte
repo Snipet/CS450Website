@@ -2,11 +2,14 @@
 @component
 The k-fold cross-validation diagram (Decision Trees, slide 91): one row per
 round, one column per fold; round r holds out fold r ("score") and trains on
-the others ("train"). Rounds already run show their score; the current round
-is outlined.
+the others ("train"). Rounds already run show their score (to 3 decimals, as
+the step sentences give it); the current round is outlined. When the cells
+are narrow (more than six folds, or a narrow screen) the folds are numbered
+and the score goes in a column after them.
 -->
 <script lang="ts">
-	import { formatNumber, type CrossValidation } from '$lib/theory/learning';
+	import type { CrossValidation } from '$lib/theory/learning';
+	import { acc } from './describe';
 
 	interface Props {
 		cv: CrossValidation;
@@ -16,39 +19,52 @@ is outlined.
 
 	let { cv, step }: Props = $props();
 	const k = $derived(cv.folds.k);
-	const compact = $derived(k > 6);
+	/** Width of the diagram; 0 until measured (server render). */
+	let width = $state(0);
+	/** Narrow cells: about 4.4rem per fold plus the round labels do not fit. */
+	const compact = $derived(k > 6 || (width > 0 && width < 96 + k * 70));
 </script>
 
-<div class="folds" class:compact style="--k: {k}">
+<div class="folds" class:compact style="--k: {k}" bind:clientWidth={width}>
 	<table>
 		<caption class="visually-hidden">
 			Rounds of {k}-fold cross-validation: the held-out fold of each round and its score
 		</caption>
 		<thead>
 			<tr>
-				<td></td>
+				<td class="corner">{compact ? 'Fold' : ''}</td>
 				{#each cv.folds.folds as f, j (j)}
 					<th scope="col">
-						<span class="fold-name">{compact ? `F${j + 1}` : `Fold ${j + 1}`}</span>
+						<span class="fold-name"
+							>{#if compact}<span class="visually-hidden">Fold </span>{j + 1}{:else}Fold {j +
+									1}{/if}</span
+						>
 						<span class="size">{f.length}</span>
 					</th>
 				{/each}
+				{#if compact}<th scope="col" class="score-head">Score</th>{/if}
 			</tr>
 		</thead>
 		<tbody>
 			{#each cv.rounds as r, i (i)}
 				{@const done = step > i}
 				<tr class:current={step === i + 1} class:pending={step <= i}>
-					<th scope="row">{compact ? `R${i + 1}` : `Round ${i + 1}`}</th>
+					<th scope="row">
+						{#if compact}<span class="visually-hidden">Round </span>R{i + 1}{:else}Round {i +
+								1}{/if}
+					</th>
 					{#each Array.from(cv.folds.folds.keys()) as j (j)}
 						{#if j === i}
 							<td class="held">
-								{done ? formatNumber(r.accuracy, 2) : 'score'}
+								{#if compact}<span class="visually-hidden">held out</span>{:else}{done
+										? acc(r.accuracy)
+										: 'score'}{/if}
 							</td>
 						{:else}
 							<td class="train">{compact ? '' : 'train'}</td>
 						{/if}
 					{/each}
+					{#if compact}<td class="score">{done ? acc(r.accuracy) : '…'}</td>{/if}
 				</tr>
 			{/each}
 		</tbody>
@@ -77,8 +93,16 @@ is outlined.
 	thead td {
 		width: 4.6rem;
 	}
+	.compact table {
+		border-spacing: 2px;
+	}
 	.compact thead td {
 		width: 2.2rem;
+	}
+	.corner {
+		color: var(--text-3);
+		font-size: var(--text-xs);
+		vertical-align: top;
 	}
 	th {
 		font-weight: 500;
@@ -116,8 +140,15 @@ is outlined.
 		color: var(--surface);
 		font-weight: 700;
 	}
-	.compact td.held {
+	.compact th.score-head {
+		width: 3.2rem;
 		font-size: var(--text-xs);
+	}
+	td.score {
+		padding-left: var(--space-1);
+		text-align: right;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
 	}
 	tr.pending td {
 		opacity: 0.45;

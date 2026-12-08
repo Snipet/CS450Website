@@ -32,11 +32,26 @@ export interface NeuronResult {
 	slope: number;
 }
 
-/** The neuron's output on inputs x (as many as weights; missing inputs count as 0). */
+/**
+ * A sum of decimals with floating-point noise removed, rounded to nine
+ * decimal places: 0.1×1 + 0.2×1 − 0.3 is 5.6 × 10⁻¹⁷ in floating point, but
+ * the total is 0, and sgn(0) = −1 (slide 3). Values of a million or more are
+ * returned unchanged; −0 becomes 0.
+ */
+export function cleanSum(v: number): number {
+	if (!Number.isFinite(v) || Math.abs(v) >= 1e6) return v;
+	return Math.round(v * 1e9) / 1e9 + 0;
+}
+
+/**
+ * The neuron's output on inputs x (as many as weights; missing inputs count
+ * as 0). Products and sums are cleaned with `cleanSum`, so a total that is 0
+ * in decimals is exactly 0.
+ */
 export function neuronOutput(neuron: Neuron, x: readonly number[]): NeuronResult {
-	const products = neuron.w.map((w, i) => w * (x[i] ?? 0));
-	const dot = products.reduce((s, p) => s + p, 0);
-	const total = dot + neuron.b;
+	const products = neuron.w.map((w, i) => cleanSum(w * (x[i] ?? 0)));
+	const dot = cleanSum(products.reduce((s, p) => s + p, 0));
+	const total = cleanSum(dot + neuron.b);
 	return {
 		products,
 		dot,

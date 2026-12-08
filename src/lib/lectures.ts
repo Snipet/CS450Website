@@ -88,7 +88,7 @@ export const decks: Record<DeckId, Deck> = {
 		id: 'csp-pm',
 		title: 'CSPs and Arc Consistency',
 		topic: 'Constraint networks, domain and arc consistency, and domain splitting',
-		chapter: 'Poole & Mackworth, Lecture 4.1',
+		chapter: 'Lecture 4.1 (handout)',
 		slides: 18
 	},
 	probability: {
@@ -133,7 +133,7 @@ export const decks: Record<DeckId, Deck> = {
 	clustering: {
 		id: 'clustering',
 		title: 'Clustering',
-		topic: 'Unsupervised learning, k-means, and hierarchical clustering',
+		topic: 'Unsupervised learning, k-means, hierarchical clustering, and DBSCAN',
 		slides: 52
 	},
 	'neural-nets': {

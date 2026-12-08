@@ -123,6 +123,9 @@ describe('parsePointsText', () => {
 				'Row 2 is named C but point 2 is B.'
 			);
 			expect(errors('matrix:\na: 0\na: 1 0', m)[0]).toMatch(/already used/);
+			// Row names follow the point-name rules.
+			expect(errors('matrix:\n<b>: 0\nb: 1 0', m)[0]).toMatch(/is not a name/);
+			expect(errors(`matrix:\n${'n'.repeat(21)}: 0\nb: 1 0`, m)[0]).toMatch(/limited to 20/);
 			expect(errors('matrix:\n0\n1 0\n1 1 0', { matrix: true, maxPoints: 2 })[0]).toMatch(
 				/more than 2 rows/
 			);

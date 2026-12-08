@@ -18,12 +18,15 @@ export function chosenM(subset: SubsetChoice, m: number, d: number): number {
 	return subsetSize(d, subset as SubsetRule);
 }
 
+/** The settings that grow the forest of the build and vote views. */
+export type ForestSettingsValue = Pick<
+	RandomForestScenario,
+	'trees' | 'randomize' | 'subset' | 'm' | 'topK' | 'bootstrap' | 'seed' | 'measure' | 'algorithm'
+>;
+
 /** The forest options of the build and vote views. */
 export function forestOptions(
-	s: Pick<
-		RandomForestScenario,
-		'trees' | 'randomize' | 'subset' | 'm' | 'topK' | 'bootstrap' | 'seed' | 'measure' | 'algorithm'
-	>,
+	s: ForestSettingsValue,
 	data: Pick<Dataset, 'attributes'>
 ): ForestOptions {
 	const d = data.attributes.length;
@@ -38,7 +41,8 @@ export function forestOptions(
 	};
 }
 
-export type TraceStep = { tree: number; kind: 'sample' } | { tree: number; kind: 'node'; node: number };
+export type TraceStep =
+	{ tree: number; kind: 'sample' } | { tree: number; kind: 'node'; node: number };
 
 /** For each tree: its bootstrap sample, then each node in the order it is decided. */
 export function buildTrace(forest: Forest): TraceStep[] {
@@ -61,7 +65,8 @@ export function treeAtStep(
 ): { visible: Set<number>; pending: Set<number>; current: number | null } {
 	if (!step) return { visible: new Set(), pending: new Set(), current: null };
 	const tree = forest.trees[step.tree].result.tree;
-	if (step.kind === 'sample') return { visible: new Set([0]), pending: new Set([0]), current: null };
+	if (step.kind === 'sample')
+		return { visible: new Set([0]), pending: new Set([0]), current: null };
 	const visible = new Set<number>();
 	const pending = new Set<number>();
 	for (const n of tree.nodes) {

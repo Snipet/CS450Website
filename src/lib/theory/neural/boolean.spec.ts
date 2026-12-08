@@ -4,6 +4,7 @@ import {
 	BOOLEAN_INPUTS,
 	booleanExamples,
 	checkPoints,
+	expressionOf,
 	functionOf,
 	isLinearlySeparable,
 	isTruthTable,
@@ -31,6 +32,28 @@ describe('Boolean functions of two inputs (slide 5)', () => {
 		for (const f of BOOLEAN_FUNCTIONS) expect(isTruthTable(f.table)).toBe(true);
 		expect(functionOf('0110')?.id).toBe('xor');
 		expect(functionOf('0010')).toBeUndefined();
+	});
+
+	it('writes every two-input function in words that compute its table', () => {
+		const evaluate = (words: string, x1: number, x2: number): boolean => {
+			const js = words
+				.replace('always 0', 'false')
+				.replace('always 1', 'true')
+				.replace(/\band\b/g, '&&')
+				.replace(/\bor\b/g, '||')
+				.replace(/\bxor\b/g, '!==')
+				.replace(/\bnot\b/g, '!')
+				.replace(' = ', ' === ');
+			return Boolean(new Function('x1', 'x2', `return ${js};`)(x1, x2));
+		};
+		for (const table of ALL_TABLES) {
+			const words = expressionOf(table);
+			const computed = BOOLEAN_INPUTS.map(([a, b]) => (evaluate(words, a, b) ? '1' : '0')).join('');
+			expect(computed, words).toBe(table);
+		}
+		for (const f of BOOLEAN_FUNCTIONS) expect(expressionOf(f.table)).toBe(f.expression);
+		expect(expressionOf('0010')).toBe('x1 and not x2');
+		expect(expressionOf('01')).toBe('the function 01');
 	});
 
 	it('validates and toggles truth tables', () => {

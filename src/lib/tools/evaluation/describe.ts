@@ -5,7 +5,11 @@
 import { formatNumber, type CrossValidation, type RecordSet } from '$lib/theory/learning';
 import { hyperName, type CycleRun, type GridRun, type MatrixRun, type ModelKind } from './run';
 
-const acc = (v: number) => formatNumber(v, 2);
+/**
+ * Accuracies and error rates from counts, to 3 decimals: 33 of 40 shows as
+ * 0.825 (error rate 0.175), not 0.83 and 0.18, which would not add up to 1.
+ */
+export const acc = (v: number) => formatNumber(v, 3);
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** Steps of the cycle: split, one per candidate, keep the best, test once. */
@@ -30,7 +34,9 @@ export function describeCycleStep(
 	if (!best) return 'There are no candidate values.';
 	if (i === m + 1)
 		return `Keep ${name} = ${best.value}, the best validation accuracy (${acc(best.validation.accuracy)}). The test set has not been used yet.`;
-	return `Evaluate ${name} = ${best.value} once on the test set: accuracy ${acc(run.test.accuracy)} (${run.test.correct} of ${run.test.total}), error rate ${acc(1 - run.test.accuracy)}.`;
+	if (!run.test.total)
+		return `The test set is empty (a test share of 0%): ${name} = ${best.value} cannot be evaluated on it.`;
+	return `Evaluate ${name} = ${best.value} once on the test set: accuracy ${acc(run.test.accuracy)} (${run.test.correct} of ${run.test.total}), error rate ${acc((run.test.total - run.test.correct) / run.test.total)}.`;
 }
 
 /** Steps of k-fold cross-validation: the split, one per round, the average. */
@@ -64,19 +70,21 @@ export function describeGridStep(run: GridRun, i: number, folds: number): string
 		run.test === null ? `${folds}-fold CV accuracy (example numbers)` : `${folds}-fold CV accuracy`;
 	if (i < c) {
 		const cell = run.cells[Math.max(0, i)];
-		return `Try ${comboText(run, cell.values)}: ${what} ${run.test === null ? acc(cell.score) : formatNumber(cell.score, 3)}.`;
+		return `Try ${comboText(run, cell.values)}: ${what} ${run.test === null ? formatNumber(cell.score, 2) : formatNumber(cell.score, 3)}.`;
 	}
 	const best = run.cells[run.best];
 	if (!best) return 'There are no combinations to try.';
-	const keep = `Keep the best combination: ${comboText(run, best.values)} (${run.test === null ? acc(best.score) : formatNumber(best.score, 3)}).`;
+	const keep = `Keep the best combination: ${comboText(run, best.values)} (${run.test === null ? formatNumber(best.score, 2) : formatNumber(best.score, 3)}).`;
 	if (!run.test) return keep;
+	if (!run.test.total)
+		return `${keep} The test set is empty (a test share of 0%): nothing to score once.`;
 	return `${keep} Train it on the whole training set and look at the test set once, at the very end: accuracy ${acc(run.test.accuracy)} (${run.test.correct} of ${run.test.total}).`;
 }
 
-/** f11, f10, f01, f00 for a two-class matrix (Class = 1 first); "(red, green)" otherwise. */
+/** f11, f10, f01, f00 for a two-class matrix (Class = 1 first); "the actual red, predicted green cell" otherwise. */
 export function cellName(classes: readonly string[], a: number, p: number): string {
 	if (classes.length === 2) return `f${a === 0 ? 1 : 0}${p === 0 ? 1 : 0}`;
-	return `the (${classes[a]}, ${classes[p]}) cell`;
+	return `the actual ${classes[a]}, predicted ${classes[p]} cell`;
 }
 
 /** Steps of tallying: all zeros, then one per record. */

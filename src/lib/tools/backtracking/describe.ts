@@ -12,8 +12,8 @@
  * | try (rejected)  | NT = red is not consistent with the assignment: it violates WA ≠ NT.                                       |
  * | try             | NT = green is consistent: add {NT = green} to the assignment.                                             |
  * | infer           | Forward checking: NT loses red; SA loses red.  / … SA has no legal values left: terminate this branch.   |
- * | undo            | Remove {V = blue} from the assignment.                                                                    |
- * | fail            | No values of NT left: return failure.                                                                     |
+ * | undo            | Remove {V = blue} from the assignment: no solution below it. / … (1 solution below it) and keep searching. |
+ * | fail            | No values of NT left: return failure to the previous level. / … at the top level: the CSP has no solution. |
  * | solution        | The assignment is complete: return it.                                                                   |
  */
 import { formatValue, type BacktrackResult, type BtStep, type Csp } from '$lib/theory/csp';
@@ -110,15 +110,20 @@ export function describeStep(run: BacktrackResult, index: number): string {
 		}
 		case 'undo': {
 			const a = `${nameOf(csp, s.variable)} = ${formatValue(s.value)}`;
-			return s.wipeout
-				? `Remove {${a}} from the assignment (its inference left a variable without values).`
+			if (s.wipeout)
+				return `Remove {${a}} from the assignment (its inference left a variable without values).`;
+			// With "find all solutions" the search also backs out of branches that held solutions.
+			const below = s.counts.solutions - steps[run.nodes[s.node].created].counts.solutions;
+			return below > 0
+				? `Remove {${a}} from the assignment (${plural(below, 'solution')} below it) and keep searching.`
 				: `Remove {${a}} from the assignment: no solution below it.`;
 		}
 		case 'fail': {
 			const v = nameOf(csp, s.variable);
-			return s.path.length <= 1
-				? `No values of ${v} left at the top level: the CSP has no solution.`
-				: `No values of ${v} left: return failure to the previous level.`;
+			if (s.path.length > 1) return `No values of ${v} left: return failure to the previous level.`;
+			return s.counts.solutions > 0
+				? `No values of ${v} left at the top level: every branch has been searched.`
+				: `No values of ${v} left at the top level: the CSP has no solution.`;
 		}
 		case 'solution':
 			return run.options.all

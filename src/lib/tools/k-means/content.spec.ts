@@ -13,7 +13,7 @@ describe('k-means content', () => {
 			const last = typeof s === 'number' ? s : s![1];
 			expect(last).toBeLessThanOrEqual(decks[n.cite.deck].slides);
 		}
-		for (const n of NOTES) if (n.preset) expect(presetById(n.preset.id)).toBeDefined();
+		for (const n of all) if (n.preset) expect(presetById(n.preset.id)).toBeDefined();
 		for (const q of QUESTIONS)
 			for (const p of q.presets ?? []) expect(presetById(p.id)).toBeDefined();
 	});

@@ -267,8 +267,8 @@
 						{#if view.h === 0}
 							<Badge tone="accept">Solution</Badge> h = 0: no two queens attack each other.
 						{:else if view.localMinimum}
-							<Badge tone="reject">Local minimum</Badge> h = {view.h}, and moving any single queen
-							gives h ≥ {view.h + 1}.
+							<Badge tone="reject">Local minimum</Badge> h = {view.h}, and no move of a single queen
+							lowers it: the best gives h = {view.bestMove}.
 						{:else}
 							<Badge tone="info">h = {view.h}</Badge> Conflicted columns: {view.conflicted
 								.map((c) => c + 1)

@@ -48,8 +48,9 @@ export interface SplitOptions {
 	minLeaf: number;
 	/**
 	 * Numeric attributes: score the positions from running class counts and
-	 * build only the best split (no `positions` table). Same choice, much
-	 * faster; for forests, which grow many trees.
+	 * build only the best split (no `positions` or `sorted` table). Same
+	 * choice, faster and with far less memory; for forests, which grow many
+	 * trees, and for views that only draw the tree.
 	 */
 	lean?: boolean;
 }
@@ -173,6 +174,77 @@ function makeSplit(
 			impurity: impurity(options.measure, counts)
 		};
 	});
+	return splitOf(n, options, attribute, kind, parts, extra);
+}
+
+/**
+ * One side of a threshold split, from the entries sorted by value: its class
+ * counts come from running totals, and its row lists are built only when read
+ * (a node has a position per distinct value, and only the chosen one is used).
+ */
+class ThresholdPart implements Part {
+	readonly size: number;
+	readonly weight: number;
+	readonly impurity: number;
+	private lists: { entries: number[]; rows: number[] } | null = null;
+
+	constructor(
+		readonly condition: Condition,
+		readonly counts: number[],
+		measure: ImpurityMeasure,
+		private readonly node: NodeRows,
+		private readonly sorted: readonly number[],
+		private readonly from: number,
+		private readonly to: number
+	) {
+		this.size = to - from;
+		this.weight = counts.reduce((s, c) => s + c, 0);
+		this.impurity = impurity(measure, counts);
+	}
+
+	private built(): { entries: number[]; rows: number[] } {
+		if (!this.lists) {
+			const entries = this.sorted.slice(this.from, this.to);
+			this.lists = { entries, rows: entries.map((i) => this.node.rows[i]) };
+		}
+		return this.lists;
+	}
+
+	get entries(): number[] {
+		return this.built().entries;
+	}
+
+	get rows(): number[] {
+		return this.built().rows;
+	}
+}
+
+/** The split A ≤ v / A > v with `cut` of the sorted entries on the ≤ side. */
+function thresholdSplit(
+	n: NodeRows,
+	options: SplitOptions,
+	attribute: number,
+	sorted: readonly number[],
+	cut: number,
+	v: number,
+	left: number[],
+	right: number[]
+): Split {
+	const parts = [
+		new ThresholdPart({ op: '<=', value: v }, left, options.measure, n, sorted, 0, cut),
+		new ThresholdPart({ op: '>', value: v }, right, options.measure, n, sorted, cut, sorted.length)
+	];
+	return splitOf(n, options, attribute, 'threshold', parts, { threshold: v });
+}
+
+function splitOf(
+	n: NodeRows,
+	options: SplitOptions,
+	attribute: number,
+	kind: SplitKind,
+	parts: Part[],
+	extra: { threshold?: number; left?: string[] }
+): Split {
 	const total = parts.reduce((s, p) => s + p.weight, 0);
 	const weighted = total > 0 ? parts.reduce((s, p) => s + (p.weight / total) * p.impurity, 0) : 0;
 	const g = gainOf(
@@ -205,11 +277,17 @@ function pickBest(splits: readonly Split[], criterion: Criterion, any = false): 
 }
 
 function evaluateNumeric(n: NodeRows, options: SplitOptions, attribute: number): Candidate {
-	const entries = n.rows
-		.map((_, i) => i)
-		.filter((i) => n.examples[n.rows[i]].values[attribute] !== null);
-	const valueAt = (i: number) => n.examples[n.rows[i]].values[attribute] as number;
-	entries.sort((a, b) => valueAt(a) - valueAt(b) || a - b);
+	const values = new Float64Array(n.rows.length);
+	const entries: number[] = [];
+	n.rows.forEach((r, i) => {
+		const v = n.examples[r].values[attribute];
+		if (v === null) return;
+		values[i] = v as number;
+		entries.push(i);
+	});
+	const valueAt = (i: number) => values[i];
+	entries.sort((a, b) => values[a] - values[b] || a - b);
+	if (options.lean) return leanNumeric(n, options, attribute, entries, valueAt);
 	const sorted: SortedValue[] = [];
 	for (const i of entries) {
 		const v = valueAt(i);
@@ -224,24 +302,17 @@ function evaluateNumeric(n: NodeRows, options: SplitOptions, attribute: number):
 	}
 	if (sorted.length < 2)
 		return { attribute, best: null, reason: 'one-value', positions: [], sorted };
-	if (options.lean) return leanNumeric(n, options, attribute, entries, valueAt, sorted);
+	// Class counts on each side from running totals: O(k) per position, not O(n).
+	const all = n.classes.map((_, k) => sorted.reduce((s, x) => s + x.counts[k], 0));
+	const left = n.classes.map(() => 0);
 	const positions: Split[] = [];
 	let cut = 0;
 	for (let s = 0; s < sorted.length - 1; s++) {
 		while (cut < entries.length && valueAt(entries[cut]) <= sorted[s].value) cut++;
+		sorted[s].counts.forEach((c, k) => (left[k] += c));
+		const right = all.map((c, k) => (Math.abs(c - left[k]) < 1e-9 ? 0 : c - left[k]));
 		const v = (sorted[s].value + sorted[s + 1].value) / 2;
-		const split = makeSplit(
-			n,
-			options,
-			attribute,
-			'threshold',
-			[
-				{ condition: { op: '<=', value: v }, entries: entries.slice(0, cut) },
-				{ condition: { op: '>', value: v }, entries: entries.slice(cut) }
-			],
-			{ threshold: v }
-		);
-		positions.push(split);
+		positions.push(thresholdSplit(n, options, attribute, entries, cut, v, [...left], right));
 	}
 	const considered =
 		options.thresholds === 'class-change'
@@ -259,49 +330,121 @@ function evaluateNumeric(n: NodeRows, options: SplitOptions, attribute: number):
 }
 
 /**
+ * impurity(measure, counts) for counts summing to `total`, computed in place
+ * (the same operations in the same order, so the same number).
+ */
+function countsImpurity(
+	measure: ImpurityMeasure,
+	counts: readonly number[],
+	total: number
+): number {
+	if (total <= 0) return 0;
+	if (measure === 'entropy') {
+		let h = 0;
+		for (const c of counts) {
+			const p = c / total;
+			if (p > 0) h -= p * Math.log2(p);
+		}
+		return h <= 0 ? 0 : h;
+	}
+	if (measure === 'gini') {
+		let sq = 0;
+		for (const c of counts) sq += (c / total) * (c / total);
+		const g = 1 - sq;
+		return Math.abs(g) < 1e-15 ? 0 : g;
+	}
+	let top = -Infinity;
+	for (const c of counts) top = Math.max(top, c / total);
+	const e = 1 - top;
+	return Math.abs(e) < 1e-15 ? 0 : e;
+}
+
+/** Split_Info of two parts of weights a and b (splitInfo([a, b])). */
+function twoPartInfo(a: number, b: number, total: number): number {
+	if (total <= 0) return 0;
+	let h = 0;
+	for (const w of [a, b]) {
+		const p = w / total;
+		if (p > 0) h -= p * Math.log2(p);
+	}
+	return h <= 0 ? 0 : h;
+}
+
+/**
  * The best threshold of a numeric attribute from running class counts: the
  * same choice as scoring every position with `makeSplit` (ties to the
- * smallest threshold), in O(n) after sorting. Only the best split (and, when
- * none is allowed, the best rejected one) is built.
+ * smallest threshold), in O(n) after sorting, without the per-value table.
+ * Only the best split (and, when none is allowed, the best rejected one) is
+ * built.
  */
 function leanNumeric(
 	n: NodeRows,
 	options: SplitOptions,
 	attribute: number,
 	entries: readonly number[],
-	valueAt: (i: number) => number,
-	sorted: readonly SortedValue[]
+	valueAt: (i: number) => number
 ): Candidate {
 	const k = n.classes.length;
-	const classOf = (i: number) => {
-		const label = n.examples[n.rows[i]].label;
-		return label === null ? -1 : n.classes.indexOf(label);
-	};
-	const weightOf = (i: number) => (n.weights ? n.weights[i] : 1);
+	const count = entries.length;
+	// Per sorted entry: class index (-1 unknown) and weight.
+	const cls = new Int32Array(count);
+	const wts = new Float64Array(count);
 	const all = new Array<number>(k).fill(0);
-	for (const i of entries) {
-		const c = classOf(i);
-		if (c >= 0) all[c] += weightOf(i);
+	// Runs of equal values: where each starts, and its classes (-1 none, -2 several, else the one).
+	const starts: number[] = [];
+	const kinds: number[] = [];
+	for (let e = 0; e < count; e++) {
+		const i = entries[e];
+		const label = n.examples[n.rows[i]].label;
+		const c = label === null ? -1 : n.classes.indexOf(label);
+		const w = n.weights ? n.weights[i] : 1;
+		cls[e] = c;
+		wts[e] = w;
+		if (c >= 0) all[c] += w;
+		if (e === 0 || valueAt(i) !== valueAt(entries[e - 1])) {
+			starts.push(e);
+			kinds.push(-1);
+		}
+		const g = kinds.length - 1;
+		if (c >= 0 && w > 0) kinds[g] = kinds[g] === -1 || kinds[g] === c ? c : -2;
 	}
+	if (starts.length < 2) return { attribute, best: null, reason: 'one-value' };
+	// classChange of two adjacent runs: together they hold more than one class.
+	const change = (g: number) =>
+		kinds[g] === -2 ||
+		kinds[g + 1] === -2 ||
+		(kinds[g] >= 0 && kinds[g + 1] >= 0 && kinds[g] !== kinds[g + 1]);
 	const left = new Array<number>(k).fill(0);
+	const right = new Array<number>(k).fill(0);
+	// The same numbers as gain() and splitInfo() on the two parts, without allocating per position.
+	const parent = impurity(options.measure, n.parent);
 	let cut = 0;
 	let best: { score: number; cut: number; v: number } | null = null;
 	let any: { score: number; cut: number; v: number } | null = null;
-	for (let s = 0; s < sorted.length - 1; s++) {
-		while (cut < entries.length && valueAt(entries[cut]) <= sorted[s].value) {
-			const c = classOf(entries[cut]);
-			if (c >= 0) left[c] += weightOf(entries[cut]);
-			cut++;
+	for (let g = 0; g < starts.length - 1; g++) {
+		for (; cut < starts[g + 1]; cut++) if (cls[cut] >= 0) left[cls[cut]] += wts[cut];
+		if (options.thresholds === 'class-change' && !change(g)) continue;
+		let wl = 0;
+		let wr = 0;
+		for (let j = 0; j < k; j++) {
+			right[j] = all[j] - left[j];
+			wl += left[j];
+			wr += right[j];
 		}
-		if (options.thresholds === 'class-change' && !classChange(sorted[s], sorted[s + 1])) continue;
-		const right = all.map((c, j) => c - left[j]);
-		const g = gainOf(options.measure, n.parent, [left, right]);
-		const wl = left.reduce((a, b) => a + b, 0);
-		const wr = right.reduce((a, b) => a + b, 0);
-		const sc = options.criterion === 'gain-ratio' ? gainRatioOf(g, splitInfoOf([wl, wr])) : g;
-		const at = { score: sc, cut, v: (sorted[s].value + sorted[s + 1].value) / 2 };
+		const total = wl + wr;
+		const weighted =
+			total > 0
+				? (wl / total) * countsImpurity(options.measure, left, wl) +
+					(wr / total) * countsImpurity(options.measure, right, wr)
+				: 0;
+		const diff = parent - weighted;
+		const gain = Math.abs(diff) < 1e-12 ? 0 : diff;
+		const sc =
+			options.criterion === 'gain-ratio' ? gainRatioOf(gain, twoPartInfo(wl, wr, total)) : gain;
+		const v = (valueAt(entries[starts[g]]) + valueAt(entries[starts[g + 1]])) / 2;
+		const at = { score: sc, cut, v };
 		if (!any || sc > any.score + EPS) any = at;
-		const allowed = cut >= options.minLeaf && entries.length - cut >= options.minLeaf;
+		const allowed = cut >= options.minLeaf && count - cut >= options.minLeaf;
 		if (allowed && (!best || sc > best.score + EPS)) best = at;
 	}
 	const build = (at: { cut: number; v: number }) =>
@@ -316,14 +459,8 @@ function leanNumeric(
 			],
 			{ threshold: at.v }
 		);
-	if (best) return { attribute, best: build(best), sorted: [...sorted] };
-	return {
-		attribute,
-		best: null,
-		reason: 'min-leaf',
-		sorted: [...sorted],
-		rejected: any ? build(any) : undefined
-	};
+	if (best) return { attribute, best: build(best) };
+	return { attribute, best: null, reason: 'min-leaf', rejected: any ? build(any) : undefined };
 }
 
 /**

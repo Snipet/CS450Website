@@ -50,6 +50,7 @@
 	} from '$lib/tools/mdp/presets';
 	import {
 		MAX_STEP_REWARD,
+		MAX_TEXT,
 		OPTIMAL_POLICY,
 		SHORTCUT_POLICY,
 		UP_POLICY,
@@ -57,14 +58,17 @@
 		defaultMdpState,
 		isSavedMdpState,
 		type MdpAlgorithm,
+		type SavedMdpState,
 		type MdpToolState
 	} from '$lib/tools/mdp/state';
 	import {
 		buildRun,
+		inspectAt,
 		policySummary,
 		stateNamed,
 		variantPolicies,
-		viewAt
+		viewAt,
+		worldOf
 	} from '$lib/tools/mdp/view';
 	import { syncToHash } from '$lib/url-state';
 
@@ -103,7 +107,7 @@
 
 	const parsed = $derived(parseGridWorld(worldText));
 	const worldHasErrors = $derived(hasErrors(parsed.diagnostics));
-	const world = $derived(parseGridWorld(validWorld).world!);
+	const world = $derived(worldOf(validWorld)!);
 
 	// ------------------------------------------------------------------
 	// The run (recomputed when the world or a setting changes, not per step)
@@ -115,7 +119,7 @@
 	const step = $derived(stepper.index);
 	const view = $derived(viewAt(run, step));
 	const selected = $derived(stateNamed(mdp, square));
-	const inspected = $derived(backup(mdp, view.reads, selected));
+	const inspected = $derived(inspectAt(run, view, selected));
 	const check = $derived(backup(mdp, view.values, selected));
 	const variants = $derived(variantPolicies(world, forward, REWARD_VARIANTS));
 	const isFourByThree = $derived(validWorld === initial.world);
@@ -138,19 +142,23 @@
 			chances,
 			discountGamma: discount.gamma,
 			discountK: discount.k,
-			rewards: discount.rewards
+			// Typed text is not capped; the hash keeps at most MAX_TEXT characters of it.
+			rewards: discount.rewards.slice(0, MAX_TEXT)
 		};
 	}
 
 	const preset = $derived(matchPreset(snapshot(), loaded));
 
-	syncToHash(() => ({ ...snapshot(), preset: preset?.id }), {
+	syncToHash<SavedMdpState>(() => ({ ...snapshot(), preset: preset?.id }), {
 		validate: isSavedMdpState,
 		onLoad(saved) {
 			const p = saved.preset ? presetById(saved.preset) : undefined;
 			const base = p ? applyPreset(defaultMdpState(), p) : defaultMdpState();
 			load(completeMdpState(saved, base));
 			loaded = p?.id ?? null;
+			// A link may ask for a part of the page (the hash written back drops `panel`, so a
+			// reload keeps the scroll position instead).
+			if (saved.panel) scrollToPanel(saved.panel);
 		}
 	});
 
@@ -183,15 +191,18 @@
 		discount: 'mdp-discount'
 	};
 
-	async function openPreset(p: Preset<MdpScenario>, scroll = true) {
-		load(applyPreset(snapshot(), p));
-		loaded = p.id;
-		if (!scroll) return;
+	async function scrollToPanel(panel: MdpPanel) {
 		await tick();
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		document
-			.getElementById(PANEL_IDS[p.value.panel])
+			.getElementById(PANEL_IDS[panel])
 			?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+	}
+
+	function openPreset(p: Preset<MdpScenario>) {
+		load(applyPreset(snapshot(), p));
+		loaded = p.id;
+		scrollToPanel(p.value.panel);
 	}
 
 	function openPresetId(id: string) {

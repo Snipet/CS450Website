@@ -41,15 +41,6 @@ export const LINKAGE_NAMES: Record<Linkage, string> = {
 	ward: 'Ward’s linkage'
 };
 
-/** Short names used in formulas: MIN({3,6},{2,5}). */
-export const LINKAGE_SYMBOLS: Record<Linkage, string> = {
-	min: 'MIN',
-	max: 'MAX',
-	average: 'AVG',
-	centroid: 'CENT',
-	ward: 'ΔSSE'
-};
-
 export const isLinkage = (v: unknown): v is Linkage => (LINKAGES as readonly unknown[]).includes(v);
 
 /** Centroid and Ward need coordinates; the others work from the proximity matrix. */
@@ -154,6 +145,22 @@ export function clusterProximity(
 	points: readonly Vector[] | null = null
 ): number {
 	return proximity({ linkage, base, points }, a, b);
+}
+
+/**
+ * The proximities of every pair of points, one from each cluster, in the order
+ * a₁b₁, a₁b₂, …, a₂b₁, … (each cluster's points as given): the values MIN
+ * takes the smallest of, MAX the largest, and group average the mean of
+ * (slides 35–37). |a|·|b| values.
+ */
+export function crossDistances(
+	a: readonly number[],
+	b: readonly number[],
+	base: readonly (readonly number[])[]
+): number[] {
+	const out: number[] = [];
+	for (const i of a) for (const j of b) out.push(base[i][j]);
+	return out;
 }
 
 function proximity(ctx: Context, a: readonly number[], b: readonly number[]): number {

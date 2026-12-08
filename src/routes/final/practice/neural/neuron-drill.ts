@@ -22,21 +22,20 @@
  */
 import {
 	BOOLEAN_INPUTS,
-	activate,
 	booleanExamples,
+	cleanSum,
 	factor,
 	formatFixed,
 	formatNumber,
 	formatSign,
 	checkPoints,
+	expressionOf,
 	functionOf,
 	isLinearlySeparable,
 	neuronOutput,
 	neuronTable,
-	roundTo,
 	seededRandom,
 	separatingLine,
-	slope,
 	type NeuronResult,
 	type SeparatingLine,
 	type TruthTable
@@ -66,7 +65,7 @@ export interface OutputProblem {
 	w: number[];
 	b: number;
 	activation: DrillActivation;
-	/** The neuron's products, total and output (float noise removed, see `exactResult`). */
+	/** The neuron's products, total and output (the engine removes float noise: `cleanSum`). */
 	result: NeuronResult;
 }
 
@@ -108,25 +107,6 @@ type Random = () => number;
 const between = (rand: Random, lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1));
 const pick = <T>(rand: Random, list: readonly T[]): T => list[Math.floor(rand() * list.length)];
 
-/** Removes float noise (and −0): totals of these problems have at most two decimals. */
-const clean = (v: number) => roundTo(v, 9) + 0;
-
-/**
- * The engine's result with float noise removed: 0.1 + 0.2 − 0.3 is 5.6e−17
- * in floating point, and sgn of that would be +1 although the total is 0.
- */
-export function exactResult(p: Pick<OutputProblem, 'x' | 'w' | 'b' | 'activation'>): NeuronResult {
-	const r = neuronOutput({ w: p.w, b: p.b, activation: p.activation }, p.x);
-	const total = clean(r.total);
-	return {
-		products: r.products.map(clean),
-		dot: clean(r.dot),
-		total,
-		output: activate(p.activation, total),
-		slope: slope(p.activation, total)
-	};
-}
-
 /** Inputs other than 0/1: halves, so that every product has at most two decimals. */
 const REAL_INPUTS = [-1, -0.5, 0, 0.5, 1, 1.5, 2];
 
@@ -147,18 +127,16 @@ function outputProblem(rand: Random, activation: DrillActivation): OutputProblem
 		const w = x.map(() => (rand() < 0.65 ? 1 : -1) * tenths(rand, 5, 50));
 		let b = (rand() < 0.75 ? -1 : 1) * tenths(rand, 5, 50);
 		if (zeroTotal) {
-			const dot = clean(neuronOutput({ w, b: 0, activation }, x).dot);
+			const dot = neuronOutput({ w, b: 0, activation }, x).dot;
 			// One decimal and within range, so it reads like the other biases.
-			if (dot === 0 || Math.abs(dot) > 5 || clean(dot * 10) % 1 !== 0) continue;
-			b = clean(-dot);
+			if (dot === 0 || Math.abs(dot) > 5 || cleanSum(dot * 10) % 1 !== 0) continue;
+			b = cleanSum(-dot);
 		}
-		const problem = { x, w, b, activation, result: exactResult({ x, w, b, activation }) };
+		const problem = { x, w, b, activation, result: neuronOutput({ w, b, activation }, x) };
 		last = problem;
-		const raw = neuronOutput({ w, b, activation }, x).total;
 		const t = problem.result.total;
 		if (zeroTotal) {
-			// The neuron tool computes in floating point: keep totals it also reads as ≤ 0.
-			if (t === 0 && raw <= 0) return problem;
+			if (t === 0) return problem;
 			continue;
 		}
 		const size = Math.abs(t);
@@ -185,31 +163,11 @@ export const SEPARABLE_TABLES: readonly TruthTable[] = [
 	'1101'
 ];
 
-/** Every two-input function in words, by truth table. */
-const EXPRESSIONS: Readonly<Record<TruthTable, string>> = {
-	'0000': 'always 0',
-	'0001': 'x1 and x2',
-	'0010': 'x1 and not x2',
-	'0011': 'x1',
-	'0100': 'x2 and not x1',
-	'0101': 'x2',
-	'0110': 'x1 xor x2',
-	'0111': 'x1 or x2',
-	'1000': 'not (x1 or x2)',
-	'1001': 'x1 = x2',
-	'1010': 'not x2',
-	'1011': 'x1 or not x2',
-	'1100': 'not x1',
-	'1101': 'x2 or not x1',
-	'1110': 'not (x1 and x2)',
-	'1111': 'always 1'
-};
-
 /** "x1 and x2 (AND)" for the named functions, "x1 and not x2" for the others. */
 export function functionText(table: TruthTable): string {
 	const named = functionOf(table);
 	if (named) return `${named.expression} (${named.name})`;
-	return EXPRESSIONS[table] ?? `the function ${table}`;
+	return expressionOf(table);
 }
 
 function separableProblem(rand: Random): SeparableProblem {

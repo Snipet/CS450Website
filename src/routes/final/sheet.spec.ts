@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decks, type Citation } from '$lib/lectures';
-import { DRILLS } from './practice';
+import { toolLink } from '$lib/tools/links';
+import { DRILL_IDS } from './practice';
 import { ITEM_ORDER, POINT_GROUPS, QUESTION_TYPES, SHEET } from './sheet';
 
 const allItems = SHEET.flatMap((s) => s.items);
@@ -63,9 +64,28 @@ describe('SHEET', () => {
 		}
 	});
 
-	it('links each practice item to a drill that exists', () => {
-		for (const item of allItems)
-			if (item.practice) expect(Object.keys(DRILLS), item.id).toContain(item.practice.drill);
+	it('uses every practice drill exactly once', () => {
+		const used = allItems.flatMap((i) => i.practice?.drills ?? []);
+		expect([...used].sort()).toEqual([...DRILL_IDS].sort());
+	});
+
+	it('links every item into the tools, on presets that exist', () => {
+		const presets = import.meta.glob<{ presetById: (id: string) => unknown }>(
+			'/src/lib/tools/*/presets.ts',
+			{ eager: true }
+		);
+		for (const item of allItems) {
+			expect(item.examples.length, item.id).toBeGreaterThan(0);
+			for (const ex of item.examples) {
+				const where = `${item.id} → ${ex.slug}`;
+				expect(toolLink(ex.slug, ex.state), where).not.toBeNull();
+				const preset = (ex.state as { preset?: string }).preset;
+				if (preset === undefined) continue;
+				const mod = presets[`/src/lib/tools/${ex.slug}/presets.ts`];
+				expect(mod?.presetById(preset), `${where} ${preset}`).toBeTruthy();
+				expect(mod?.presetById('no-such-preset'), where).toBeFalsy();
+			}
+		}
 	});
 
 	it('puts every section in exactly one point group', () => {

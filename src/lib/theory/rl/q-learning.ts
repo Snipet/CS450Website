@@ -167,6 +167,8 @@ export function runQLearning(mdp: Mdp, options: QLearningOptions): QLearningRun 
 	const steps: QStep[] = [];
 	const episodes: EpisodeInfo[] = [];
 	let truncated = false;
+	/** The episode the step limit stopped part-way (it was not cut off by its own limit). */
+	let interrupted: EpisodeInfo | null = null;
 
 	const choose = (s: number): { action: number; choice: ActionChoice } => {
 		if (opts.fixedAction !== null) return { action: opts.fixedAction, choice: 'fixed' };
@@ -242,15 +244,20 @@ export function runQLearning(mdp: Mdp, options: QLearningOptions): QLearningRun 
 			s = next;
 			if (opts.rule === 'q-learning') chosen = choose(s);
 		}
-		if (steps.length > first)
-			episodes.push({ index: e, first, last: steps.length - 1, exit, total });
+		if (steps.length > first) {
+			const info = { index: e, first, last: steps.length - 1, exit, total };
+			episodes.push(info);
+			if (truncated) interrupted = info;
+		}
 	}
 	if (truncated)
 		diagnostics.push({
 			severity: 'warning',
-			message: `Stopped after ${opts.maxSteps.toLocaleString('en-US')} steps (the limit for a run), in episode ${episodes.length}.`
+			message: interrupted
+				? `Stopped after ${opts.maxSteps.toLocaleString('en-US')} steps (the limit for a run), in episode ${interrupted.index} of ${opts.episodes}.`
+				: `Stopped after ${opts.maxSteps.toLocaleString('en-US')} steps (the limit for a run), after episode ${episodes.length} of ${opts.episodes}.`
 		});
-	const cut = episodes.filter((x) => x.exit === null).length;
+	const cut = episodes.filter((x) => x.exit === null && x !== interrupted).length;
 	if (cut)
 		diagnostics.push({
 			severity: 'info',

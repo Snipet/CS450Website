@@ -14,7 +14,7 @@ the Build settings, or a tree written as text. Shows the tree's node types
 		SegmentedControl
 	} from '$lib/components/ui';
 	import type { Diagnostic } from '$lib/theory/diagnostics';
-	import { type DecisionTree, treeFacts } from '$lib/theory/trees';
+	import { type Attribute, type DecisionTree, treeFacts } from '$lib/theory/trees';
 	import type { TreeSource } from './state';
 	import TreeTextEditor from './TreeTextEditor.svelte';
 
@@ -24,6 +24,8 @@ the Build settings, or a tree written as text. Shows the tree's node types
 		text: string;
 		diagnostics: readonly Diagnostic[];
 		classes: readonly string[];
+		/** The data's attributes, for the highlighting. */
+		attributes?: readonly Attribute[];
 		ontext: (text: string) => void;
 		/** Copy the learned tree into the text. */
 		oncopy: () => void;
@@ -33,8 +35,18 @@ the Build settings, or a tree written as text. Shows the tree's node types
 		learnedNote: string;
 	}
 
-	let { source, onsource, text, diagnostics, classes, ontext, oncopy, tree, learnedNote }: Props =
-		$props();
+	let {
+		source,
+		onsource,
+		text,
+		diagnostics,
+		classes,
+		attributes = [],
+		ontext,
+		oncopy,
+		tree,
+		learnedNote
+	}: Props = $props();
 
 	const facts = $derived(tree ? treeFacts(tree) : null);
 	const options: { value: TreeSource; label: string }[] = [
@@ -64,7 +76,7 @@ the Build settings, or a tree written as text. Shows the tree's node types
 			</Button>
 		{:else}
 			<Disclosure summary="Edit tree" openSummary="Hide tree text" variant="boxed" open>
-				<TreeTextEditor {text} {diagnostics} {classes} oninput={ontext} />
+				<TreeTextEditor {text} {diagnostics} {classes} {attributes} oninput={ontext} />
 			</Disclosure>
 		{/if}
 		{#if facts}

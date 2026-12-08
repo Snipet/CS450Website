@@ -4,9 +4,9 @@ The learned greedy policy (from Q at this step) next to the optimal policy from 
 iteration, which knows P and R. Squares where they differ are marked.
 -->
 <script lang="ts">
-	import { ARROWS, isExit, type GridAction, type GridMdp, type Mdp } from '$lib/theory/rl';
+	import { ARROWS, type GridAction, type GridMdp, type Mdp } from '$lib/theory/rl';
 	import { formatSigned } from './format';
-	import { policyWords } from './view';
+	import { compareSummary, policyWords } from './view';
 
 	interface Props {
 		mdp: Mdp;
@@ -19,10 +19,6 @@ iteration, which knows P and R. Squares where they differ are marked.
 	let { mdp, grid, learned, optimal, differs }: Props = $props();
 
 	const differsSet = $derived(new Set(differs));
-	const total = $derived(mdp.states.filter((_, s) => !isExit(mdp, s)).length);
-	const undecided = $derived(
-		mdp.states.filter((_, s) => !isExit(mdp, s) && learned[s] === null).length
-	);
 	const arrow = (a: number | null) =>
 		a === null ? '' : (ARROWS[mdp.actions[a] as GridAction] ?? mdp.actions[a]);
 </script>
@@ -70,23 +66,7 @@ iteration, which knows P and R. Squares where they differ are marked.
 		{@render board(learned, 'Learned: greedy on Q', true)}
 		{@render board(optimal, 'Value iteration (knows P and R)', false)}
 	</div>
-	<p class="summary" role="status">
-		{#if differs.length}
-			The learned policy differs from value iteration’s at {differs
-				.map((s) => mdp.states[s])
-				.join(', ')}{undecided ? '' : '.'}
-		{:else if !undecided}
-			The learned policy matches value iteration’s in every square.
-		{:else if undecided === total}
-			No square has a preference yet: all Q values are equal.
-		{:else}
-			Where the learned policy has an arrow, it matches value iteration’s.
-		{/if}
-		{#if undecided && undecided < total}
-			{differs.length ? ';' : ''}
-			{undecided} of {total} squares have no preference yet (all their Q values are equal).
-		{/if}
-	</p>
+	<p class="summary">{compareSummary(mdp, learned, differs)}</p>
 </div>
 
 <style>

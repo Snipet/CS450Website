@@ -217,12 +217,17 @@ weights, and the weight count of a network with given layer sizes (slide 7).
 						x1 = {formatSlide(trace.input[0])}, x2 = {formatSlide(trace.input[1])}
 					</p>
 				{/if}
-				{#if cfg.round}
+				{#if cfg.round && slideWeights && cfg.activation === 'sigmoid'}
 					<p class="hint">
 						The slide rounds H1 and H2 to two decimals before the output layer: 0.90×4.5 +
 						0.17×(−5.2) − 2.0 = 1.166, printed 1.17. Without rounding the total is 1.1776; the
 						output is 0.76 either way (0.7624 and 0.7645).
 						<CitationTag cite={{ deck: 'neural-nets', slide: 9 }} />
+					</p>
+				{:else if cfg.round}
+					<p class="hint">
+						H1 and H2 are rounded to two decimals before the output layer uses them, as on the
+						slide.
 					</p>
 				{:else}
 					<p class="hint">

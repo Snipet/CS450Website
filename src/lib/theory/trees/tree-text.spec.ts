@@ -207,4 +207,21 @@ describe('highlightTreeText', () => {
 			'hl-tok-1'
 		]);
 	});
+
+	it('shows a categorical branch that reads as a comparison as a value (">60", slide 15)', () => {
+		const restaurant = parseDataset(RESTAURANT_DATA).data!;
+		const text = RESTAURANT_TREE;
+		const at = text.indexOf('>60');
+		const classOf = (tokens: { from: number; className: string }[]) =>
+			tokens.find((t) => t.from === at)?.className;
+		expect(classOf(highlightTreeText(text, restaurant.classes, restaurant.attributes))).toBe(
+			'hl-string'
+		);
+		// Without the data, the text alone reads as a comparison.
+		expect(classOf(highlightTreeText(text, restaurant.classes))).toBe('hl-operator');
+		const model = highlightTreeText(LOAN_MODEL_1, loan.classes, loan.attributes);
+		expect(model.find((t) => t.from === LOAN_MODEL_1.indexOf('< 80K'))?.className).toBe(
+			'hl-operator'
+		);
+	});
 });

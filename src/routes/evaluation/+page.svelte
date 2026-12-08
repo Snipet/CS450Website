@@ -32,6 +32,7 @@
 	import SplitBoxes from '$lib/tools/evaluation/SplitBoxes.svelte';
 	import { NOTES, QUESTIONS } from '$lib/tools/evaluation/content';
 	import {
+		acc,
 		cycleStepCount,
 		cvStepCount,
 		describeCvStep,
@@ -68,6 +69,7 @@
 		FOLD_LIMIT,
 		MAX_DEPTH,
 		MAX_LEAF,
+		MAX_LEAF_CANDIDATES,
 		MAX_N,
 		MAX_NEIGHBORS,
 		MAX_NOISE,
@@ -80,6 +82,7 @@
 		type EvaluationState,
 		type SavedEvaluationState
 	} from '$lib/tools/evaluation/state';
+	import { toolLink } from '$lib/tools/links';
 	import { syncToHash } from '$lib/url-state';
 
 	const initial = defaultEvaluationState();
@@ -290,14 +293,19 @@
 	let leavesText = $state(initial.leaves.join(', '));
 	let ksText = $state(initial.ks.join(', '));
 	const depthsParsed = $derived(parseCandidates(depthsText, 0, MAX_DEPTH));
-	const leavesParsed = $derived(parseCandidates(leavesText, 1, MAX_LEAF));
+	const leavesParsed = $derived(parseCandidates(leavesText, 1, MAX_LEAF, MAX_LEAF_CANDIDATES));
 	const ksParsed = $derived(parseCandidates(ksText, 1, MAX_NEIGHBORS));
 	function editCandidates(kind: 'depths' | 'leaves' | 'ks', text: string) {
 		if (kind === 'depths') depthsText = text;
 		else if (kind === 'leaves') leavesText = text;
 		else ksText = text;
 		const max = kind === 'depths' ? MAX_DEPTH : kind === 'leaves' ? MAX_LEAF : MAX_NEIGHBORS;
-		const { values: v } = parseCandidates(text, kind === 'depths' ? 0 : 1, max);
+		const { values: v } = parseCandidates(
+			text,
+			kind === 'depths' ? 0 : 1,
+			max,
+			kind === 'leaves' ? MAX_LEAF_CANDIDATES : undefined
+		);
 		if (!v) return;
 		change(() => {
 			if (kind === 'depths') depths = v;
@@ -350,7 +358,6 @@
 		{ id: 'grid', label: 'Grid search' },
 		{ id: 'matrix', label: 'Error rate and confusion matrix' }
 	];
-	const acc = (v: number) => formatNumber(v, 2);
 	const cycleActive = $derived.by(() => {
 		const m = cycle.candidates.length;
 		if (cycleStep === 0) return { train: true, validation: true, test: true };
@@ -359,6 +366,8 @@
 		return { train: false, validation: false, test: true };
 	});
 	const binaryTerms = $derived(shownClasses.length === 2);
+	const depthLink = toolLink('overfitting', { preset: 'tree-depth' });
+	const mammalLink = toolLink('overfitting', { preset: 'mammals-test' });
 </script>
 
 {#snippet dataPanel(showSplit: boolean)}
@@ -542,12 +551,17 @@
 											</tbody>
 										</table>
 									</div>
-									{#if cycleStep >= cycle.candidates.length + 2 && cycle.candidates.length}
+									{#if cycleStep >= cycle.candidates.length + 2 && cycle.candidates.length && !cycle.test.total}
+										<p class="hint">
+											The test set is empty (a test share of 0%): give it a share to evaluate the
+											chosen {hyperName(model)} once.
+										</p>
+									{:else if cycleStep >= cycle.candidates.length + 2 && cycle.candidates.length}
 										<p class="result">
 											Test accuracy of {hyperName(model)} = {cycle.candidates[cycle.best].value}:
 											<strong>{acc(cycle.test.accuracy)}</strong>
 											({cycle.test.correct} of {cycle.test.total}); error rate {acc(
-												1 - cycle.test.accuracy
+												(cycle.test.total - cycle.test.correct) / cycle.test.total
 											)}.
 										</p>
 									{:else}
@@ -703,6 +717,15 @@
 								split[1]}%); the test share ({split[2]}%) is left out of cross-validation.
 						</p>
 						{@render keys()}
+						{#if depthLink}
+							<p class="links">
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- toolLink resolves the path -->
+								<a href={depthLink}
+									><Icon name="arrow-right" size={14} /> Training and validation error at every max_depth
+									(Overfitting and underfitting)</a
+								>
+							</p>
+						{/if}
 					</div>
 				{:else if id === 'grid'}
 					<div class="stack" tabindex="-1" {@attach stepperKeys(gridStepper)}>
@@ -745,7 +768,9 @@
 												.map((a, j) => `${a.name} = ${grid.cells[grid.best].values[j]}`)
 												.join(', ')}
 											({formatNumber(grid.cells[grid.best].score, grid.test ? 3 : 2)}).
-											{#if grid.test}
+											{#if grid.test && !grid.test.total}
+												The test set is empty (a test share of 0%): nothing to score once.
+											{:else if grid.test}
 												Test accuracy, looked at once: <strong>{acc(grid.test.accuracy)}</strong>
 												({grid.test.correct} of {grid.test.total}).
 											{/if}
@@ -801,7 +826,10 @@
 												onchange={(v) => change(() => (folds = v))}
 											/>
 										</div>
-										<p class="hint">Whole numbers separated by commas, at most 8 per list.</p>
+										<p class="hint">
+											Whole numbers separated by commas: at most 8 max_depth values and 4
+											min_samples_leaf values.
+										</p>
 									</Panel>
 									{@render dataPanel(true)}
 								{:else}
@@ -833,7 +861,7 @@
 						</div>
 						{#if matrixMode === 'records'}
 							<div class="step-bar">
-								<StepControls stepper={matrixStepper} ariaLabel="Tally steps" noun="Record">
+								<StepControls stepper={matrixStepper} ariaLabel="Tally steps">
 									{#snippet label(i)}{describeTallyStep(records, i)}{/snippet}
 								</StepControls>
 							</div>
@@ -915,6 +943,15 @@
 						</div>
 						{#if matrixMode === 'records'}
 							{@render keys()}
+							{#if mammalLink}
+								<p class="links">
+									<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- toolLink resolves the path -->
+									<a href={mammalLink}
+										><Icon name="arrow-right" size={14} /> The trees M1 and M2 on the mammal records (Overfitting
+										and underfitting)</a
+									>
+								</p>
+							{/if}
 							<Panel title="Records" subtitle="actual class, then predicted class">
 								<Disclosure summary="Edit records" openSummary="Hide records" variant="boxed">
 									<RecordsEditor
@@ -951,7 +988,7 @@
 			{/snippet}
 		</Tabs>
 
-		<Panel title="Questions from the slides">
+		<Panel title="Questions">
 			<div class="questions">
 				{#each QUESTIONS as q (q.id)}
 					<div class="question">
@@ -1189,5 +1226,31 @@
 	.question :global(.content p) {
 		margin: 0;
 		font-size: var(--text-sm);
+	}
+	/* Long “Load …” labels wrap on narrow screens. */
+	.note :global(.btn),
+	.question :global(.btn) {
+		max-width: 100%;
+		height: auto;
+		min-height: 32px;
+		white-space: normal;
+		text-align: left;
+		line-height: 1.3;
+	}
+	.note :global(.btn .label),
+	.question :global(.btn .label) {
+		white-space: normal;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-4);
+		margin: 0;
+		font-size: var(--text-sm);
+	}
+	.links a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
 	}
 </style>

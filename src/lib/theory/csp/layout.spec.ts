@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { AUSTRALIA_MAP, graphLayout, networkLayout, normalize } from './layout';
+import {
+	AUSTRALIA_MAP,
+	graphLayout,
+	linkBend,
+	linkCrosses,
+	linkPoint,
+	networkLayout,
+	normalize
+} from './layout';
 import { AUSTRALIA_TEXT, K4_TEXT, SCHEDULING_TEXT, TREE_TEXT } from './problems';
 import { parseCspText } from './text';
 import type { Csp } from './types';
@@ -71,5 +79,44 @@ describe('networkLayout', () => {
 		const cx = (net.variables[0].x + net.variables[1].x + net.variables[2].x) / 3;
 		expect(c3.x).toBeCloseTo(cx, 0);
 		expect(c4).not.toBeNull();
+	});
+});
+
+describe('links around nodes', () => {
+	const from = { x: 0, y: 0 };
+	const to = { x: 100, y: 0 };
+	const box = { x: 50, y: 0, w: 20, h: 20 };
+
+	it('samples straight and curved links', () => {
+		expect(linkPoint(from, to, null, 0.5)).toEqual({ x: 50, y: 0 });
+		expect(linkPoint(from, to, { x: 50, y: 40 }, 0.5)).toEqual({ x: 50, y: 20 });
+		expect(linkCrosses(from, to, null, [box])).toBe(true);
+		expect(linkCrosses(from, to, null, [{ ...box, y: 30 }])).toBe(false);
+	});
+
+	it('bends a link around a node in its way, away from the center first', () => {
+		expect(linkBend(from, to, [], { x: 50, y: 50 })).toBeNull();
+		const c = linkBend(from, to, [box], { x: 50, y: 50 })!;
+		expect(c.y).toBeLessThan(0);
+		expect(linkCrosses(from, to, c, [box])).toBe(false);
+		expect(linkBend(from, to, [box], { x: 50, y: -50 })!.y).toBeGreaterThan(0);
+	});
+
+	it('curves the outer arcs of slide 10 around the nodes they would cross', () => {
+		const csp = parse(SCHEDULING_TEXT);
+		const l = networkLayout(csp, { unary: false });
+		const id = (label: string) => csp.constraints.find((c) => c.label === label)!.id;
+		const v = (name: string) => csp.variables.findIndex((x) => x.name === name);
+		const boxes = csp.constraints
+			.filter((c) => c.scope.length === 2 && c.label !== 'E < A')
+			.map((c) => ({ ...l.constraints[c.id]!, w: 60, h: 30 }));
+		// A to E < A passes A = D on a straight line (the slide draws it as an outer curve).
+		expect(
+			linkBend(l.variables[v('A')], l.constraints[id('E < A')]!, boxes, { x: 0, y: 0 })
+		).not.toBeNull();
+		const others = boxes.filter((b) => b.x !== l.constraints[id('A = D')]!.x);
+		expect(
+			linkBend(l.variables[v('A')], l.constraints[id('A = D')]!, others, { x: 0, y: 0 })
+		).toBeNull();
 	});
 });

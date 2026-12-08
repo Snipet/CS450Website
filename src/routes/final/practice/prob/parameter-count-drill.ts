@@ -67,7 +67,7 @@ const parse = (text: string): BayesNet => parseNetwork(text).net!;
 
 /** The network's structure only (the counts need no CPT numbers). */
 const structure = (net: BayesNet): BayesNet => ({
-	nodes: net.nodes.map((n) => ({ ...n, cpt: null }))
+	nodes: net.nodes.map((n) => ({ ...n, cpt: null, cptText: null }))
 });
 
 function make(

@@ -419,7 +419,7 @@ backward pass for one example.
 				<p class="flow">
 					{#if cfg.pass === 'forward'}
 						<strong>Forward:</strong> compute the prediction and the loss. Each neuron shows its
-						output with the weights of epoch {frame.epoch}.
+						output with the weights of epoch {frame.epoch.toLocaleString('en-US')}.
 					{:else}
 						<strong>Backward:</strong> send the blame back, getting every weight’s gradient. Each neuron
 						shows δ = ∂loss/∂total: at the output δ = p − y; a hidden neuron gets the δs of the layer
@@ -436,10 +436,10 @@ backward pass for one example.
 							: `Backward pass of example ${example + 1}: δ ${pass.backward.map((l) => `${l.name} ${l.values.map(short).join(', ')}`).join('; ')}.`}
 						nodeName={wide ? undefined : (nd) => neuronLabel(nd.layer, nd.index)}
 						nodeText={(nd) =>
-							cfg.pass === 'forward'
-								? short(pass.forward[nd.layer].values[nd.index])
-								: nd.layer === 0
-									? short(pass.forward[0].values[nd.index])
+							nd.layer === 0
+								? formatNumber(pass.forward[0].values[nd.index], 2)
+								: cfg.pass === 'forward'
+									? short(pass.forward[nd.layer].values[nd.index])
 									: short(pass.backward[nd.layer - 1].values[nd.index])}
 						nodeTone={(nd) =>
 							cfg.pass === 'backward' && nd.layer > 0
@@ -477,10 +477,12 @@ backward pass for one example.
 							<p class="hint">
 								Neurons with δ above 0 are tinted red (a bigger total would raise the loss), below 0
 								blue (it would lower the loss). Edges: thicker for larger weights, dashed when
-								negative.
+								negative. The biases are not drawn.
 							</p>
 						{:else}
-							<p class="hint">Edges: thicker for larger weights, dashed when negative.</p>
+							<p class="hint">
+								Edges: thicker for larger weights, dashed when negative. The biases are not drawn.
+							</p>
 						{/if}
 					</div>
 				</div>

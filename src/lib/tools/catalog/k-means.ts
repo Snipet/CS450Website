@@ -11,7 +11,7 @@ export const tool: ToolMeta = {
 		{ deck: 'clustering', slide: [3, 15] },
 		{ deck: 'clustering', slide: [16, 29] },
 		{ deck: 'clustering', slide: [49, 51] },
-		{ deck: 'ml-intro', slide: [34, 35] }
+		{ deck: 'ml-intro', slide: [34, 37] }
 	],
 	keywords: [
 		'k-means',

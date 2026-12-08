@@ -6,19 +6,26 @@ diagnostics, and a short reference of the format.
 <script lang="ts">
 	import CodeEditor from '$lib/components/ui/CodeEditor.svelte';
 	import type { Diagnostic } from '$lib/theory/diagnostics';
-	import { MAX_TREE_DEPTH, MAX_TREE_LINES, highlightTreeText } from '$lib/theory/trees';
+	import {
+		type Attribute,
+		MAX_TREE_DEPTH,
+		MAX_TREE_LINES,
+		highlightTreeText
+	} from '$lib/theory/trees';
 	import TextFormat from './TextFormat.svelte';
 
 	interface Props {
 		text: string;
 		diagnostics: readonly Diagnostic[];
 		classes: readonly string[];
+		/** The data's attributes: a categorical branch such as ">60" is then shown as a value. */
+		attributes?: readonly Attribute[];
 		oninput: (text: string) => void;
 	}
 
-	let { text, diagnostics, classes, oninput }: Props = $props();
+	let { text, diagnostics, classes, attributes = [], oninput }: Props = $props();
 
-	const highlight = $derived((t: string) => highlightTreeText(t, classes));
+	const highlight = $derived((t: string) => highlightTreeText(t, classes, attributes));
 
 	const FORMAT: (readonly [string, string])[] = [
 		['Outlook?', 'the root: an attribute followed by ?'],

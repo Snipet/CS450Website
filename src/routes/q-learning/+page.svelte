@@ -47,7 +47,7 @@
 		SUPERVISED_TABLE
 	} from '$lib/tools/q-learning/content';
 	import { describeStep } from '$lib/tools/q-learning/describe';
-	import { formatNumber } from '$lib/tools/q-learning/format';
+	import { formatNumber, inFormula } from '$lib/tools/q-learning/format';
 	import {
 		Q_PRESETS,
 		applyPreset,
@@ -616,7 +616,7 @@
 								<div>
 									<dt>Target: what we just saw + best guess after</dt>
 									<dd class="mono">
-										{formatNumber(st.reward)} + {formatNumber(setup.mdp.gamma)} × {formatNumber(
+										{formatNumber(st.reward)} + {formatNumber(setup.mdp.gamma)} × {inFormula(
 											st.nextValue
 										)} = {formatNumber(st.target)}
 										<span class="why"
@@ -631,7 +631,7 @@
 								<div>
 									<dt>Surprise (TD error): target − Q(s,a)</dt>
 									<dd class="mono">
-										{formatNumber(st.target)} − {formatNumber(st.old)} = {formatNumber(st.tdError)}
+										{formatNumber(st.target)} − {inFormula(st.old)} = {formatNumber(st.tdError)}
 									</dd>
 								</div>
 								<div>
@@ -639,7 +639,7 @@
 									<dd class="mono">
 										{qName(setup.mdp, st.state, st.action)} ← {formatNumber(st.old)} + {formatNumber(
 											st.alpha
-										)} × {formatNumber(st.tdError)} = <strong>{formatNumber(st.value)}</strong>
+										)} × {inFormula(st.tdError)} = <strong>{formatNumber(st.value)}</strong>
 									</dd>
 								</div>
 							</dl>

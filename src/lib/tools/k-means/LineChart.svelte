@@ -30,6 +30,11 @@ best k) and one x can carry a "current" rule.
 		/** Called with an index when a point is clicked. */
 		onpick?: (index: number) => void;
 		pickLabel?: (index: number) => string;
+		/** A horizontal reference line (e.g. Eps on a k-distance plot) and its label. */
+		hline?: number | null;
+		hlineLabel?: string;
+		/** Point markers (default: when there are at most 40 points). */
+		dots?: boolean;
 	}
 
 	let {
@@ -45,15 +50,18 @@ best k) and one x can carry a "current" rule.
 		zero = true,
 		height = 170,
 		onpick,
-		pickLabel
+		pickLabel,
+		hline = null,
+		hlineLabel = '',
+		dots
 	}: Props = $props();
 
 	let measured = $state(0);
-	const width = $derived(Math.max(260, Math.min(720, measured || 420)));
+	const width = $derived(Math.max(260, measured || 420));
 	const known = $derived(ys.filter((v): v is number => v !== null && Number.isFinite(v)));
 	const bounds = $derived.by(() => {
-		const lo = known.length ? Math.min(...known) : 0;
-		const hi = known.length ? Math.max(...known) : 1;
+		const lo = Math.min(...known, ...(hline !== null ? [hline] : []), known.length ? Infinity : 0);
+		const hi = Math.max(...known, ...(hline !== null ? [hline] : []), known.length ? -Infinity : 1);
 		const y0 = zero ? Math.min(0, lo) : lo - (hi - lo) * 0.1;
 		const y1 = hi + (hi - y0) * 0.14 || 1;
 		const x0 = xs.length ? Math.min(...xs) - 0.5 : 0;
@@ -73,6 +81,14 @@ best k) and one x can carry a "current" rule.
 			.map((x, i) => (ys[i] === null ? null : `${frame.sx(x)},${frame.sy(ys[i]!)}`))
 			.filter(Boolean)
 			.join(' ')
+	);
+	/** Point markers: by default only when there are few points. */
+	const showDots = $derived(dots ?? xs.length <= 40);
+	/** Every x when there are few, else nice ticks. */
+	const xTicks = $derived(
+		xs.length <= 16 || !xs.length
+			? [...xs]
+			: ticks(Math.min(...xs), Math.max(...xs), 6).filter((t) => Number.isInteger(t))
 	);
 	/** Value labels only when the points are far enough apart for them. */
 	const showValues = $derived(
@@ -113,7 +129,7 @@ best k) and one x can carry a "current" rule.
 				dominant-baseline="central">{tickText(t, yTicks)}</text
 			>
 		{/each}
-		{#each xs as x, i (i)}
+		{#each xTicks as x (x)}
 			<text
 				class="tick"
 				x={frame.sx(x)}
@@ -142,9 +158,26 @@ best k) and one x can carry a "current" rule.
 				y2={frame.height - frame.margin.bottom}
 			/>
 		{/if}
+		{#if hline !== null}
+			<line
+				class="hline"
+				x1={frame.margin.left}
+				x2={frame.width - frame.margin.right}
+				y1={frame.sy(hline)}
+				y2={frame.sy(hline)}
+			/>
+			{#if hlineLabel}
+				<text
+					class="hline-label"
+					x={frame.width - frame.margin.right - 4}
+					y={frame.sy(hline) - 5}
+					text-anchor="end">{hlineLabel}</text
+				>
+			{/if}
+		{/if}
 		<polyline class="line" points={path} />
 		{#each xs as x, i (i)}
-			{#if ys[i] !== null}
+			{#if ys[i] !== null && (showDots || i === mark || i === current)}
 				{@const cx = frame.sx(x)}
 				{@const cy = frame.sy(ys[i]!)}
 				<g class={['pt', { marked: i === mark, cur: i === current }]}>
@@ -219,6 +252,19 @@ best k) and one x can carry a "current" rule.
 		fill: var(--reject-soft);
 		stroke: var(--reject);
 		stroke-width: 1.2;
+	}
+	.hline {
+		stroke: var(--reject);
+		stroke-width: 1.5;
+		stroke-dasharray: 6 4;
+	}
+	.hline-label {
+		fill: var(--reject);
+		font-size: 11px;
+		font-weight: 600;
+		paint-order: stroke;
+		stroke: var(--surface);
+		stroke-width: 3px;
 	}
 	.current {
 		stroke: var(--active);

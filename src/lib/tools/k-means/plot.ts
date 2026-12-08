@@ -172,6 +172,8 @@ export interface PointStyle {
 	cross?: boolean;
 	/** CSS color of an extra ring around the marker. */
 	ring?: string | null;
+	/** Drawn as an outline in `color` (filled with the background). */
+	hollow?: boolean;
 }
 
 export const SHAPES = 6;

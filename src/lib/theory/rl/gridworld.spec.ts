@@ -4,6 +4,7 @@ import {
 	FOUR_BY_THREE_TEXT,
 	GRID_ACTIONS,
 	MAX_COLUMNS,
+	MAX_GRID_TEXT,
 	SLIPS,
 	cellAt,
 	columnOf,
@@ -100,6 +101,21 @@ describe('grid text', () => {
 		expect(parseGridWorld('# +1').diagnostics[0].message).toMatch(/at least one open/);
 		expect(parseGridWorld('. '.repeat(MAX_COLUMNS + 1)).world).toBeNull();
 		expect(parseGridWorld('.\n'.repeat(9)).world).toBeNull();
+	});
+
+	it('caps the text length', () => {
+		const long = `S +1${' '.repeat(MAX_GRID_TEXT)}`;
+		const parsed = parseGridWorld(long);
+		expect(parsed.world).toBeNull();
+		expect(parsed.diagnostics).toEqual([
+			{
+				severity: 'error',
+				message: `The grid text is too long (at most ${MAX_GRID_TEXT} characters).`,
+				span: { start: MAX_GRID_TEXT, end: long.length, source: null }
+			}
+		]);
+		expect(highlightGridWorld(long)).toEqual([]);
+		expect(parseGridWorld(`S +1${' '.repeat(MAX_GRID_TEXT - 4)}`).world).not.toBeNull();
 	});
 
 	it('warns about a missing start or missing exits', () => {

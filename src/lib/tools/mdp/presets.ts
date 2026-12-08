@@ -5,9 +5,16 @@
  */
 import type { Preset } from '$lib/components/ui/types';
 import { FOUR_BY_THREE_TEXT } from '$lib/theory/rl';
-import { LAST_STEP, SHORTCUT_POLICY, UP_POLICY, defaultMdpState, type MdpToolState } from './state';
+import {
+	LAST_STEP,
+	SHORTCUT_POLICY,
+	UP_POLICY,
+	defaultMdpState,
+	type MdpPanel,
+	type MdpToolState
+} from './state';
 
-export type MdpPanel = 'world' | 'corridor' | 'show' | 'discount';
+export type { MdpPanel };
 
 export interface MdpScenario {
 	panel: MdpPanel;

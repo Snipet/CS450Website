@@ -7,6 +7,7 @@ and P(X = true | row). Rows a computation uses are marked; the value used
 -->
 <script lang="ts">
 	import {
+		cptEntryText,
 		cptHeading,
 		cptNumber,
 		nodeOf,
@@ -45,7 +46,7 @@ and P(X = true | row). Rows a computation uses are marked; the value used
 								<td class="tf">{v ? 'T' : 'F'}</td>
 							{/each}
 							<td class="p">
-								{cptNumber(p)}
+								{cptEntryText(node, r)}
 								{#if u?.row === r && !u.value}<span class="complement">→ {cptNumber(1 - p)}</span
 									>{/if}
 							</td>

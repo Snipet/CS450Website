@@ -42,7 +42,7 @@ export const NOTES: readonly Note[] = [
 			'Causal chain X → Y → Z (Low pressure → Rain → Traffic).',
 			'Common cause X ← Y → Z (Project due → Newsgroup busy, Lab full): X and Z are not independent, but they are conditionally independent given Y.',
 			'Common effect X → Y ← Z (Raining → Traffic ← Ballgame): X and Z are independent, but not conditionally independent given Y.',
-			'On a path between two variables, each middle node blocks the path or lets it through by these patterns; the variables are independent (given what is observed) when every path is blocked. A common effect also lets the path through when one of its descendants is observed.'
+			'Not on the slides (the textbook’s rule, which the tool uses for longer paths): on a path between two variables, each middle node blocks the path or lets it through by these patterns; the variables are independent (given what is observed) when every path is blocked. A common effect also lets the path through when one of its descendants is observed.'
 		]
 	},
 	{

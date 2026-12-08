@@ -77,6 +77,12 @@ describe('text helpers', () => {
 		expect(sizeText(parseJointText('A B\nx p 0.5\ny q 0.5\nz p 0').joint!)).toBe(
 			'3 × 2 = 6 atomic events, 5 independent numbers'
 		);
+		expect(sizeText(parseJointText('X P\na 0.5\nb 0.5').joint!)).toBe(
+			'2 atomic events, 1 independent number'
+		);
+		expect(sizeText(parseJointText('X P\na 1').joint!)).toBe(
+			'1 atomic event, 0 independent numbers'
+		);
 		expect(rowText(j, 2)).toBe('true, false');
 		expect(freeValuesText(j, { Cavity: 'false' }, 1)).toBe('Toothache = true');
 		expect(freeValuesText(j, { Cavity: 'false', Toothache: 'true' }, 1)).toBe('the entry');

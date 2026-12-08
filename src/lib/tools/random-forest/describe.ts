@@ -39,11 +39,14 @@ export function describeForestStep(
 		return `Tree ${t.index + 1} of ${T}: draw a bootstrap sample of ${n} records with replacement: ${distinct} distinct records; ${oob}.`;
 	}
 	const s = t.result.steps[step.node];
-	const where = `Tree ${t.index + 1}, node ${s.node + 1} (${s.rows.length} records: ${countsText(data.classes, s.counts)})`;
+	const records = s.rows.length === 1 ? '1 record' : `${s.rows.length} records`;
+	const where = `Tree ${t.index + 1}, node ${s.node + 1} (${records}: ${countsText(data.classes, s.counts)})`;
 	if (s.kind === 'leaf') {
 		const label = t.result.tree.nodes[s.node].label ?? '?';
 		const why = s.reason ? LEAF_REASON_TEXT[s.reason] : 'a leaf';
-		const drawn = s.considered.length ? `${drawnText(forest, data, s.considered, s.available.length)} ` : '';
+		const drawn = s.considered.length
+			? `${drawnText(forest, data, s.considered, s.available.length)} `
+			: '';
 		return `${where}: ${drawn}${why}: a leaf ${label}.`;
 	}
 	const split = s.split!;

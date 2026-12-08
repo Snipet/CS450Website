@@ -49,7 +49,8 @@ the correct class on the −ln p curve.
 			cfg.scores.length === 3 &&
 			cfg.scores[0] === 2 &&
 			cfg.scores[1] === 1 &&
-			cfg.scores[2] === -1
+			cfg.scores[2] === -1 &&
+			cfg.names[0] === 'Cat'
 	);
 
 	function addClass() {

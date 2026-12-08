@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
 	METRICS,
-	boundsOf,
 	distance,
 	euclidean,
 	isMetric,
@@ -46,10 +45,8 @@ describe('centroids and medoids (slide 14)', () => {
 		expect(medoidOf(pts, [0, 1])).toBe(0);
 		expect(medoidOf(pts, [])).toBe(-1);
 	});
-	it('sameVector and boundsOf', () => {
+	it('sameVector', () => {
 		expect(sameVector([1, 2], [1, 2])).toBe(true);
 		expect(sameVector([1, 2], [1, 2.0001])).toBe(false);
-		expect(boundsOf(pts)).toEqual([0, 0, 100, 0]);
-		expect(boundsOf([])).toBeNull();
 	});
 });

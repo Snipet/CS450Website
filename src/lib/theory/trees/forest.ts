@@ -388,6 +388,7 @@ function errorOfVotes(
 	return total ? wrong / total : null;
 }
 
+/** A point of error against m: a forest grown with m features per split (same seed, same samples). */
 export interface SubsetCurvePoint {
 	/** Features considered at each split. */
 	m: number;
@@ -395,22 +396,6 @@ export interface SubsetCurvePoint {
 	test: number | null;
 	/** Out-of-bag error. */
 	oob: number | null;
-}
-
-/** Error of forests with m = each of `ms` features per split (same seed, same samples). */
-export function subsetCurve(
-	data: Dataset,
-	options: ForestOptions,
-	ms: readonly number[]
-): SubsetCurvePoint[] {
-	return ms.map((m) => {
-		const forest = growForest(data, { ...options, m, lean: true });
-		return {
-			m,
-			test: forestError(forest, data, data.test).rate,
-			oob: outOfBagError(forest, data).error
-		};
-	});
 }
 
 /**
@@ -558,56 +543,6 @@ export function disagreement(grids: readonly VoteGrid[]): number {
 
 /** The largest generated training (and test) set. */
 export const MAX_GENERATED = 400;
-
-export interface RedundantOptions {
-	/** Training records (the test set has as many). */
-	n: number;
-	seed: number;
-	/** Features per hidden factor (1–5). */
-	copies: number;
-	/** Chance that a feature disagrees with its factor (0–0.45). */
-	flip: number;
-	/** Chance that a record's class is flipped (0–0.4). */
-	noise?: number;
-}
-
-/**
- * Records with highly redundant features (slide 13: random forests work well
- * with them): three hidden yes/no factors A, B, C; the class is Yes when at
- * least two of them are Yes; each factor appears as `copies` features
- * (A1, A2, …) that each disagree with it with chance `flip`. Generated data,
- * not from the slides.
- */
-export function redundantDataset(options: RedundantOptions): Dataset {
-	const n = Math.max(1, Math.min(MAX_GENERATED, Math.floor(options.n)));
-	const copies = Math.max(1, Math.min(5, Math.floor(options.copies)));
-	const flip = Math.max(0, Math.min(0.45, options.flip));
-	const noise = Math.max(0, Math.min(0.4, options.noise ?? 0));
-	const random = seededRandom(options.seed);
-	const factors = ['A', 'B', 'C'];
-	const names = factors.flatMap((f) => Array.from({ length: copies }, (_, i) => `${f}${i + 1}`));
-	const draw = (count: number, prefix: string) =>
-		Array.from({ length: count }, (_, r) => {
-			const hidden = factors.map(() => random() < 0.5);
-			const values = hidden.flatMap((h) =>
-				Array.from({ length: copies }, () => ((random() < flip ? !h : h) ? 'Yes' : 'No'))
-			);
-			let label = hidden.filter(Boolean).length >= 2;
-			if (random() < noise) label = !label;
-			return { id: `${prefix}${r + 1}`, values, label: label ? 'Yes' : 'No' };
-		});
-	return makeDataset({
-		attributes: names.map((name) => ({
-			name,
-			kind: 'categorical' as const,
-			values: ['Yes', 'No']
-		})),
-		className: 'Class',
-		classes: ['Yes', 'No'],
-		training: draw(n, 'r'),
-		test: draw(n, 't')
-	});
-}
 
 export interface NoisyFeatureOptions {
 	rule: BoundaryRule;

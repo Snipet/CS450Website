@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_INPUTS, checkNeuron, neuronOutput } from './neuron';
+import { MAX_INPUTS, checkNeuron, cleanSum, neuronOutput } from './neuron';
 
 describe('a single neuron', () => {
 	it('computes Hidden 1 of slide 9: sigmoid(2.2) = 0.90', () => {
@@ -30,6 +30,28 @@ describe('a single neuron', () => {
 		expect(neuronOutput(umbrella, [1, 0, 1]).output).toBe(-1);
 		expect(neuronOutput({ ...umbrella, b: -1.5 }, [1, 0, 1]).output).toBe(-1); // total 0
 		expect(neuronOutput(umbrella, [0, 1, 0]).slope).toBe(0);
+	});
+
+	it('reads a total that is 0 in decimals as 0, so sgn gives −1', () => {
+		// 0.1×1 + 0.2×1 − 0.3 is 5.6e−17 in floating point.
+		expect(0.1 + 0.2 - 0.3).toBeGreaterThan(0);
+		const r = neuronOutput({ w: [0.1, 0.2], b: -0.3, activation: 'sgn' }, [1, 1]);
+		expect(r.dot).toBe(0.3);
+		expect(r.total).toBe(0);
+		expect(r.output).toBe(-1);
+		expect(neuronOutput({ w: [0.1, 0.2], b: -0.3, activation: 'relu' }, [1, 1]).output).toBe(0);
+		expect(neuronOutput({ w: [0.1], b: 0, activation: 'sgn' }, [3]).products).toEqual([0.3]);
+	});
+
+	it('cleans floating-point noise from sums', () => {
+		expect(cleanSum(0.1 + 0.2)).toBe(0.3);
+		expect(cleanSum(0.1 + 0.2 - 0.3)).toBe(0);
+		expect(Object.is(cleanSum(-1e-17), -0)).toBe(false);
+		expect(cleanSum(-1.6000000000000003)).toBe(-1.6);
+		expect(cleanSum(1.234567891234)).toBe(1.234567891);
+		expect(cleanSum(12345678.9)).toBe(12345678.9);
+		expect(cleanSum(Infinity)).toBe(Infinity);
+		expect(cleanSum(NaN)).toBeNaN();
 	});
 
 	it('treats missing inputs as 0 and uses ReLU', () => {

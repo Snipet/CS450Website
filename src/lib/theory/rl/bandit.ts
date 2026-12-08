@@ -4,6 +4,7 @@
  * best average (B); ε-greedy plays a random machine with probability ε (each machine
  * ε / n), otherwise the best one (ties share that part equally).
  */
+import { epsilonGreedyActionProbabilities } from './q-learning';
 import { pick, seededRandom } from './random';
 
 export interface Machine {
@@ -31,9 +32,10 @@ export function epsilonGreedyProbabilities(
 	machines: readonly Machine[],
 	epsilon: number
 ): number[] {
-	const n = machines.length;
-	const best = bestMachines(machines);
-	return machines.map((_, i) => epsilon / n + (best.includes(i) ? (1 - epsilon) / best.length : 0));
+	return epsilonGreedyActionProbabilities(
+		machines.map((m) => m.average),
+		epsilon
+	);
 }
 
 export const MAX_BANDIT_PLAYS = 1000;

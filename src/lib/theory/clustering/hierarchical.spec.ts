@@ -5,6 +5,7 @@ import {
 	agglomerate,
 	clusterLabel,
 	clusterProximity,
+	crossDistances,
 	cutAssignment,
 	cutClusters,
 	cutRange,
@@ -188,6 +189,20 @@ describe('helpers', () => {
 			4
 		);
 	});
+	it('crossDistances lists every pair of points, one from each cluster (slides 35–37)', () => {
+		// Slide 42: MIN({3,6},{2,5}) = min(0.15, 0.28, 0.25, 0.39) = 0.15 (points 0-based).
+		const parts = crossDistances([2, 5], [1, 4], SIX_DISTANCES);
+		expect(parts).toEqual([0.15, 0.28, 0.25, 0.39]);
+		expect(Math.min(...parts)).toBe(clusterProximity('min', [2, 5], [1, 4], SIX_DISTANCES));
+		expect(Math.max(...parts)).toBe(clusterProximity('max', [2, 5], [1, 4], SIX_DISTANCES));
+		expect(parts.reduce((s, v) => s + v, 0) / parts.length).toBeCloseTo(
+			clusterProximity('average', [2, 5], [1, 4], SIX_DISTANCES),
+			12
+		);
+		expect(crossDistances([0], [3], SIX_DISTANCES)).toEqual([0.37]);
+		expect(crossDistances([], [3], SIX_DISTANCES)).toEqual([]);
+	});
+
 	it('linkages and diagnostics', () => {
 		expect(LINKAGES.every(isLinkage)).toBe(true);
 		expect(isLinkage('single')).toBe(false);

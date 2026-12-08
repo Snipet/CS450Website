@@ -111,7 +111,8 @@
 		const p = presetById(loaded);
 		return p && p.tab === cfg.tab && matchesPreset(p, cfg) ? p.id : null;
 	});
-	const tabPreset = $derived(matchTab(cfg.tab, cfg) ?? null);
+	/** The preset note of the open tab: the loaded preset while it matches, else the first that matches. */
+	const tabPreset = $derived(presetById(selected) ?? matchTab(cfg.tab, cfg) ?? null);
 
 	let tabsArea = $state<HTMLElement>();
 

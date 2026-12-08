@@ -12,7 +12,7 @@ and marks the policy's action.
 	import { ARROWS, placeName, type GridAction, type StateBackup } from '$lib/theory/rl';
 	import { backupArithmetic, nameList, outcomesText, valueOf } from './describe';
 	import { formatSigned, formatValue } from './format';
-	import type { MdpRun, StepView } from './view';
+	import { bellmanHolds, type MdpRun, type StepView } from './view';
 
 	interface Props {
 		run: MdpRun;
@@ -30,8 +30,7 @@ and marks the policy's action.
 	const exit = $derived(mdp.exits[state]);
 	const policyAction = $derived(run.pi ? view.policy[state] : null);
 	const evaluated = $derived(run.pi ? (view.kind === 'improve' ? null : view.policy[state]) : null);
-	const shown = $derived(view.values[state]);
-	const holds = $derived(Math.abs(check.value - shown) < 0.0005);
+	const holds = $derived(bellmanHolds(run, view.values, state));
 	const best = $derived(b.actions[b.best[0]]);
 	const tied = $derived(b.best.map((a) => mdp.actions[a]));
 	const arrow = (a: number) => ARROWS[mdp.actions[a] as GridAction];

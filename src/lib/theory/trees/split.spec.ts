@@ -39,6 +39,18 @@ describe('continuous attributes: Annual Income sorted (Decision Trees, slide 41)
 		]);
 	});
 
+	it('each position lists the records on each side (Tid 6, 3, 9 at or below 80)', () => {
+		const at80 = income.positions!.find((s) => s.threshold === 80)!;
+		const ids = (rows: number[]) => rows.map((r) => loan.training[r].id);
+		expect(ids(at80.parts[0].rows)).toEqual(['6', '3', '9']);
+		expect(ids(at80.parts[1].rows)).toEqual(['8', '10', '5', '2', '4', '1', '7']);
+		expect(at80.parts.map((p) => p.entries.length)).toEqual([3, 7]);
+		expect(at80.parts.map((p) => [p.size, p.weight])).toEqual([
+			[3, 3],
+			[7, 7]
+		]);
+	});
+
 	it('every midpoint with its counts (<=, >) and weighted Gini, best 97.5 (0.300)', () => {
 		const p = income.positions!;
 		expect(p.map((s) => s.threshold)).toEqual([65, 72.5, 80, 87.5, 92.5, 97.5, 110, 122.5, 172.5]);
@@ -203,6 +215,7 @@ describe('lean numeric splits', () => {
 							expect(lean.reason).toBe(full.reason);
 							expect(lean.rejected?.threshold).toBe(full.rejected?.threshold);
 							expect(lean.positions).toBeUndefined();
+							expect(lean.sorted).toBeUndefined();
 						}
 					}
 		}

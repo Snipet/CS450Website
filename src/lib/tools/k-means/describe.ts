@@ -5,12 +5,12 @@
  * | Step            | Sentence                                                                                                  |
  * | --------------- | --------------------------------------------------------------------------------------------------------- |
  * | init (manual)   | Select K = 3 points as the initial centroids: c1 = (−0.08, 2.747), c2 = …, c3 = ….                         |
- * | init (random)   | Choose the 3 initial centroids at random (seed 1): points 12, 88 and 140.                                  |
+ * | init (random)   | Choose the 3 initial centroids at random (seed 1): point 95, point 2 and point 81.                         |
  * | seed (first)    | k-means++: choose the first centroid uniformly at random (seed 1): point 95, probability 1/150.            |
- * | seed (next)     | Pick centroid 2 with probability ∝ D(x)²: point 1, D(x)² = 4.52 of Σ D(x)² = 412.3 (p = 0.011).            |
- * | assign (1)      | Iteration 1: assign every point to its closest centroid (Euclidean distance): sizes 17, 65 and 68; SSE = 227.94. |
- * | assign (t)      | Iteration 2: reassign every point to its closest centroid: 38 points change cluster; sizes …; SSE = 108.31. |
- * | update          | Recompute the centroid of each cluster as the mean of its points: they move by up to 0.82; SSE = 137.77.    |
+ * | seed (next)     | Pick centroid 2 with probability ∝ D(x)²: point 1, D(x)² = 10.885 of Σ D(x)² = 646.07 (p = 0.017).         |
+ * | assign (1)      | Iteration 1: assign every point to its closest centroid (Euclidean distance): cluster sizes 17, 65 and 68; SSE = 227.94. |
+ * | assign (t)      | Iteration 2: reassign every point to its closest centroid: 41 points change cluster; cluster sizes …; SSE = 108.31. |
+ * | update          | Recompute the centroid of each cluster as the mean of its points: they move by up to 0.9; SSE = 137.77.     |
  * | stop            | The centroids don’t change: stop after 6 iterations. Final SSE = 36.59 with clusters of 98, 25 and 27 points. |
  */
 import {

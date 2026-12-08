@@ -13,7 +13,7 @@ describe('describeInferenceStep', () => {
 	const e = enumerate(net, B, { [J]: true, [M]: true }).result!;
 	it('narrates terms, sums and normalization for P(B | j, m)', () => {
 		expect(describeInferenceStep(net, e, 0)).toBe(
-			'Term 1 of 4 for b: P(b, e, a, j, m) = P(b) P(e) P(a | b, e) P(j | a) P(m | a) = .001 × .002 × .95 × .9 × .7 = 1.2 × 10⁻⁶.'
+			'Term 1 of 4 for b: P(b, e, a, j, m) = P(b) P(e) P(a | b, e) P(j | a) P(m | a) = .001 × .002 × .95 × .90 × .70 = 1.2 × 10⁻⁶.'
 		);
 		expect(describeInferenceStep(net, e, 4)).toBe('Sum the 4 terms: P(b, j, m) = 0.000592.');
 		expect(describeInferenceStep(net, e, 9)).toBe('Sum the 4 terms: P(¬b, j, m) = 0.00149.');

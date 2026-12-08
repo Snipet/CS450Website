@@ -140,7 +140,9 @@ export function runRegions(
 		measure: options.measure,
 		algorithm: 'hunt' as const,
 		attributes: [ix, iy],
-		maxDepth: settings.depth ?? Infinity
+		maxDepth: settings.depth ?? Infinity,
+		// Only the trees are drawn, not the threshold tables.
+		lean: true
 	};
 	const useGiven = !generated && options.given !== null;
 	const tree = useGiven ? options.given! : learnTree(data, learnOptions).tree;

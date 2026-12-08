@@ -4,6 +4,7 @@ import {
 	MEASURE_NAMES,
 	binaryImpurity,
 	entropy,
+	entropyTerms,
 	gain,
 	gainRatio,
 	gini,
@@ -149,5 +150,39 @@ describe('gain (slides 31, 38, 43)', () => {
 		expect(gainRatio(g, info)).toBeCloseTo(0.4076, 4);
 		expect(gainRatio(0.5, 0)).toBe(0);
 		expect(weightedImpurity('gini', [])).toBe(0);
+	});
+});
+
+describe('entropyTerms (slides 28, 46)', () => {
+	it('writes out −(9/14) log₂(9/14) − (5/14) log₂(5/14) = 0.410 + 0.531 = 0.940', () => {
+		const [yes, no] = entropyTerms([9, 5]);
+		expect(yes.count).toBe(9);
+		expect(yes.p).toBeCloseTo(9 / 14, 12);
+		expect(yes.log).toBeCloseTo(-0.6374, 4);
+		expect(r3(yes.term)).toBe(0.41);
+		expect(no.log).toBeCloseTo(-1.4854, 4);
+		expect(r3(no.term)).toBe(0.531);
+		expect(yes.term + no.term).toBeCloseTo(entropy([9, 5]), 12);
+	});
+
+	it('a class with no records has no logarithm and adds 0 (0 log 0 = 0, slide 34)', () => {
+		const terms = entropyTerms([0, 6]);
+		expect(terms[0]).toEqual({ count: 0, p: 0, log: null, term: 0 });
+		expect(terms[1].p).toBe(1);
+		expect(terms[1].log).toBe(0);
+		expect(terms[1].term).toBe(0);
+		expect(entropyTerms([0, 0]).every((t) => t.p === 0 && t.log === null)).toBe(true);
+	});
+
+	it('sums to the entropy for any counts', () => {
+		for (const counts of [
+			[1, 5],
+			[3, 3],
+			[2, 3, 5],
+			[1, 1, 1, 1]
+		]) {
+			const sum = entropyTerms(counts).reduce((s, t) => s + t.term, 0);
+			expect(sum).toBeCloseTo(entropy(counts), 12);
+		}
 	});
 });

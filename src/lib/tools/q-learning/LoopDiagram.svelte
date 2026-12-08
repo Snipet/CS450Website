@@ -5,7 +5,7 @@ responds with a new state and a reward, and the loop repeats.
 -->
 <svg
 	class="loop"
-	viewBox="0 0 440 172"
+	viewBox="0 0 340 172"
 	role="img"
 	aria-label="The agent chooses an action; the environment responds with a new state and a reward; repeat."
 >
@@ -25,20 +25,20 @@ responds with a new state and a reward, and the loop repeats.
 	<rect x="10" y="56" width="130" height="60" rx="10" class="agent" />
 	<text x="75" y="81" class="title">Agent</text>
 	<text x="75" y="101" class="sub">chooses actions</text>
-	<rect x="300" y="56" width="130" height="60" rx="10" class="env" />
-	<text x="365" y="81" class="title">Environment</text>
-	<text x="365" y="101" class="sub">responds</text>
-	<path d="M75 56 C 75 22, 365 22, 365 52" class="edge" marker-end="url(#loop-arrow)" />
-	<text x="220" y="18" class="label">action</text>
-	<path d="M365 116 C 365 150, 75 150, 75 120" class="edge" marker-end="url(#loop-arrow)" />
-	<text x="220" y="166" class="label">new state + reward</text>
+	<rect x="200" y="56" width="130" height="60" rx="10" class="env" />
+	<text x="265" y="81" class="title">Environment</text>
+	<text x="265" y="101" class="sub">responds</text>
+	<path d="M75 56 C 75 22, 265 22, 265 52" class="edge" marker-end="url(#loop-arrow)" />
+	<text x="170" y="18" class="label">action</text>
+	<path d="M265 116 C 265 150, 75 150, 75 120" class="edge" marker-end="url(#loop-arrow)" />
+	<text x="170" y="166" class="label">new state + reward</text>
 </svg>
 
 <style>
 	.loop {
 		display: block;
 		width: 100%;
-		max-width: 440px;
+		max-width: 400px;
 		height: auto;
 	}
 	rect {

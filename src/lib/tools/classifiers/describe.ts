@@ -9,8 +9,9 @@ const ordinal = (n: number): string => {
 	return `${n}${s}`;
 };
 
+/** "class 1: 4, class 2: 1" (a colon, so a class name ending in a digit stays readable). */
 const voteList = (votes: { label: string; count: number }[]): string =>
-	votes.map((v) => `${v.label} ${v.count}`).join(', ');
+	votes.map((v) => `${v.label}: ${v.count}`).join(', ');
 
 /** The sentence for step i of a k-NN run. */
 export function describeKnnStep(run: KnnRun, i: number): string {
@@ -36,7 +37,7 @@ export function describeKnnResult(run: KnnRun): string {
 	if (r.k === 1 && r.neighbors.length)
 		return `k = 1: f(x) is the label of the training example nearest to x, ${r.neighbors[0].label}.`;
 	const counted = r.votes.filter((v) => v.count > 0);
-	const tally = counted.map((v) => `${v.label} ${v.count}`).join(', ');
+	const tally = voteList(counted);
 	if (!r.tied.length) return `k = ${r.k}: the vote is ${tally}, so f(x) = ${r.winner}.`;
 	const tied = r.tied.join(' and ');
 	if (r.winner === null)

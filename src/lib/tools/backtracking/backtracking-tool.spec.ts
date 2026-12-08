@@ -188,6 +188,19 @@ describe('describeStep', () => {
 		expect(sentences(all)).toContain(
 			'The assignment is complete: solution 1. Keep searching for more.'
 		);
+		// Backing out of a branch that held a solution, and the last failure, after solutions.
+		const plain = sentences(backtrack(parseCspText(queensText(4)).csp!, { all: true }));
+		expect(plain).toContain(
+			'Remove {Q4 = 3} from the assignment (1 solution below it) and keep searching.'
+		);
+		expect(plain).toContain(
+			'Remove {Q1 = 2} from the assignment (1 solution below it) and keep searching.'
+		);
+		expect(plain).toContain('Remove {Q2 = 4} from the assignment: no solution below it.');
+		expect(plain.at(-2)).toBe(
+			'No values of Q1 left at the top level: every branch has been searched.'
+		);
+		expect(plain.some((s) => s.includes('the CSP has no solution'))).toBe(false);
 		const limit = backtrack(parseCspText(queensText(8)).csp!, { maxTried: 10 });
 		expect(describeResult(limit)).toBe(
 			'Stopped after 10 values tried (the limit for this run); 0 solutions found so far.'

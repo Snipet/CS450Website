@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gradientDescent1D } from '$lib/theory/neural';
-import { behaviorText, describeDescentStep, sgdText } from './describe';
+import { behaviorText, describeDescentStep, sgdText, valueText } from './describe';
 
 describe('gradient-descent sentences', () => {
 	const pts = gradientDescent1D(-2.5, 0.15, 5);
@@ -16,6 +16,14 @@ describe('gradient-descent sentences', () => {
 			/= −0\.420175 \(moved \+0\.180075\)\. Loss = 0\.176547\.$/
 		);
 		expect(describeDescentStep(pts, 0.15, 9)).toBe('');
+	});
+
+	it('writes huge values of a diverging run with powers of ten', () => {
+		expect(valueText(-0.420175)).toBe('−0.420175');
+		expect(valueText(-1.72e48)).toBe('−1.72 × 10⁴⁸');
+		expect(valueText(2.66e97)).toBe('2.66 × 10⁹⁷');
+		const far = gradientDescent1D(10, 2, 100);
+		expect(describeDescentStep(far, 2, 100)).toMatch(/Loss = [\d.]+ × 10⁹⁷\.$/);
 	});
 
 	it('says what the learning rate does', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatFixed, formatNumber, formatPercent, formatSigned } from './format';
+import { formatFixed, formatNumber, formatPercent, formatSigned, inFormula } from './format';
 
 describe('formats', () => {
 	it('write numbers as the slides do', () => {
@@ -12,5 +12,7 @@ describe('formats', () => {
 		expect(formatFixed(-0.001)).toBe('0.00');
 		expect(formatSigned(1)).toBe('+1');
 		expect(formatPercent(0.93333)).toBe('93.3%');
+		expect(inFormula(-0.004)).toBe('(−0.004)');
+		expect(inFormula(4.5)).toBe('4.5');
 	});
 });

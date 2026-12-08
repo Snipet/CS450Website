@@ -24,7 +24,7 @@ vote of all rounds, with the vote table of slide 23.
 	import StripPlot from './StripPlot.svelte';
 	import StumpDetails from './StumpDetails.svelte';
 	import VoteTable from './VoteTable.svelte';
-	import { type BaggingRun, multiplicities, plotRange } from './view';
+	import { type BaggingRun, multiplicities, piecesText, plotRange } from './view';
 
 	interface Props {
 		data: Data1D;
@@ -71,23 +71,7 @@ vote of all rounds, with the vote table of slide 23.
 		)
 	);
 	const xs = (idx: readonly number[]) => idx.map((j) => numberText(data.x[j]));
-	const pieceText = $derived(
-		pieces
-			.map((p, i) => {
-				const lo = i === 0 ? null : numberText(p.from);
-				const hi = i === pieces.length - 1 ? null : numberText(p.to);
-				const where =
-					lo === null && hi === null
-						? 'every x'
-						: lo === null
-							? `x ≤ ${hi}`
-							: hi === null
-								? `x > ${lo}`
-								: `${lo} < x ≤ ${hi}`;
-				return `${labelText(p.sign)} for ${where}`;
-			})
-			.join(', ')
-	);
+	const pieceText = $derived(piecesText(pieces));
 	const oobWrong = $derived(
 		result.outOfBag.filter((o, j) => o.sign !== null && o.sum !== 0 && o.sign !== data.y[j]).length
 	);
@@ -146,7 +130,7 @@ vote of all rounds, with the vote table of slide 23.
 							{range}
 							counts={multiplicities(data.x.length, round.draws)}
 							stump={round.stump}
-							ariaLabel="The data on the x axis; bars show how often each instance is in D{round.round}; the stump splits at {numberText(
+							ariaLabel="The data on the x axis; marks above each x show how often that instance is in D{round.round}; the stump splits at {numberText(
 								round.stump.threshold
 							)}."
 						/>
@@ -281,7 +265,12 @@ vote of all rounds, with the vote table of slide 23.
 			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		}
 	}
-	.column,
+	.column {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		min-width: 0;
+	}
 	.stack {
 		display: flex;
 		flex-direction: column;

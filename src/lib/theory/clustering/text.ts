@@ -216,6 +216,16 @@ export function parsePointsText(
 		if (skipRest) continue;
 		if (matrixLine) {
 			const h = head(text, line);
+			if (h && (h.word.length > MAX_NAME || !NAME.test(h.word))) {
+				err(
+					h.word.length > MAX_NAME
+						? `Names are limited to ${MAX_NAME} characters.`
+						: `“${h.word}” is not a name: use letters, digits and _ . ' -.`,
+					h.start,
+					h.end
+				);
+				continue;
+			}
 			const from = h ? h.after : line.start;
 			const name = h ? { text: h.word, start: h.start, end: h.end } : null;
 			const values: number[] = [];

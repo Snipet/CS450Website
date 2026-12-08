@@ -3,11 +3,11 @@
 The training points and the network's decision regions (x2 across, x1 up,
 as on slide 5): each cell of a grid takes the color of the class the network
 picks there, stronger where it is more sure. Points are dots in their class
-color; points the network gets wrong are ringed with a cross. The chosen
-example is ringed.
+color; points the network gets wrong get a dashed ring. The chosen example is
+ringed.
 -->
 <script lang="ts">
-	import type { DataPoint } from '$lib/theory/neural';
+	import { formatNumber, type DataPoint } from '$lib/theory/neural';
 	import { linearScale, niceTicks } from './chart';
 	import type { Bounds, GridCell } from './training';
 
@@ -91,9 +91,9 @@ example is ringed.
 	{/each}
 	<rect class="frame" x={M.left} y={M.top} width={plot} height={plot} />
 	{#each ticks as t (t)}
-		<text class="tick" x={sx(t)} y={M.top + plot + 14} text-anchor="middle">{t}</text>
+		<text class="tick" x={sx(t)} y={M.top + plot + 14} text-anchor="middle">{formatNumber(t)}</text>
 		<text class="tick" x={M.left - 5} y={sy(t)} text-anchor="end" dominant-baseline="central"
-			>{t}</text
+			>{formatNumber(t)}</text
 		>
 	{/each}
 	<text class="axis" x={M.left + plot} y={H - 3} text-anchor="end">x2 →</text>

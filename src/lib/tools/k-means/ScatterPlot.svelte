@@ -8,6 +8,7 @@ through the points, Escape clears it, and a click selects the nearest point.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 	import {
 		markerPath,
 		nearestPoint,
@@ -131,6 +132,16 @@ through the points, Escape clears it, and a click selects the nearest point.
 		onselect(next);
 	}
 
+	/**
+	 * Arrow keys, Home, End and Escape are the plot's own: a native listener (Svelte
+	 * delegates `onkeydown` to the document root) handles them before an enclosing
+	 * `stepperKeys` sees them, and marks them handled so the run does not step.
+	 */
+	const ownKeys: Attachment<HTMLElement> = (node) => {
+		node.addEventListener('keydown', keydown);
+		return () => node.removeEventListener('keydown', keydown);
+	};
+
 	const r0 = 4.5;
 	const live = $derived(selected !== null && describe ? describe(selected) : '');
 </script>
@@ -144,7 +155,7 @@ through the points, Escape clears it, and a click selects the nearest point.
 		aria-label={interactive
 			? `${ariaLabel}. Arrow keys select a point, Escape clears the selection.`
 			: undefined}
-		onkeydown={keydown}
+		{@attach ownKeys}
 		onpointermove={pointerMove}
 		onpointerleave={() => onhover?.(null)}
 		onclick={click}
@@ -235,7 +246,15 @@ through the points, Escape clears it, and a click selects the nearest point.
 						{@const y = frame.sy(p[1])}
 						{@const r = st.r ?? r0}
 						<g
-							class={['pt', { faded: st.faded, hollow: st.color === null, sel: i === selected }]}
+							class={[
+								'pt',
+								{
+									faded: st.faded,
+									hollow: st.color === null,
+									outline: st.hollow && st.color !== null,
+									sel: i === selected
+								}
+							]}
 							style={st.color ? `--c: ${st.color}` : ''}
 						>
 							{#if st.ring}
@@ -323,6 +342,12 @@ through the points, Escape clears it, and a click selects the nearest point.
 		fill-opacity: 1;
 		stroke: var(--text-3);
 		stroke-width: 1.3;
+	}
+	.pt.outline .mark {
+		fill: var(--surface);
+		fill-opacity: 1;
+		stroke: var(--c);
+		stroke-width: 2.2;
 	}
 	.pt.faded {
 		opacity: 0.28;

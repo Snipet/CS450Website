@@ -298,11 +298,26 @@ export function formatTreeText(tree: DecisionTree, attributes: readonly Attribut
 /**
  * Highlighting: attributes (`hl-name`), conditions (values `hl-string`,
  * comparisons `hl-operator` + `hl-number`), classes in their palette color
- * (`hl-tok-k` in `classes` order, else order of appearance), comments.
+ * (`hl-tok-k` in `classes` order, else order of appearance), comments. With
+ * `attributes`, a branch of a categorical attribute is a value even when it
+ * reads as a comparison (">60" of WaitEstimate), as the parser reads it.
  */
-export function highlightTreeText(text: string, classes: readonly string[] = []): HighlightToken[] {
+export function highlightTreeText(
+	text: string,
+	classes: readonly string[] = [],
+	attributes: readonly Attribute[] = []
+): HighlightToken[] {
 	const tokens: HighlightToken[] = [];
 	const order = [...classes];
+	const categorical = new Set(
+		attributes.filter((a) => a.kind === 'categorical').map((a) => a.name)
+	);
+	/** Nodes above the current line: indentation and the attribute tested (null at a leaf). */
+	const above: { indent: number; attribute: string | null }[] = [];
+	const attributeOf = (from: number, to: number) => {
+		const body = text.slice(from, to).trim();
+		return body.endsWith('?') ? body.slice(0, -1).trim() : null;
+	};
 	const add = (from: number, to: number, className: string) => {
 		if (to > from) tokens.push({ from, to, className });
 	};
@@ -324,13 +339,19 @@ export function highlightTreeText(text: string, classes: readonly string[] = [])
 		}
 	};
 	const lines = lexTree(text);
-	lines.forEach((line, i) => {
+	let first = true;
+	lines.forEach((line) => {
 		if (line.to > line.from) {
-			if (i === 0 || line.colon < 0) targetTokens(line.from, line.to);
-			else {
+			while (above.length && above[above.length - 1].indent >= line.indent) above.pop();
+			if (first || line.colon < 0) {
+				targetTokens(line.from, line.to);
+				above.push({ indent: line.indent, attribute: attributeOf(line.from, line.to) });
+				first = false;
+			} else {
+				const parent = above[above.length - 1]?.attribute ?? null;
 				const cond = text.slice(line.from, line.colon).trimEnd();
 				const m = /^(<=|>=|≤|≥|<|>)(\s*)(.*)$/.exec(cond);
-				if (m && parseComparison(cond)) {
+				if (m && parseComparison(cond) && !(parent !== null && categorical.has(parent))) {
 					add(line.from, line.from + m[1].length, 'hl-operator');
 					add(line.from + m[1].length + m[2].length, line.from + cond.length, 'hl-number');
 				} else {
@@ -345,6 +366,7 @@ export function highlightTreeText(text: string, classes: readonly string[] = [])
 				}
 				add(line.colon, line.colon + 1, 'hl-punct');
 				targetTokens(line.colon + 1, line.to);
+				above.push({ indent: line.indent, attribute: attributeOf(line.colon + 1, line.to) });
 			}
 		}
 		if (line.commentAt >= 0) add(line.commentAt, line.end, 'hl-comment');

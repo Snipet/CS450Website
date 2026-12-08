@@ -6,7 +6,6 @@ import {
 	MIN_GROUP,
 	describeEpisodeStep,
 	episodeSteps,
-	formatScores,
 	linePath,
 	linear,
 	niceDomain,
@@ -18,9 +17,8 @@ import {
 } from './view';
 
 describe('GRPO groups as text', () => {
-	it('parse, format, toggle and resize', () => {
+	it('parse, toggle and resize', () => {
 		expect(parseScores('10110101')).toEqual([1, 0, 1, 1, 0, 1, 0, 1]);
-		expect(formatScores([1, 0, 1])).toBe('101');
 		expect(toggleScore('101', 1)).toBe('111');
 		expect(resizeGroup('10', -1)).toBe('10');
 		expect(resizeGroup('101', -1)).toBe('10');

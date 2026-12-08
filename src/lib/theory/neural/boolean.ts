@@ -9,6 +9,7 @@
  * values of sgn (slide 3).
  */
 import type { Citation } from '$lib/lectures';
+import { cleanSum } from './neuron';
 
 /** The four inputs (x1, x2) in truth-table order. */
 export const BOOLEAN_INPUTS: readonly (readonly [number, number])[] = [
@@ -41,6 +42,31 @@ export const BOOLEAN_FUNCTIONS: readonly BooleanFunction[] = [
 	{ id: 'nor', name: 'NOR', expression: 'not (x1 or x2)', table: '1000' },
 	{ id: 'xnor', name: 'XNOR', expression: 'x1 = x2', table: '1001' }
 ];
+
+/** Every two-input function in words, by truth table. */
+const EXPRESSIONS: Readonly<Record<TruthTable, string>> = {
+	'0000': 'always 0',
+	'0001': 'x1 and x2',
+	'0010': 'x1 and not x2',
+	'0011': 'x1',
+	'0100': 'x2 and not x1',
+	'0101': 'x2',
+	'0110': 'x1 xor x2',
+	'0111': 'x1 or x2',
+	'1000': 'not (x1 or x2)',
+	'1001': 'x1 = x2',
+	'1010': 'not x2',
+	'1011': 'x1 or not x2',
+	'1100': 'not x1',
+	'1101': 'x2 or not x1',
+	'1110': 'not (x1 and x2)',
+	'1111': 'always 1'
+};
+
+/** The function in words: "x1 and x2", "x1 and not x2", "always 1". */
+export function expressionOf(table: TruthTable): string {
+	return EXPRESSIONS[table] ?? `the function ${table}`;
+}
 
 export const isTruthTable = (v: unknown): v is TruthTable =>
 	typeof v === 'string' && /^[01]{4}$/.test(v);
@@ -75,14 +101,14 @@ export interface PointCheck {
 	correct: boolean;
 }
 
-/** sgn(w·x + b) for each example, and whether it matches the label. */
+/** sgn(w·x + b) for each example (the total cleaned with `cleanSum`), and whether it matches the label. */
 export function checkPoints(
 	points: readonly LabeledPoint[],
 	w: readonly number[],
 	b: number
 ): PointCheck[] {
 	return points.map((p) => {
-		const total = p.x.reduce((s, xi, i) => s + xi * (w[i] ?? 0), b);
+		const total = cleanSum(p.x.reduce((s, xi, i) => s + xi * (w[i] ?? 0), b));
 		const prediction: 1 | -1 = total > 0 ? 1 : -1;
 		return { total, prediction, correct: prediction === p.y };
 	});

@@ -118,7 +118,7 @@ of a question is the better of quitting or going on.
 						value={prize}
 						min={0}
 						max={MAX_PRIZE}
-						step={100}
+						step={1}
 						size="sm"
 						onchange={(v) => setPrize(i, v)}
 					/>

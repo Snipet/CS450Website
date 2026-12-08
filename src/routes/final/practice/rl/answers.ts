@@ -98,7 +98,11 @@ export function line(name: string, status: PartStatus, wrongText = 'wrong.'): Fe
 
 /** A number grade as a feedback line, with a hint when the text is not a number. */
 export function numberLine(name: string, g: NumberGrade): FeedbackLine {
-	return line(name, g.status, g.unreadable ? 'not a number (write 0.918, −0.04 or 3/4).' : 'wrong.');
+	return line(
+		name,
+		g.status,
+		g.unreadable ? 'not a number (write 0.918, −0.04 or 3/4).' : 'wrong.'
+	);
 }
 
 /** "Name: 1 of 4 wrong (outlined in red)." with a hint for fields that are not numbers. */

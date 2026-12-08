@@ -71,6 +71,10 @@ describe('build steps', () => {
 		expect(describeBuildStep(hunt, 0, loan)).toBe(
 			'At the root (10 examples: 3 Yes, 7 No; Gini 0.42): split on Home Owner into Yes and No (chosen by hand; the highest gain is Marital Status’s, 0.12).'
 		);
+		const marital = hunt.steps.find((s) => s.split?.kind === 'group' && s.node > 0)!;
+		expect(describeBuildStep(hunt, marital.node, loan)).toMatch(
+			/Split on Marital Status into \{Single, Divorced\} and \{Married\}\.$/
+		);
 		const income = hunt.steps.find((s) => s.split?.kind === 'threshold')!;
 		expect(describeBuildStep(hunt, income.node, loan)).toMatch(
 			/Annual Income has the highest gain \(0\.375\)\. Split on Annual Income at 77\.5K into <= 77\.5K and > 77\.5K\.$/

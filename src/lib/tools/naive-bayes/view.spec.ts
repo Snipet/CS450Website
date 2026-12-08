@@ -41,9 +41,10 @@ describe('classifyMessage', () => {
 describe('likelihoodText', () => {
 	it('shows the smoothed estimate as on slide 28', () => {
 		expect(likelihoodText(hand(1), 1, 'now')).toBe('(0 + 1) / (8 + 11) = 0.0526');
-		expect(likelihoodText(hand(0), 0, 'now')).toBe('(1) / (9) = 0.111');
+		expect(likelihoodText(hand(0), 0, 'now')).toBe('1 / 9 = 0.111');
 		expect(likelihoodText(hand(0.5), 0, 'now')).toBe('(1 + 0.5) / (9 + 0.5 × 11) = 0.103');
 		expect(likelihoodText(SPAM_PARAMETERS, 0, 'the')).toBe('0.0156');
+		expect(likelihoodText(SPAM_PARAMETERS, 0, 'with')).toBe('0.0080');
 		expect(likelihoodText(SPAM_PARAMETERS, 1, 'you')).toBe('—');
 	});
 });

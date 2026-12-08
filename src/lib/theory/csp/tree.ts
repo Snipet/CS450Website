@@ -11,7 +11,8 @@
  * 3. Forward assignment phase: select an element from the domain of each
  *    variable going left to right, consistent with its parent's value.
  *
- * Defaults where the slides are silent: the order is breadth first from the
+ * Defaults where the slides are silent: unary constraints (which make no
+ * arcs) are applied to the domains first; the order is breadth first from the
  * root with neighbors in variable order (A, B, C, D, E, F on slide 44);
  * variables in other components (T on the map) follow, each component in
  * variable order from its first variable. The forward phase takes the first
@@ -24,7 +25,7 @@
  */
 import type { Diagnostic } from '../diagnostics';
 import { removeInconsistentValues } from './ac3';
-import { initialDomains } from './model';
+import { domainConsistency, initialDomains } from './model';
 import type { Assignment, Csp, Domains, Value } from './types';
 
 /** Binary neighbors of each variable in variable order (constraints with more variables make no edge). */
@@ -128,6 +129,8 @@ export function treeOrder(
 
 export type TreeStep =
 	| { kind: 'order'; domains: Domains }
+	/** Unary constraints applied before the backward phase (domain consistency). */
+	| { kind: 'unary'; removals: { variable: number; values: Value[] }[]; domains: Domains }
 	| { kind: 'remove'; variable: number; parent: number; removed: Value[]; domains: Domains }
 	| { kind: 'fail'; variable: number; domains: Domains }
 	| {
@@ -158,6 +161,21 @@ export function solveTree(
 	const { order, parent } = treeOrder(csp, root, options.keep);
 	let domains: Value[][] = (options.domains ?? initialDomains(csp)).map((d) => [...d]);
 	const steps: TreeStep[] = [{ kind: 'order', domains }];
+	// Unary constraints make no arcs: apply them to the domains first.
+	const dc = domainConsistency(csp, domains);
+	const inside = (v: number) => !options.keep || options.keep.has(v);
+	const removals = dc.removals
+		.filter((r) => inside(r.variable))
+		.map((r) => ({ variable: r.variable, values: r.values }));
+	if (removals.length) {
+		domains = domains.map((d, v) => (inside(v) ? dc.domains[v] : d));
+		steps.push({ kind: 'unary', removals, domains });
+		const empty = order.find((v) => !domains[v].length);
+		if (empty !== undefined) {
+			steps.push({ kind: 'fail', variable: empty, domains });
+			return { order, parent, steps, domains, solution: null };
+		}
+	}
 	// Backward removal: rightmost first.
 	for (let k = order.length - 1; k >= 1; k--) {
 		const x = order[k];

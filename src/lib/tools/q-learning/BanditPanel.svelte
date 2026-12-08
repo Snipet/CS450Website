@@ -91,7 +91,7 @@ far, the machine exploitation picks, ε-greedy's probabilities, and simulated pl
 			/>
 		{/each}
 		<NumberField
-			label="Plays"
+			label="Simulated plays"
 			value={state.banditPlays}
 			min={1}
 			max={MAX_BANDIT_PLAYS}

@@ -3,14 +3,13 @@
  *
  * | Step                    | Sentence                                                                                     |
  * | ----------------------- | -------------------------------------------------------------------------------------------- |
- * | enumeration term        | Term 1 of 4 for b: P(b, e, a, j, m) = P(b) P(e) P(a | b, e) P(j | a) P(m | a) = .001 × .002 × .95 × .9 × .7 = 1.2 × 10⁻⁶. |
+ * | enumeration term        | Term 1 of 4 for b: P(b, e, a, j, m) = P(b) P(e) P(a | b, e) P(j | a) P(m | a) = .001 × .002 × .95 × .90 × .70 = 1.2 × 10⁻⁶. |
  * | enumeration sum         | Sum the 4 terms: P(b, j, m) = 0.000592.                                                       |
  * | normalize               | Normalize: P(j, m) = 0.000592 + 0.00149 = 0.00208, so P(b | j, m) = 0.284 and P(¬b | j, m) = 0.716. |
  * | construction, add       | Add Alarm (step 3 of 5). Its parents are chosen from MaryCalls and JohnCalls.                  |
  * | construction, arcs      | Parents of Alarm: MaryCalls, JohnCalls: P(A | M, J) = P(A | M, J). 4 numbers; 7 so far.        |
  */
 import {
-	cptNumber,
 	jointProbability,
 	nodeOf,
 	valueText,
@@ -21,6 +20,7 @@ import {
 } from '$lib/theory/probability';
 import {
 	constructionSteps,
+	factorNumber,
 	factorText,
 	fmt,
 	inferenceSteps,
@@ -41,7 +41,7 @@ export function describeInferenceStep(net: BayesNet, e: Enumeration, step: numbe
 		const qv = valueText(q, e.terms[s.term].queryValue);
 		const k = (s.term % half) + 1;
 		const all = valuesText(net, a);
-		return `Term ${k} of ${half} for ${qv}: P(${all}) = ${factors.map((f) => factorText(net, f)).join(' ')} = ${factors.map((f) => cptNumber(f.p)).join(' × ')} = ${fmt(product)}.`;
+		return `Term ${k} of ${half} for ${qv}: P(${all}) = ${factors.map((f) => factorText(net, f)).join(' ')} = ${factors.map((f) => factorNumber(net, f)).join(' × ')} = ${fmt(product)}.`;
 	}
 	if (s.kind === 'sum') {
 		const qv = valueText(q, s.value);

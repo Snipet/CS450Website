@@ -208,7 +208,9 @@ export function sizeText(joint: JointDistribution): string {
 	const n = tableSize(joint.variables);
 	const same = d.every((x) => x === d[0]);
 	const product = same && d.length > 1 ? `${d[0]}${superscript(d.length)}` : d.join(' × ');
-	return `${product} = ${n} atomic events, ${n - 1} independent numbers`;
+	const events = `${n} atomic event${n === 1 ? '' : 's'}`;
+	const numbers = `${n - 1} independent number${n - 1 === 1 ? '' : 's'}`;
+	return d.length > 1 ? `${product} = ${events}, ${numbers}` : `${events}, ${numbers}`;
 }
 
 const superscript = (n: number) =>

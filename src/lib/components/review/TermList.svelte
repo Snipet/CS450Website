@@ -45,7 +45,7 @@ Terms with their meanings and the slides they come from, one row per term
 	}
 	.term {
 		display: grid;
-		grid-template-columns: minmax(9rem, 14rem) 1fr;
+		grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
 		gap: var(--space-1) var(--space-4);
 		padding-top: var(--space-2);
 		border-top: 1px solid var(--border);
@@ -59,7 +59,7 @@ Terms with their meanings and the slides they come from, one row per term
 	}
 	@media (max-width: 640px) {
 		.term {
-			grid-template-columns: 1fr;
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

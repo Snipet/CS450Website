@@ -5,6 +5,7 @@
  * | Step   | Sentence                                                                                     |
  * | ------ | -------------------------------------------------------------------------------------------- |
  * | order  | Root A; order A, B, C, D, E, F: every node’s parent precedes it.                              |
+ * | unary  | Unary constraints first (domain consistency): A loses red.                                    |
  * | remove | Backward removal, D → F: D loses blue (no value of F allows it).                              |
  * | assign | Forward assignment: D = red, the first value of {red, green} consistent with B = blue.       |
  * | done   | Every variable has a value: A = red, B = blue, … (no backtracking).                           |
@@ -28,6 +29,10 @@ export function describeTreeStep(
 			const order = run.order.map((v) => name(csp, v)).join(', ');
 			return `Root ${name(csp, run.order[0])}; order ${order}: every node’s parent precedes it.`;
 		}
+		case 'unary':
+			return `Unary constraints first (domain consistency): ${s.removals
+				.map((r) => `${name(csp, r.variable)} loses ${valuesText(r.values)}`)
+				.join('; ')}.`;
 		case 'remove': {
 			const p = name(csp, s.parent);
 			const x = name(csp, s.variable);

@@ -102,7 +102,13 @@ export function describeBuildStep(
 	}
 	const split = step.split!;
 	const attr = data.attributes[split.attribute];
-	const branches = listText(split.parts.map((p) => conditionText(p.condition, attr)));
+	// Groups of values in braces, so "{Single, Divorced} and {Married}" reads as two branches.
+	const braces = split.parts.some((p) => p.condition.op === 'in' && p.condition.values.length > 1);
+	const branches = listText(
+		split.parts.map((p) =>
+			braces ? `{${conditionText(p.condition, attr)}}` : conditionText(p.condition, attr)
+		)
+	);
 	const what =
 		s.criterion === 'gain-ratio'
 			? 'gain ratio'

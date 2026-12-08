@@ -5,11 +5,6 @@
  * Each drill is a component with no required props; the metadata says what
  * it asks.
  */
-import type { Component } from 'svelte';
-import NeuronDrill from './NeuronDrill.svelte';
-import SoftmaxDrill from './SoftmaxDrill.svelte';
-
-export { NeuronDrill, SoftmaxDrill };
 
 export interface DrillMeta {
 	id: string;
@@ -31,9 +26,3 @@ export const SOFTMAX_DRILL: DrillMeta = {
 	description:
 		'Raw scores for three or four classes: e^z, the total and the softmax probabilities, the cross-entropy loss −ln p of the correct class, and the probabilities at a temperature T, sharper or flatter.'
 };
-
-/** The drills in topic order, each with its component. */
-export const NEURAL_DRILLS: readonly (DrillMeta & { component: Component })[] = [
-	{ ...NEURON_DRILL, component: NeuronDrill },
-	{ ...SOFTMAX_DRILL, component: SoftmaxDrill }
-];

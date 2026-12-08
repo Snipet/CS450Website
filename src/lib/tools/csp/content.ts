@@ -57,8 +57,14 @@ export const DEFINITIONS: readonly Definition[] = [
 	{
 		id: 'arc-consistent',
 		term: 'Arc consistent',
-		text: 'An arc ⟨X, r(X, Ȳ)⟩ is arc consistent if, for each value x ∈ dom(X), there is some value ȳ ∈ dom(Ȳ) such that r(x, ȳ) is satisfied. A network is arc consistent if all its arcs are. In the other deck: X → Y is consistent iff for every value of X there is some allowed value of Y.',
+		text: 'An arc ⟨X, r(X, Ȳ)⟩ is arc consistent if, for each value x ∈ dom(X), there is some value ȳ ∈ dom(Ȳ) such that r(x, ȳ) is satisfied. A network is arc consistent if all its arcs are.',
 		cite: { deck: 'csp-pm', slide: 11 }
+	},
+	{
+		id: 'arc-consistent-pair',
+		term: 'Arc consistent (X → Y)',
+		text: 'X → Y is consistent iff for every value of X there is some allowed value of Y. Arc consistency makes each pair of variables consistent.',
+		cite: { deck: 'csp', slide: 34 }
 	},
 	{
 		id: 'hard-soft',

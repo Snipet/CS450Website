@@ -84,19 +84,21 @@ export const wordsIn = (v: ClassifyView, step: number): number =>
 
 /**
  * P(word | class) as computed: "(1 + 1) / (9 + 11) = 0.1" for a trained
- * model (count + k over total words + k·V), the listed value for given
- * parameters, "—" when the model has none.
+ * model (count + k over total words + k·V; "1 / 9 = 0.111" with k = 0), the
+ * listed value for given parameters (four decimals, as on slide 26), "—"
+ * when the model has none.
  */
 export function likelihoodText(model: NaiveBayesModel, i: number, word: string): string {
 	const l = likelihood(model, i, word);
 	if (!l) return '—';
-	if (model.kind === 'given') return String(l.value);
+	// Slide 26 prints its likelihoods with four decimals (0.0080).
+	if (model.kind === 'given') return l.value.toFixed(4);
 	const k = model.k;
 	const total = model.classes[i].words;
 	const V = model.vocabulary.length;
-	const den = k === 1 ? `${total} + ${V}` : k === 0 ? `${total}` : `${total} + ${k} × ${V}`;
-	const num = k === 0 ? `${l.count}` : `${l.count} + ${k}`;
-	return `(${num}) / (${den}) = ${fmt(l.value)}`;
+	if (k === 0) return `${l.count} / ${total} = ${fmt(l.value)}`;
+	const den = k === 1 ? `${total} + ${V}` : `${total} + ${k} × ${V}`;
+	return `(${l.count} + ${k}) / (${den}) = ${fmt(l.value)}`;
 }
 
 /** Up to `size` rows around the current word, for long messages. */

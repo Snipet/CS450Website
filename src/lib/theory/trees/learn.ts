@@ -39,7 +39,8 @@
  *   `featureSubset` attributes are drawn at random from those not yet used;
  *   when none of them can split the examples, more are drawn until one can.
  *   `topK` picks one of the k best splits at random (Ensemble Methods,
- *   slide 15).
+ *   slide 15); with ID3, only among the splits with a gain above 0 (a split
+ *   that gains nothing would end the branch as a leaf).
  */
 import type { Diagnostic } from '../diagnostics';
 import { classCounts, majority } from './dataset';
@@ -124,7 +125,8 @@ export interface LearnOptions {
 	examples?: readonly Example[];
 	/**
 	 * Numeric attributes: keep only the best threshold of each attribute in
-	 * the step trace (no `positions` table). The tree is the same; for forests.
+	 * the step trace (no `positions` or `sorted` table). The tree is the
+	 * same; for forests and views that only draw the tree.
 	 */
 	lean?: boolean;
 }
@@ -354,8 +356,10 @@ export function learnTree(data: Dataset, options: LearnOptions = {}): LearnResul
 			}
 			chosen = candidates[best].best!;
 			if (options.topK && options.topK > 1) {
+				// ID3 stops at gain 0, so with a positive best gain only splits that gain are ranked.
+				const gains = (s: Split) => algorithm !== 'id3' || s.gain > SCORE_EPS;
 				const ranked = candidates
-					.filter((c) => c.best)
+					.filter((c) => c.best && (chosen.gain <= SCORE_EPS || gains(c.best)))
 					.map((c) => c.best!)
 					.sort((a, b) => score(b, settings.criterion) - score(a, settings.criterion));
 				const k = Math.min(Math.floor(options.topK), ranked.length);

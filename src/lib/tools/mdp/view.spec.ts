@@ -31,6 +31,13 @@ describe('runs', () => {
 		expect(formatPolicy(vi.mdp, startingPolicy(vi.mdp, 'RR'))).toBe('UUU.UU.UUUU');
 	});
 
+	it('warn about a positive step reward with γ = 1 under policy iteration too', () => {
+		const settings = { ...FOUR_BY_THREE_SETTINGS, stepReward: 0.1 };
+		const run = buildRun(FOUR_BY_THREE, settings, 'pi', SHORTCUT_POLICY);
+		expect(run.diagnostics[0].message).toMatch(/grow without bound/);
+		expect(pi.diagnostics).toEqual([]);
+	});
+
 	it('read worlds', () => {
 		expect(worldOf('S +1')?.columns).toBe(2);
 		expect(worldOf('S x')).toBeNull();

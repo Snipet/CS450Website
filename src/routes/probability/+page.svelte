@@ -467,7 +467,10 @@
 												label: assignmentText(d.query, e.values),
 												value: step >= stageIndex('renormalize') ? fmt(e.value) : '?'
 											}))}
-											footer={{ label: `sum = ${evidenceText(d)}`, value: fmt(d.total) }}
+											footer={{
+												label: `sum = ${evidenceText(d)}`,
+												value: step >= stageIndex('total') ? fmt(d.total) : '?'
+											}}
 										/>
 									</div>
 								</div>
@@ -765,9 +768,9 @@
 									{fmt(short.product)}.
 								</p>
 								<p class="hint">
-									A factor drops an earlier variable when the table gives P(Xᵢ | X₁, …, Xᵢ₋₁) = P(Xᵢ
-									| the rest) for every value (smallest set; ties to variables earlier in the
-									order).
+									A factor keeps the smallest set of earlier variables S for which the table gives
+									P(Xᵢ | X₁, …, Xᵢ₋₁) = P(Xᵢ | S) for every value; among sets of the same size, the
+									one with variables earlier in the order.
 									<CitationTag cite={{ deck: 'probability', slide: [25, 29] }} />
 								</p>
 							</div>

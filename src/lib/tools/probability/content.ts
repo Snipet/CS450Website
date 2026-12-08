@@ -160,7 +160,7 @@ export const QUESTIONS: readonly Question[] = [
 		answer:
 			'P(x, y) / Σₓ′ P(x′, y) = P(x, y) / P(y) by marginalization: the sum of the selected entries is P(y).',
 		cite: { deck: 'probability', slide: 23 },
-		preset: { id: 'normalization', label: 'Normalization trick' }
+		preset: { id: 'normalization', label: 'Normalization trick: P(Toothache | Cavity = false)' }
 	},
 	{
 		id: 'exclusive',

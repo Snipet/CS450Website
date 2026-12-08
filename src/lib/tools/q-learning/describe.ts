@@ -10,7 +10,7 @@
  * "a random action (exploring, probability ε = 0.1)".
  */
 import type { ActionChoice } from '$lib/theory/rl';
-import { formatNumber } from './format';
+import { formatNumber, inFormula } from './format';
 import { placeLabel, qName, type QSetup } from './view';
 
 const CHOICE: Record<ActionChoice, (epsilon: number) => string> = {
@@ -32,15 +32,15 @@ export function describeStep(setup: QSetup, index: number): string {
 		run.options.rule === 'sarsa' && st.nextAction !== null
 			? `r + γ Q(s′, a′) with a′ = ${mdp.actions[st.nextAction]}`
 			: st.terminal
-				? `r + γ × ${formatNumber(st.nextValue)} (the exit’s value)`
+				? `r + γ × ${inFormula(st.nextValue)} (the exit’s value)`
 				: 'r + γ max Q(s′, ·)';
 	const parts = [
 		`Episode ${st.episode}, step ${st.t}: in ${placeLabel(mdp, st.state)} the agent takes ${mdp.actions[st.action]} (${CHOICE[st.choice](run.options.epsilon)})`,
 		st.move !== mdp.actions[st.action] ? `, slips ${st.move},` : '',
 		` and lands in ${placeLabel(mdp, st.next)} with r = ${formatNumber(st.reward)}.`,
-		` Target ${target} = ${formatNumber(st.reward)} + ${formatNumber(mdp.gamma)} × ${formatNumber(st.nextValue)} = ${formatNumber(st.target)};`,
-		` TD error ${formatNumber(st.target)} − ${formatNumber(st.old)} = ${formatNumber(st.tdError)};`,
-		` ${qName(mdp, st.state, st.action)} ← ${formatNumber(st.old)} + ${formatNumber(st.alpha)} × ${formatNumber(st.tdError)} = ${formatNumber(st.value)}.`
+		` Target ${target} = ${formatNumber(st.reward)} + ${formatNumber(mdp.gamma)} × ${inFormula(st.nextValue)} = ${formatNumber(st.target)};`,
+		` TD error ${formatNumber(st.target)} − ${inFormula(st.old)} = ${formatNumber(st.tdError)};`,
+		` ${qName(mdp, st.state, st.action)} ← ${formatNumber(st.old)} + ${formatNumber(st.alpha)} × ${inFormula(st.tdError)} = ${formatNumber(st.value)}.`
 	];
 	if (st.terminal) parts.push(' The episode ends.');
 	else if (i === run.steps.length || run.steps[i].episode !== st.episode)

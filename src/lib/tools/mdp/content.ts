@@ -132,7 +132,7 @@ export const QUESTIONS: readonly Question[] = [
 		question: 'Can you read the policy off the values by moving toward the best-looking neighbor?',
 		cite: { deck: 'rl', slide: 13 },
 		answer:
-			'No. At (3,1), worth 0.611, Up leads to 0.660, which beats Left’s 0.655, yet the optimal policy goes Left. Up: −0.04 + 0.8 × 0.660 + 0.1 × 0.655 + 0.1 × 0.388 = 0.593 (the slide’s notes, from rounded numbers, print 0.592); Left: −0.04 + 0.8 × 0.655 + 0.1 × 0.660 + 0.1 × 0.611 = 0.611. Up loses because its slip lands next to −1; each value already prices in the risks of the best move from that square.',
+			'No. At (3,1), worth 0.611, Up leads to 0.660, which beats Left’s 0.655, yet the optimal policy goes Left. Up: −0.04 + 0.8 × 0.660 + 0.1 × 0.655 + 0.1 × 0.388 = 0.592 (0.593 from the unrounded values, as this tool shows); Left: −0.04 + 0.8 × 0.655 + 0.1 × 0.660 + 0.1 × 0.611 = 0.611. Up loses because its slip lands next to −1; each value already prices in the risks of the best move from that square.',
 		preset: { id: 'best-neighbor', label: 'Reading the policy off the values at (3,1)' }
 	},
 	{
@@ -155,7 +155,7 @@ export const QUESTIONS: readonly Question[] = [
 		question: 'At (3,3), what is the Up row worth?',
 		cite: { deck: 'rl', slide: 22 },
 		answer:
-			'0.8 × (−0.04 + 0.918) + 0.1 × (−0.04 + 0.812) + 0.1 × (−0.04 + 1) = 0.881: 0.8 stays (bumps the top edge), 0.1 slips left to (2,3), 0.1 slips right into +1.',
+			'0.8 × (−0.04 + 0.918) + 0.1 × (−0.04 + 0.868) + 0.1 × (−0.04 + 1) = 0.7024 + 0.0828 + 0.096 = 0.881: 0.8 stays (bumps the top edge), 0.1 slips left to (2,3), worth 0.868, and 0.1 slips right into +1. (The slide’s notes write 0.812, the value of (1,3), for the left slip; with it the sum would be 0.876.)',
 		preset: { id: 'bellman-check', label: 'Is it done? Bellman holds at (3,3)' }
 	},
 	{

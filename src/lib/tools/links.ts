@@ -4,7 +4,7 @@
  * on a specific example: "Open in the search tool", "Check this heuristic",
  * and so on.
  */
-import type { Inference, ValueOrdering, VariableOrdering } from '$lib/theory/csp';
+import type { Inference, RevisitRule, ValueOrdering, VariableOrdering } from '$lib/theory/csp';
 import type { GridHeuristic } from '$lib/theory/grid';
 import type { RepeatMode, StrategyId } from '$lib/theory/search';
 import { encode } from '$lib/url-state';
@@ -70,7 +70,10 @@ export interface LinkStates {
 		/** Values by variable name. */
 		assignment?: Record<string, string | number>;
 	};
-	/** `text`: CSP text; `first`: assignments to make first, e.g. "WA = red, Q = green". */
+	/**
+	 * `text`: CSP text; `first`: assignments to make first, e.g. "WA = red, Q = green";
+	 * `step`: the step to open at (0-based index into the run's steps).
+	 */
 	backtracking: {
 		preset?: string;
 		text?: string;
@@ -78,12 +81,21 @@ export interface LinkStates {
 		valueOrdering?: ValueOrdering;
 		inference?: Inference;
 		first?: string;
+		step?: number;
 	};
 	/**
 	 * `text`: CSP text; `algorithm`: generalized arc consistency on the constraint
-	 * network or AC-3; `arcs`: AC-3 arcs to check in order, e.g. "SA → NSW, NSW → SA".
+	 * network or AC-3; `arcs`: AC-3 arcs to check in order, e.g. "SA → NSW, NSW → SA";
+	 * `revisit`: the network's revisit rule (c′ ≠ c, or slide 14 as written); `split`: domain splitting.
 	 */
-	'arc-consistency': { preset?: string; text?: string; algorithm?: 'gac' | 'ac3'; arcs?: string };
+	'arc-consistency': {
+		preset?: string;
+		text?: string;
+		algorithm?: 'gac' | 'ac3';
+		arcs?: string;
+		revisit?: RevisitRule;
+		split?: boolean;
+	};
 	/** `text`: CSP text; `root`, `cutset`: variable names. */
 	'csp-structure': {
 		preset?: string;
@@ -151,15 +163,28 @@ export interface LinkStates {
 	};
 	/**
 	 * `records`: test records in the records text format (formatRecords), one
-	 * `[name:] actual predicted` per line; `folds`: k of k-fold cross-validation.
+	 * `[name:] actual predicted` per line; `matrixMode: 'counts'` with `counts`: a
+	 * typed confusion matrix (2–6 classes, rows actual, columns predicted);
+	 * `folds`: k of k-fold cross-validation; `n`: examples generated (20–400);
+	 * `split`: training, validation and test percentages (whole numbers summing to
+	 * 100, training at least 10); cross-validation runs on training + validation;
+	 * `shuffle: false` cuts the folds in order.
 	 */
 	evaluation: {
 		preset?: string;
 		tab?: 'cycle' | 'cv' | 'grid' | 'matrix';
 		records?: string;
+		matrixMode?: 'records' | 'counts';
+		counts?: number[][];
 		folds?: number;
+		n?: number;
+		split?: [number, number, number];
+		shuffle?: boolean;
 	};
-	/** `family`: the model whose complexity is varied; `noise`: label flips (0–0.5) or ε's spread. */
+	/**
+	 * `family`: the model whose complexity is varied; `noise`: the label-flip probability
+	 * for the tree and k-NN (0–0.4) or the spread of ε for the polynomial (0–1); `seed`: 0–9999.
+	 */
 	overfitting: {
 		preset?: string;
 		tab?: 'complexity' | 'bias-variance' | 'mammals';
@@ -170,7 +195,8 @@ export interface LinkStates {
 	/**
 	 * `points`: points text (formatPointsText; `centroid:` lines are the manual
 	 * initial centroids, and set k with `init: 'manual'`); `k` for random and
-	 * k-means++ initialization.
+	 * k-means++ initialization; `step`: the step to open at (0-based index into
+	 * the run's steps; with manual initialization step 2 is the first update).
 	 */
 	'k-means': {
 		preset?: string;
@@ -180,16 +206,20 @@ export interface LinkStates {
 		seed?: number;
 		metric?: 'euclidean' | 'manhattan';
 		scaling?: 'none' | 'z-score' | 'min-max';
+		step?: number;
 	};
 	/**
 	 * `points`: points text, optionally with a `matrix:` block (a proximity
-	 * matrix, one row per point); `k`: the number of clusters at the cut.
+	 * matrix, one row per point); `k`: the number of clusters at the cut;
+	 * `step`: the step to open at (0-based: init, then a merge step and an
+	 * update step per merge, so merge t is step 2t − 1).
 	 */
 	'hierarchical-clustering': {
 		preset?: string;
 		points?: string;
 		linkage?: 'min' | 'max' | 'average' | 'centroid' | 'ward';
 		k?: number;
+		step?: number;
 	};
 	/** `points`: points text (formatPointsText). */
 	dbscan: {
@@ -339,6 +369,17 @@ export interface LinkStates {
 		algorithm?: 'vi' | 'pi';
 		/** Policy iteration's starting policy: U/D/L/R per state row by row from the top, `.` for exits. */
 		policy?: string;
+		/** The step to open: a sweep (value iteration), or 2 per round (policy iteration). */
+		step?: number;
+		/** The inspected square, "(3,3)". */
+		square?: string;
+		/** The corridor of "Value iteration by hand" (slide 20): squares before the Goal (1–8). */
+		corridorSquares?: number;
+		corridorGoal?: number;
+		corridorGamma?: number;
+		corridorReward?: number;
+		/** Scroll to this part of the page when the link opens: the corridor, the game show, discounting. */
+		panel?: 'world' | 'corridor' | 'show' | 'discount';
 	};
 	'q-learning': {
 		preset?: string;
@@ -346,12 +387,22 @@ export interface LinkStates {
 		problem?: 'corridor' | 'grid';
 		/** Grid text, as for `mdp`. */
 		world?: string;
+		/** The grid world's numbers, as for `mdp`. */
+		stepReward?: number;
+		gamma?: number;
+		forward?: number;
+		/** The corridor (slide 32): squares before the Goal (1–8), the Goal's value, γ. */
+		corridorSquares?: number;
+		corridorGoal?: number;
+		corridorGamma?: number;
+		/** `epsilon-greedy`, or `right` (always walk Right, as slide 32's episodes do). */
+		behavior?: 'epsilon-greedy' | 'right';
 		alpha?: number;
 		epsilon?: number;
 		episodes?: number;
 		seed?: number;
 	};
-	/** `scores`: a GRPO group, one 0/1 score per sampled answer ("10110101"). */
+	/** `scores`: a GRPO group, 2 to 16 scores of 0 or 1, one per sampled answer ("10110101"). */
 	rlhf: { preset?: string; scores?: string };
 }
 

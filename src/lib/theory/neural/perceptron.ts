@@ -15,13 +15,18 @@
  *   epoch ends with the same weights and bias as an earlier epoch (the
  *   epochs from there on repeat forever), or at `maxEpochs`.
  * Labels are +1 and −1 and sgn(0) = −1, so (y − y′) is −2, 0, or +2.
+ * Totals, weights, and the bias are cleaned of floating-point noise
+ * (`cleanSum`), so a run with α = 0.1 is the run with α = 0.5 scaled.
  */
 import type { Diagnostic } from '../diagnostics';
 import { sgn } from './activation';
 import type { LabeledPoint } from './boolean';
+import { cleanSum } from './neuron';
 
 export const DEFAULT_MAX_EPOCHS = 30;
 export const MAX_EPOCHS = 200;
+/** Smallest learning rate (weights are kept to nine decimals, see `cleanSum`). */
+export const MIN_ALPHA = 0.001;
 export const MAX_ALPHA = 10;
 
 export interface PerceptronOptions {
@@ -30,7 +35,7 @@ export interface PerceptronOptions {
 	w: readonly number[];
 	/** Starting bias. */
 	b: number;
-	/** Learning rate α > 0. */
+	/** Learning rate α, from MIN_ALPHA to MAX_ALPHA. */
 	alpha: number;
 	/** Epochs before giving up (default 30, at most 200). */
 	maxEpochs?: number;
@@ -93,10 +98,10 @@ const same = (a: readonly number[], b: readonly number[]) =>
 export function trainPerceptron(options: PerceptronOptions): PerceptronRun {
 	const { examples, alpha } = options;
 	const diagnostics: Diagnostic[] = [];
-	if (!(alpha > 0) || alpha > MAX_ALPHA)
+	if (!(alpha >= MIN_ALPHA && alpha <= MAX_ALPHA))
 		diagnostics.push({
 			severity: 'error',
-			message: `The learning rate α must be above 0 and at most ${MAX_ALPHA}.`
+			message: `The learning rate α must be between ${MIN_ALPHA} and ${MAX_ALPHA}.`
 		});
 	if (!examples.length) diagnostics.push({ severity: 'error', message: 'No training examples.' });
 	const n = options.w.length;
@@ -127,11 +132,11 @@ export function trainPerceptron(options: PerceptronOptions): PerceptronRun {
 		const first = run.steps.length;
 		let mistakes = 0;
 		examples.forEach((ex, i) => {
-			const total = ex.x.reduce((s, xi, k) => s + w[k] * xi, b);
+			const total = cleanSum(ex.x.reduce((s, xi, k) => s + w[k] * xi, b));
 			const prediction = sgn(total);
 			const error = ex.y - prediction;
-			const wAfter = error === 0 ? w : w.map((wk, k) => wk + alpha * error * ex.x[k]);
-			const bAfter = error === 0 ? b : b + alpha * error;
+			const wAfter = error === 0 ? w : w.map((wk, k) => cleanSum(wk + alpha * error * ex.x[k]));
+			const bAfter = error === 0 ? b : cleanSum(b + alpha * error);
 			if (error !== 0) mistakes++;
 			run.steps.push({
 				epoch,

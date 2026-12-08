@@ -12,7 +12,6 @@ import {
 	SEPARABLE_TABLES,
 	activationForSeed,
 	blankNeuronAnswer,
-	exactResult,
 	functionProblem,
 	functionRows,
 	functionText,
@@ -50,28 +49,6 @@ function rightAnswer(d: NeuronDrill): NeuronAnswer {
 	return a;
 }
 
-describe('exactResult', () => {
-	it('computes the slide 9 neurons', () => {
-		const h1 = exactResult({ x: [1, 0], w: [3.7, 3.7], b: -1.5, activation: 'sigmoid' });
-		expect(h1.products).toEqual([3.7, 0]);
-		expect(h1.total).toBe(2.2);
-		expect(h1.output.toFixed(2)).toBe('0.90');
-		const h2 = exactResult({ x: [1, 0], w: [2.9, 2.9], b: -4.5, activation: 'sigmoid' });
-		expect(h2.total).toBe(-1.6);
-		expect(h2.output.toFixed(2)).toBe('0.17');
-		expect(exactResult({ x: [1, 0], w: [2.9, 2.9], b: -4.5, activation: 'relu' }).output).toBe(0);
-	});
-
-	it('reads a total that is 0 up to float noise as 0, so sgn gives −1 (slide 3)', () => {
-		const p = { x: [1, 1], w: [0.1, 0.2], b: -0.3, activation: 'sgn' as const };
-		expect(neuronOutput(p, p.x).total).toBeGreaterThan(0); // 5.6e−17 in floating point
-		const r = exactResult(p);
-		expect(r.total).toBe(0);
-		expect(Object.is(r.total, -0)).toBe(false);
-		expect(r.output).toBe(-1);
-	});
-});
-
 describe('neuronDrill, part 1: neuron output', () => {
 	it('picks every activation and both kinds of part 2, the same for the same seed', () => {
 		expect(new Set(SEEDS.slice(0, 40).map(activationForSeed))).toEqual(new Set(DRILL_ACTIVATIONS));
@@ -99,8 +76,8 @@ describe('neuronDrill, part 1: neuron output', () => {
 					expect(Math.abs(v * 10 - Math.round(v * 10))).toBeLessThan(1e-9);
 				}
 				expect(twoDecimals(result.total)).toBe(true);
-				// The engine agrees up to float noise.
-				expect(neuronOutput({ w, b, activation }, x).total).toBeCloseTo(result.total, 9);
+				// The neuron tool computes the same.
+				expect(neuronOutput({ w, b, activation }, x)).toEqual(result);
 				const size = Math.abs(result.total);
 				if (activation === 'sigmoid') {
 					expect(size).toBeGreaterThanOrEqual(0.2);
@@ -110,8 +87,7 @@ describe('neuronDrill, part 1: neuron output', () => {
 				if (result.total === 0) {
 					zero++;
 					expect(activation).toBe('sgn');
-					// The neuron tool, computing in floating point, gives −1 as well.
-					expect(neuronOutput({ w, b, activation }, x).output).toBe(-1);
+					expect(result.output).toBe(-1);
 				}
 				if (result.total > 0) positive++;
 				if (activation === 'sgn') expect(result.output).toBe(result.total > 0 ? 1 : -1);
@@ -256,11 +232,11 @@ describe('grading', () => {
 describe('the worked solution', () => {
 	it('writes the slide 9 Hidden 1 neuron step by step', () => {
 		const p = { x: [1, 0], w: [3.7, 3.7], b: -1.5, activation: 'sigmoid' as const };
-		const q = { ...p, result: exactResult(p) };
+		const q = { ...p, result: neuronOutput(p, p.x) };
 		expect(productTexts(q)).toEqual(['1.0×3.7 = 3.7', '0.0×3.7 = 0.0', '1×(−1.5) = −1.5']);
 		expect(totalWork(q)).toBe('3.7 + 0.0 + (−1.5) = 2.2');
 		const r = { x: [1, 0], w: [-1.5, 0.5], b: -3.8, activation: 'sgn' as const };
-		expect(totalWork({ ...r, result: exactResult(r) })).toBe('−1.5 + 0.0 + (−3.8) = −5.3');
+		expect(totalWork({ ...r, result: neuronOutput(r, r.x) })).toBe('−1.5 + 0.0 + (−3.8) = −5.3');
 		expect(sigmoidWork(2.2)).toEqual({ z: '2.2', power: '−2.2', exp: '0.1108', output: '0.9002' });
 		expect(sigmoidWork(-1.6)).toEqual({ z: '−1.6', power: '1.6', exp: '4.953', output: '0.1680' });
 		expect(sigmoidWork(0).power).toBe('0');

@@ -32,7 +32,6 @@ export const SCHEDULES: readonly AlphaSchedule[] = ['constant', 'visits'];
 export const MAX_STEP_REWARD = 10;
 export const MAX_GOAL = 100;
 export const MAX_SEED = 99_999;
-export const MAX_TEXT = 600;
 export const MACHINES = 3;
 
 export interface QToolState {
@@ -108,8 +107,9 @@ const oneOf =
 const triple = (ok: (x: unknown) => boolean) => (v: unknown) =>
 	Array.isArray(v) && v.length === MACHINES && v.every(ok);
 
+/** Whether grid text parses without errors (which includes the length cap, MAX_GRID_TEXT). */
 export function isValidWorld(v: unknown): v is string {
-	return typeof v === 'string' && v.length <= MAX_TEXT && !hasErrors(parseGridWorld(v).diagnostics);
+	return typeof v === 'string' && !hasErrors(parseGridWorld(v).diagnostics);
 }
 
 export function isSavedQState(value: unknown): value is SavedQState {

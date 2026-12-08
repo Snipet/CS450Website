@@ -358,6 +358,18 @@ describe('options for ensembles', () => {
 		expect([...picks].sort()).toEqual(['Humidity', 'Outlook']);
 	});
 
+	it('topK with ID3 never picks a split with gain 0 while another gains', () => {
+		// Spam root: Suspicious Words 1, Unknown Sender .0817, Contains Images 0 (slide 33).
+		const spam = data(SPAM_DATA);
+		const picks = new Set<string | null>();
+		for (let s = 0; s < 30; s++) {
+			const r = learnTree(spam, { topK: 3, random: seededRandom(s) });
+			expect(r.steps[0].kind).toBe('split');
+			picks.add(r.tree.nodes[0].attribute);
+		}
+		expect([...picks].sort()).toEqual(['Suspicious Words', 'Unknown Sender']);
+	});
+
 	it('caps the number of nodes', () => {
 		const r = learnTree(d, { maxNodes: 3 });
 		expect(r.tree.nodes.length).toBeLessThanOrEqual(3);

@@ -59,7 +59,9 @@ editable number.
 			{#each classes as c, a (c)}
 				<tr>
 					{#if a === 0}
-						<th rowspan={classes.length} scope="rowgroup" class="group side">Actual Class</th>
+						<th rowspan={classes.length} scope="rowgroup" class="group side"
+							><span>Actual Class</span></th
+						>
 					{/if}
 					<th scope="row" class="head">
 						{label(a)}
@@ -97,6 +99,7 @@ editable number.
 <style>
 	.scroll {
 		overflow-x: auto;
+		container-type: inline-size;
 	}
 	table {
 		border-collapse: separate;
@@ -176,5 +179,31 @@ editable number.
 	input:focus-visible {
 		outline: 2px solid var(--focus);
 		outline-offset: 1px;
+	}
+	/* Narrow screens: "Actual Class" turned upright, smaller cells, so three classes fit. */
+	@container (max-width: 26rem) {
+		.group.side {
+			width: auto;
+			padding: var(--space-2) var(--space-1);
+		}
+		.group.side span {
+			display: inline-block;
+			writing-mode: vertical-rl;
+			transform: rotate(180deg);
+			white-space: nowrap;
+		}
+		.head {
+			padding: var(--space-1);
+		}
+		td:not(.blank) {
+			min-width: 2.8rem;
+			height: 2.6rem;
+		}
+		.count {
+			font-size: var(--text-base);
+		}
+		input {
+			width: 2.8rem;
+		}
 	}
 </style>

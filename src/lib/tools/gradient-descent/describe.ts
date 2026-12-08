@@ -8,12 +8,18 @@ import {
 	descentBehavior,
 	factor,
 	formatNumber,
+	formatScientific,
 	sgdCounts,
 	type DescentBehavior,
 	type DescentPoint
 } from '$lib/theory/neural';
 
-const num = (v: number) => formatNumber(v, 6);
+/** A value of the run: up to six decimals, or 1.72 × 10⁴⁸ once a diverging run gets huge. */
+export function valueText(v: number): string {
+	return Math.abs(v) >= 1e6 ? formatScientific(v, 3) : formatNumber(v, 6);
+}
+
+const num = valueText;
 
 /** The sentence for step `index` of the run (0 = the start). */
 export function describeDescentStep(

@@ -76,6 +76,16 @@ describe('describeTreeStep', () => {
 		expect(fr.steps.map((_, i) => describeTreeStep(forest, fr, i))).toContain(
 			'Forward assignment: C = 1, the first value of {1} (the first of its component).'
 		);
+		const unary = parse(`${TREE_TEXT}\nD != red`);
+		const ur = solveTree(unary, 0);
+		expect(describeTreeStep(unary, ur, 1)).toBe(
+			'Unary constraints first (domain consistency): D loses red.'
+		);
+		expect(linearAt(unary, ur, 1).nodes[3].values.map((x) => x.removed)).toEqual([
+			true,
+			false,
+			false
+		]);
 	});
 });
 

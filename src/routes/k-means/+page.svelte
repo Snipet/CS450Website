@@ -40,6 +40,7 @@
 		type StopRule
 	} from '$lib/theory/clustering';
 	import { tool } from '$lib/tools/catalog/k-means';
+	import ClusterTypes from '$lib/tools/k-means/ClusterTypes.svelte';
 	import LineChart from '$lib/tools/k-means/LineChart.svelte';
 	import PointsEditor from '$lib/tools/k-means/PointsEditor.svelte';
 	import Pseudocode from '$lib/tools/k-means/Pseudocode.svelte';
@@ -399,9 +400,11 @@
 		...data.points.map((_, i) => ({ value: i, label: pointName(data.names, i) }))
 	]);
 
+	/** k-means++ runs per k under "Choosing k" (fewer for large data, to keep typing responsive). */
+	const kRuns = $derived(n > 200 ? 5 : 10);
 	const choices = $derived(
 		chart === 'data' && n > 0
-			? chooseK(run.scaled.points, { kMax: Math.min(8, n), runs: 10, metric })
+			? chooseK(run.scaled.points, { kMax: Math.min(8, n), runs: kRuns, metric })
 			: []
 	);
 	const sseCurve = $derived(chart === 'slide' ? [...SLIDE_50_SSE] : choices.map((c) => c.sse));
@@ -531,7 +534,7 @@
 					{#if init !== 'manual' && run.result.steps.length}
 						<Button size="sm" variant="ghost" onclick={copyCentroids}>
 							{#snippet icon()}<Icon name="pencil" />{/snippet}
-							Use these initial centroids as centroid: lines
+							Write as centroid: lines
 						</Button>
 					{/if}
 					<SegmentedControl
@@ -559,8 +562,9 @@
 						/>
 					</div>
 					<p class="hint">
-						A point at the same distance from two centroids joins the lower-numbered cluster. Every
-						run stops after 100 iterations.
+						A point at the same distance from two centroids joins the lower-numbered cluster. With
+						either distance, a centroid is the mean of its cluster’s points and SSE adds up the
+						squared distances in that measure. Every run stops after 100 iterations.
 					</p>
 				</div>
 			</Panel>
@@ -647,7 +651,12 @@
 											<g class="centroid" style="--c: {color}">
 												<path class="halo" d={crossPath(x, y, 9)} />
 												<path class="plus" d={crossPath(x, y, 9)} />
-												<text {x} y={y - 12} text-anchor="middle">{centroidName(j)}</text>
+												<!-- Below the cross when it sits at the top edge, where a label above would be cut off. -->
+												<text
+													{x}
+													y={y - frame.margin.top < 16 ? y + 21 : y - 12}
+													text-anchor="middle">{centroidName(j)}</text
+												>
 											</g>
 										{/each}
 									{/if}
@@ -695,9 +704,7 @@
 							<div class="probe-info" aria-live="polite">
 								<p>
 									<strong>{pointName(data.names, selected)}</strong>
-									{coord(data.points[selected], digits)}{#if distances}: {METRIC_NAMES[
-											metric
-										].toLowerCase()} to
+									{coord(data.points[selected], digits)}{#if distances}: {METRIC_NAMES[metric]} to
 										{#each distances.distances as d, j (j)}
 											{j ? ', ' : ''}<span class={{ near: j === distances.closest }}
 												>{centroidName(j)} {num(d, 3)}</span
@@ -732,7 +739,8 @@
 								digits={sseDigits}
 								values={history.length <= 10}
 							/>
-							<div class="table-wrap">
+							<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+							<div class="table-wrap" tabindex="0" role="region" aria-label="SSE per iteration">
 								<table class="iters">
 									<caption class="visually-hidden">SSE and changes per iteration</caption>
 									<thead>
@@ -826,7 +834,8 @@
 
 					<Panel title="Clusters" subtitle={rows.length ? 'at this step' : ''}>
 						{#if rows.length}
-							<div class="table-wrap">
+							<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+							<div class="table-wrap" tabindex="0" role="region" aria-label="Clusters at this step">
 								<table class="clusters">
 									<thead>
 										<tr>
@@ -897,7 +906,8 @@
 					Different runs on the same data may end with different clusters; prefer the run with the
 					smaller SSE. <CitationTag cite={{ deck: 'clustering', slide: [25, 26] }} />
 				</p>
-				<div class="table-wrap">
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+				<div class="table-wrap" tabindex="0" role="region" aria-label="Runs from different seeds">
 					<table class="runs">
 						<thead>
 							<tr>
@@ -1116,7 +1126,7 @@
 							zero={false}
 						/>
 						<p class="hint">
-							Each k: the run with the smallest SSE of 10 k-means++ runs (seeds 1–10){scaledNote
+							Each k: the run with the smallest SSE of {kRuns} k-means++ runs (seeds 1–{kRuns}){scaledNote
 								? ', on the scaled data'
 								: ''}. The buttons under the SSE chart run the tool with that k and seed.
 						</p>
@@ -1132,6 +1142,9 @@
 		</div>
 
 		<Panel title="Clustering concepts">
+			<div class="types-figure">
+				<ClusterTypes />
+			</div>
 			<div class="notes">
 				{#each CONCEPTS as note (note.id)}
 					<section class="note" aria-labelledby="concept-{note.id}">
@@ -1142,6 +1155,13 @@
 								<li>{p}</li>
 							{/each}
 						</ul>
+						{#if note.preset}
+							{@const p = note.preset}
+							<Button size="sm" variant="ghost" onclick={() => openPreset(p.id)}>
+								{#snippet icon()}<Icon name="play" />{/snippet}
+								Load “{p.label}”
+							</Button>
+						{/if}
 					</section>
 				{/each}
 			</div>
@@ -1417,6 +1437,8 @@
 		font-size: var(--text-sm);
 	}
 	.table-wrap {
+		/* Contains visually hidden text, which is absolutely positioned. */
+		position: relative;
 		max-width: 100%;
 		overflow-x: auto;
 	}
@@ -1574,6 +1596,9 @@
 		.keys {
 			display: none;
 		}
+	}
+	.types-figure {
+		margin-bottom: var(--space-5);
 	}
 	.notes {
 		display: grid;

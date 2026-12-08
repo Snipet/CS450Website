@@ -7,6 +7,8 @@ import { SLIDE_49_BOARD, SLIDE_50_BOARD, formatQueensBoard, randomBoard } from '
 import type { MinConflictsScenario } from './state';
 
 const s49 = formatQueensBoard(SLIDE_49_BOARD);
+/** A random 8-queens board that min-conflicts solves with the same seed. */
+const RANDOM_SEED = 7;
 const s50 = formatQueensBoard(SLIDE_50_BOARD);
 
 export const MIN_CONFLICTS_PRESETS: readonly Preset<MinConflictsScenario>[] = [
@@ -37,12 +39,13 @@ export const MIN_CONFLICTS_PRESETS: readonly Preset<MinConflictsScenario>[] = [
 	{
 		id: 'eight-random',
 		label: '8-queens from a random board',
-		description: 'A random start (seed 1) with random conflicted columns, at most 100 moves.',
+		description:
+			'A random start (seed 7) with random conflicted columns: h = 11 → 8 → 5 → 3 → 2 → 0, solved in 5 moves (computed). Other seeds can end in a local minimum.',
 		cite: { deck: 'csp', slide: [49, 51] },
 		value: {
-			board: formatQueensBoard(randomBoard(8, 1)),
+			board: formatQueensBoard(randomBoard(8, RANDOM_SEED)),
 			mode: 'random',
-			seed: 1,
+			seed: RANDOM_SEED,
 			columns: [],
 			maxSteps: 100
 		}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bars, functionPath, linearScale, nearestIndex, niceTicks, polyline } from './chart';
+import { bars, functionPath, linearScale, niceTicks, polyline } from './chart';
 
 describe('chart geometry', () => {
 	it('picks round ticks', () => {
@@ -47,12 +47,5 @@ describe('chart geometry', () => {
 		const b = bars([2, -1], sy, 10, 40, 0.5);
 		expect(b[0]).toEqual({ x: 20, y: 0, width: 20, height: 60, labelY: -6 });
 		expect(b[1]).toMatchObject({ x: 60, y: 60, height: 30, labelY: 104 });
-	});
-
-	it('finds the nearest sample', () => {
-		expect(nearestIndex(2.6, 0, 1, 5)).toBe(3);
-		expect(nearestIndex(-3, 0, 1, 5)).toBe(0);
-		expect(nearestIndex(99, 0, 1, 5)).toBe(4);
-		expect(nearestIndex(1, 0, 1, 0)).toBe(0);
 	});
 });

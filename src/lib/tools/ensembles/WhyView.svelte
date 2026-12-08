@@ -30,7 +30,9 @@ the sum of slide 5 term by term, and the curve of Figure 5.30.
 	const terms = $derived(ensembleTerms(n, eps));
 	const error = $derived(ensembleError(n, eps));
 	const curve = $derived(ensembleCurve(n));
-	const verdict = $derived(eps < 0.5 - 1e-12 ? 'better' : eps > 0.5 + 1e-12 ? 'worse' : 'same');
+	// Compared by the numbers: with n = 1, ε = 0 or ε = 1 the vote errs exactly as often as one classifier.
+	const verdict = $derived(error < eps - 1e-12 ? 'better' : error > eps + 1e-12 ? 'worse' : 'same');
+	const classifiers = $derived(n === 1 ? 'classifier' : 'classifiers');
 	const sci = (x: number) =>
 		x === 0 ? '0' : x < 1e-4 ? x.toExponential(3).replace('e-', 'e−') : num(x, 6);
 </script>
@@ -71,7 +73,7 @@ the sum of slide 5 term by term, and the curve of Figure 5.30.
 		<Panel title="Ensemble error" level={3}>
 			<dl class="results">
 				<div>
-					<dt>{n} identical classifiers</dt>
+					<dt>{n} identical {classifiers}</dt>
 					<dd>
 						They vote the same way on every test instance: the ensemble error is ε =
 						<strong>{num(eps)}</strong>.
@@ -79,7 +81,7 @@ the sum of slide 5 term by term, and the curve of Figure 5.30.
 					<dd><CitationTag cite={{ deck: 'ensembles', slide: 4 }} /></dd>
 				</div>
 				<div>
-					<dt>{n} independent classifiers (uncorrelated errors)</dt>
+					<dt>{n} independent {classifiers} (uncorrelated errors)</dt>
 					<dd>
 						The vote is wrong only when more than half are wrong, {need} or more of {n}:
 					</dd>
@@ -106,7 +108,7 @@ the sum of slide 5 term by term, and the curve of Figure 5.30.
 							ε = {num(eps)} &gt; 0.5: the ensemble ({num(error)}) performs worse than a single base
 							classifier ({num(eps)}).
 						{:else}
-							ε = 0.5: the ensemble errs 0.5 too, no better than one classifier.
+							The vote of independent classifiers errs as often as one classifier ({num(error)}).
 						{/if}
 					</dd>
 					<dd><CitationTag cite={{ deck: 'ensembles', slide: [6, 7] }} /></dd>

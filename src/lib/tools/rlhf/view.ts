@@ -11,10 +11,6 @@ export function parseScores(text: string): number[] {
 	return [...text].map((c) => (c === '1' ? 1 : 0));
 }
 
-export function formatScores(scores: readonly number[]): string {
-	return scores.map((x) => (x ? '1' : '0')).join('');
-}
-
 /** One answer's score flipped (1 ↔ 0). */
 export function toggleScore(text: string, i: number): string {
 	return [...text].map((c, j) => (j === i ? (c === '1' ? '0' : '1') : c)).join('');

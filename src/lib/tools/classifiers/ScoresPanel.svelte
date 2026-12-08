@@ -88,7 +88,7 @@ W x_i + b with each sum written out. Every number is editable.
 						type="number"
 						step="1"
 						value={v}
-						aria-label="x_i, pixel {d + 1}"
+						aria-label="xᵢ, pixel {d + 1}"
 						class="cell"
 						oninput={(e) => setX(d, read(e))}
 						onblur={(e) => restore(e, x[d])}
@@ -116,17 +116,10 @@ W x_i + b with each sum written out. Every number is editable.
 		<span class="op" aria-hidden="true">=</span>
 		<div class="block">
 			<span class="cap">f(x<sub>i</sub>; W, b)</span>
-			<div class="matrix col out">
+			<div class="matrix out">
 				{#each table.rows as r, c (r.cls)}
 					<output class="cell tone-{c}" class:best={r.best}>{formatNumber(r.score, 4)}</output>
-				{/each}
-			</div>
-		</div>
-		<div class="block names" aria-hidden="true">
-			<span class="cap">&nbsp;</span>
-			<div class="matrix col">
-				{#each classes as cls (cls)}
-					<span class="name">{cls} score</span>
+					<span class="name">{r.cls} score</span>
 				{/each}
 			</div>
 		</div>
@@ -194,8 +187,9 @@ W x_i + b with each sum written out. Every number is editable.
 	.matrix.col {
 		grid-template-columns: 4.6rem;
 	}
-	.names .matrix.col {
-		grid-template-columns: auto;
+	.matrix.out {
+		grid-template-columns: 4.6rem auto;
+		column-gap: var(--space-2);
 	}
 	.op {
 		align-self: center;

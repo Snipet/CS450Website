@@ -105,11 +105,11 @@ export const QUESTIONS: readonly Question[] = [
 		preset: { id: 'lcv', label: 'Least constraining value' }
 	},
 	{
-		id: 'fc-limit',
-		question: 'After WA = red and Q = green, why does forward checking not stop the search?',
-		cite: { deck: 'csp', slide: 33 },
+		id: 'early-failure',
+		question: 'Can we detect inevitable failure early?',
+		cite: { deck: 'csp', slide: 19 },
 		answer:
-			'Forward checking only removes values that conflict with an assigned variable. It leaves NT = {blue} and SA = {blue}, which are adjacent: NT and SA cannot both be blue. Arc consistency checks pairs of unassigned variables and finds this at once.',
+			'Yes, by applying inference after each assignment. Forward checking terminates the search when a variable has no legal values left (slides 28–32), but it does not detect every failure: after WA = red and Q = green it leaves NT = {blue} and SA = {blue}, and NT and SA cannot both be blue (slide 33). Arc consistency checks pairs of unassigned variables too and detects this at once (slides 34–40).',
 		preset: { id: 'mac', label: 'Maintaining arc consistency' }
 	}
 ];

@@ -4,6 +4,7 @@
  */
 import {
 	attackingPairs,
+	bestNeighborH,
 	conflictCount,
 	conflictTable,
 	conflictedColumns,
@@ -34,6 +35,8 @@ export interface BoardView {
 	/** The move that led to this board: column and row. */
 	moved: { column: number; row: number; from: number } | null;
 	localMinimum: boolean;
+	/** The lowest h one move of one queen within its column reaches. */
+	bestMove: number;
 }
 
 export function boardAt(run: LocalRun, step: number): BoardView {
@@ -47,7 +50,8 @@ export function boardAt(run: LocalRun, step: number): BoardView {
 		pairs: attackingPairs(rows),
 		conflicted: conflictedColumns(rows),
 		moved: s ? { column: s.column, row: s.row, from: s.before[s.column] } : null,
-		localMinimum: isLocalMinimum(rows)
+		localMinimum: isLocalMinimum(rows),
+		bestMove: bestNeighborH(rows)
 	};
 }
 

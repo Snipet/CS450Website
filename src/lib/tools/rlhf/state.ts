@@ -4,7 +4,7 @@
  * of the token-by-token episode. A link carrying LinkStates['rlhf'] is accepted: `{ preset }`
  * opens that preset and the other fields override it.
  */
-import { MAX_GROUP } from './view';
+import { MAX_GROUP, MIN_GROUP } from './view';
 import type { LinkStates } from '$lib/tools/links';
 
 export type Spread = 'population' | 'sample';
@@ -88,9 +88,9 @@ const isNumberIn = (v: unknown, min: number, max: number): v is number =>
 	typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
 const range = (min: number, max: number) => (v: unknown) => isNumberIn(v, min, max);
 
-/** Whether text is a GRPO group: 1 to MAX_GROUP characters, each 0 or 1. */
+/** Whether text is a GRPO group: MIN_GROUP to MAX_GROUP characters, each 0 or 1. */
 export const isScores = (v: unknown): v is string =>
-	typeof v === 'string' && v.length >= 1 && v.length <= MAX_GROUP && /^[01]+$/.test(v);
+	typeof v === 'string' && v.length >= MIN_GROUP && v.length <= MAX_GROUP && /^[01]+$/.test(v);
 
 export function isSavedRlhfState(value: unknown): value is SavedRlhfState {
 	if (!isObject(value)) return false;

@@ -75,7 +75,7 @@ export const QUESTIONS: readonly Question[] = [
 		id: 'wedding',
 		question: 'What is the probability that it will rain on Marie’s wedding?',
 		answer:
-			'0.111: P(rain | predict) = 0.9 × 0.014 / (0.9 × 0.014 + 0.1 × 0.986). Rain is still unlikely, because rain is rare and forecasts of rain on dry days outnumber those on rainy days.',
+			'0.111, exactly 1/9: P(rain | predict) = 0.9 × 5/365 / (0.9 × 5/365 + 0.1 × 360/365) = 4.5 / 40.5. Slide 6 writes the numbers with the rounded prior 0.014 (0.9 × 0.014 / (0.9 × 0.014 + 0.1 × 0.986)), which gives 0.113. Rain is still unlikely: rain is rare, and forecasts of rain on dry days outnumber those on rainy days.',
 		cite: { deck: 'bayes-inference', slide: 6 },
 		preset: { id: 'wedding', label: 'Marie’s wedding' }
 	},

@@ -24,9 +24,11 @@
 		BOOLEAN_FUNCTIONS,
 		BOOLEAN_INPUTS,
 		MAX_ALPHA,
+		MIN_ALPHA,
 		booleanExamples,
 		checkNeuron,
 		checkPoints,
+		expressionOf,
 		formatNumber,
 		formatSign,
 		formatVector,
@@ -123,7 +125,7 @@
 
 	const examples = $derived(booleanExamples(table));
 	const named = $derived(functionOf(table));
-	const fnName = $derived(named ? named.name : `the function ${table}`);
+	const fnName = $derived(named ? named.name : expressionOf(table));
 	const lineChecks = $derived(checkPoints(examples, [lineW1, lineW2], lineB));
 	const lineRight = $derived(lineChecks.filter((c) => c.correct).length);
 	const separator = $derived(separatingLine(examples));
@@ -216,7 +218,7 @@
 
 	const functionOptions = $derived([
 		...BOOLEAN_FUNCTIONS.map((f) => ({ value: f.table, label: `${f.name} (${f.expression})` })),
-		...(named ? [] : [{ value: table, label: `Other (outputs ${table})` }])
+		...(named ? [] : [{ value: table, label: `${expressionOf(table)} (outputs ${table})` }])
 	]);
 
 	function setTable(next: string) {
@@ -270,7 +272,6 @@
 							bind:b
 							{result}
 							outputText={outputText(activation, result.output)}
-							onchange={() => {}}
 						/>
 					</div>
 					<div class="col">
@@ -411,7 +412,17 @@
 								>{lineText(lineW1, lineW2, lineB, (v) => formatNumber(v))}</span
 							>. It gets {lineRight} of 4 points right.
 						</p>
-						{#if separator}
+						{#if separator && separator.margin === Infinity}
+							<Callout tone="success">
+								{fnName} gives the same output for every input: no line is needed (w = (0, 0), b = {formatNumber(
+									separator.b
+								)}).
+								<Button size="sm" variant="ghost" onclick={useSeparator}>
+									{#snippet icon()}<Icon name="target" />{/snippet}
+									Use these weights
+								</Button>
+							</Callout>
+						{:else if separator}
 							<Callout tone="success">
 								{fnName} is linearly separable: for example
 								<span class="mono"
@@ -452,7 +463,7 @@
 					<NumberField
 						label="Learning rate α"
 						value={alpha}
-						min={0.01}
+						min={MIN_ALPHA}
 						max={MAX_ALPHA}
 						step={0.1}
 						size="sm"

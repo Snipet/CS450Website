@@ -74,6 +74,7 @@
 		runLinear,
 		takenAt
 	} from '$lib/tools/classifiers/view';
+	import { toolLink } from '$lib/tools/links';
 	import { syncToHash } from '$lib/url-state';
 
 	const initial = defaultClassifiersState();
@@ -134,7 +135,7 @@
 	});
 	const keyStep = $derived(
 		Number(
-			(10 ** Math.floor(Math.log10((knnFrame.bounds.x1 - knnFrame.bounds.x0) / 50))).toFixed(10)
+			(10 ** Math.floor(Math.log10((knnFrame.bounds.x1 - knnFrame.bounds.x0) / 25))).toFixed(10)
 		)
 	);
 
@@ -260,6 +261,7 @@
 		t === 'supervised' ? SUPERVISED_NOTES : t === 'knn' ? KNN_NOTES : LINEAR_NOTES;
 
 	let top = $state<HTMLElement>();
+	const kLink = toolLink('overfitting', { preset: 'knn-k' });
 </script>
 
 <ToolPage {tool}>
@@ -443,6 +445,15 @@
 							<Kbd>End</Kbd> first and last step, <Kbd>Space</Kbd> play or pause. With the plot focused,
 							the arrow keys move the query.
 						</p>
+						{#if kLink}
+							<p class="links">
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- toolLink resolves the path -->
+								<a href={kLink}
+									><Icon name="arrow-right" size={14} /> Training and validation error for each k (Overfitting
+									and underfitting)</a
+								>
+							</p>
+						{/if}
 						<Panel title="Training data" subtitle="x1 x2 class per line">
 							<Disclosure
 								summary="Edit training data"
@@ -620,7 +631,7 @@
 			{/snippet}
 		</Tabs>
 
-		<Panel title="Questions from the slides">
+		<Panel title="Questions">
 			<div class="questions">
 				{#each QUESTIONS as q (q.id)}
 					<div class="question">
@@ -899,5 +910,31 @@
 	.question :global(.content p) {
 		margin: 0;
 		font-size: var(--text-sm);
+	}
+	/* Long “Load …” labels wrap on narrow screens. */
+	.note :global(.btn),
+	.question :global(.btn) {
+		max-width: 100%;
+		height: auto;
+		min-height: 32px;
+		white-space: normal;
+		text-align: left;
+		line-height: 1.3;
+	}
+	.note :global(.btn .label),
+	.question :global(.btn .label) {
+		white-space: normal;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-4);
+		margin: 0;
+		font-size: var(--text-sm);
+	}
+	.links a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
 	}
 </style>

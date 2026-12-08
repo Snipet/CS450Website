@@ -112,7 +112,9 @@
 	const removedNow = $derived(
 		current?.kind === 'remove'
 			? csp.variables.map((_, v) => (v === current.parent ? current.removed : undefined))
-			: []
+			: current?.kind === 'unary'
+				? csp.variables.map((_, v) => current.removals.find((r) => r.variable === v)?.values)
+				: []
 	);
 	const assignedNow = $derived(
 		current && (current.kind === 'assign' || current.kind === 'done') ? current.assignment : []

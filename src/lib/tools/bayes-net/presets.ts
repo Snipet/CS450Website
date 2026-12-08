@@ -227,7 +227,7 @@ export const BAYES_NET_PRESETS: readonly Preset<BayesNetScenario>[] = [
 		group: PATTERNS,
 		label: 'Common effect: independent given Y?',
 		description:
-			'No: observing Traffic makes Raining and Ballgame dependent. Is P(Raining | Traffic) the same as P(Raining | Traffic, Ballgame)? No.',
+			'No: observing Traffic makes Raining and Ballgame dependent. So the notes’ question “Is P(Raining | Traffic) the same as P(Raining | Traffic, Ballgame)?” has the answer no (not answered on the slide).',
 		cite: { deck: 'bayes-nets', slide: 22 },
 		value: indep(COMMON_EFFECT_NET, ['X'], ['Z'], ['Y'])
 	},
@@ -262,7 +262,7 @@ export const BAYES_NET_PRESETS: readonly Preset<BayesNetScenario>[] = [
 		group: STRUCTURES,
 		label: 'Car diagnosis',
 		description:
-			'Red: initial observation; orange: “broken, so fix it”; green: testable evidence; gray: hidden variables. Are lights and no oil independent given oil light? No: oil light is their common effect.',
+			'Red: initial observation; orange: “broken, so fix it”; green: testable evidence; gray: hidden variables. Are lights and no oil independent given oil light? No: on the path lights ← battery flat → oil light ← no oil, the common effect oil light is observed. (Computed; the slide asks no question.)',
 		cite: { deck: 'bayes-nets', slide: 34 },
 		value: indep(CAR_NET, ['lights'], ['no oil'], ['oil light'])
 	},

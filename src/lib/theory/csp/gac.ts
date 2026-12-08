@@ -61,6 +61,16 @@ export interface GacOptions {
 
 export const DEFAULT_MAX_CHECKS = 3000;
 export const DEFAULT_MAX_SPLIT_NODES = 200;
+/** Value combinations the support searches of one run may try (n-ary constraints). */
+export const MAX_GAC_TUPLES = 200_000;
+
+/**
+ * What stopped a run early: the arc checks, the split-tree nodes, or the
+ * support searches. A support search that runs out of tuples cannot prove a
+ * value has no support, so the run stops there rather than report domains
+ * (or "solutions") that are not arc consistent.
+ */
+export type GacLimit = 'checks' | 'nodes' | 'tuples';
 
 export interface SplitNode {
 	id: number;
@@ -103,7 +113,13 @@ export type GacStep = StepBase &
 		| { kind: 'outcome'; outcome: Outcome; empty: number | null }
 		| { kind: 'split'; variable: number; halves: [Value[], Value[]] }
 		| { kind: 'branch'; variable: number; half: Value[]; added: PmArc[] }
-		| { kind: 'end'; result: 'done' | 'limit'; solutions: Value[][] }
+		| {
+				kind: 'end';
+				result: 'done' | 'limit';
+				/** Which limit stopped the run (null when it finished). */
+				limit: GacLimit | null;
+				solutions: Value[][];
+		  }
 	);
 
 export interface GacResult {
@@ -118,9 +134,14 @@ export interface GacResult {
 	/** Arc checks in all. */
 	checks: number;
 	limited: boolean;
+	limit: GacLimit | null;
 }
 
-class Stop extends Error {}
+class Stop extends Error {
+	constructor(readonly limit: GacLimit) {
+		super(limit);
+	}
+}
 
 type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
@@ -171,7 +192,7 @@ export function gac(source: Csp, options: GacOptions = {}): GacResult {
 	let node = 0;
 	let firstDomains: Domains | null = null;
 	let firstOutcome: Outcome | null = null;
-	const budget = { left: 200_000 };
+	const budget = { left: MAX_GAC_TUPLES };
 
 	const push = (s: DistOmit<GacStep, keyof StepBase>) =>
 		steps.push({ ...s, domains, todo: todo.slice(), node, checks } as GacStep);
@@ -196,11 +217,12 @@ export function gac(source: Csp, options: GacOptions = {}): GacResult {
 
 	function runArcs() {
 		while (todo.length) {
-			if (checks >= maxChecks) throw new Stop();
+			if (checks >= maxChecks) throw new Stop('checks');
 			const arc = todo.shift()!;
 			checks++;
 			const c = csp.constraints[arc.constraint];
 			const r = revise(c, c.scope.indexOf(arc.variable), domains, budget);
+			if (budget.left <= 0) throw new Stop('tuples');
 			const added: PmArc[] = [];
 			const already: PmArc[] = [];
 			if (r.removed.length) {
@@ -240,7 +262,7 @@ export function gac(source: Csp, options: GacOptions = {}): GacResult {
 		push({ kind: 'split', variable: x, halves });
 		const saved = domains;
 		for (const half of halves) {
-			if (tree.length >= maxNodes) throw new Stop();
+			if (tree.length >= maxNodes) throw new Stop('nodes');
 			domains = saved.slice();
 			domains[x] = half;
 			const child = newNode(t.id, x, half);
@@ -262,7 +284,7 @@ export function gac(source: Csp, options: GacOptions = {}): GacResult {
 	}
 
 	const root = newNode(null, null, null);
-	let limited = false;
+	let limit: GacLimit | null = null;
 	try {
 		const dc = domainConsistency(csp, domains);
 		for (const r of dc.removals) {
@@ -276,11 +298,16 @@ export function gac(source: Csp, options: GacOptions = {}): GacResult {
 		if (finish(root) === 'several' && options.split) splitAt(root);
 	} catch (e) {
 		if (!(e instanceof Stop)) throw e;
-		limited = true;
+		limit = e.limit;
 		todo = [];
 	}
 	root.lastStep = steps.length - 1;
-	push({ kind: 'end', result: limited ? 'limit' : 'done', solutions: solutions.slice() });
+	push({
+		kind: 'end',
+		result: limit ? 'limit' : 'done',
+		limit,
+		solutions: solutions.slice()
+	});
 	return {
 		csp,
 		steps,
@@ -289,6 +316,7 @@ export function gac(source: Csp, options: GacOptions = {}): GacResult {
 		outcome: firstOutcome ?? outcomeOf(domains).outcome,
 		solutions,
 		checks,
-		limited
+		limited: limit !== null,
+		limit
 	};
 }

@@ -114,8 +114,8 @@ layers (the vanishing gradient), and why a network needs a nonlinearity.
 	<Panel title="The vanishing gradient" subtitle="slide 8">
 		<p>
 			Backprop multiplies slopes layer by layer. The steepest sigmoid slope is 0.25 (at z = 0), so
-			across n layers the signal shrinks by at least 0.25ⁿ. ReLU’s slope is exactly 1 for positive
-			inputs.
+			across n layers the signal is multiplied by at most 0.25ⁿ. ReLU’s slope is exactly 1 for
+			positive inputs.
 		</p>
 		<NumberField
 			label="Layers n"

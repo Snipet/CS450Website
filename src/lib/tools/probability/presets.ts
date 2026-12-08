@@ -186,7 +186,7 @@ export const PROBABILITY_PRESETS: readonly Preset<ProbabilityScenario>[] = [
 		group: INDEPENDENCE,
 		label: 'Chain rule: 7 numbers become 5',
 		description:
-			'P(Toothache, Catch, Cavity) = P(Cavity) P(Catch | Cavity) P(Toothache | Catch, Cavity) = P(Cavity) P(Catch | Cavity) P(Toothache | Cavity): 1 + 2 + 2 = 5 numbers instead of 2³ − 1 = 7.',
+			'P(Toothache, Catch, Cavity) = P(Cavity) P(Catch | Cavity) P(Toothache | Catch, Cavity) = P(Cavity) P(Catch | Cavity) P(Toothache | Cavity): 1 + 2 + 2 = 5 numbers instead of 2³ − 1 = 7. The numbers are the textbook’s dentist table; the slides give none.',
 		cite: { deck: 'probability', slide: 29 },
 		value: scenario(DENTIST, {
 			tab: 'chain',

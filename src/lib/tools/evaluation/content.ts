@@ -100,8 +100,8 @@ export const NOTES: Readonly<Record<EvaluationTab, readonly NoteSection[]>> = {
 			title: 'Error rate',
 			cite: { deck: 'decision-trees', slide: 62 },
 			points: [
-				'The proportion of mistakes made by applying the model f̂ to the test observations: (1/n) Σ I(y_i ≠ ŷ_i).',
-				'ŷ_i is the predicted class for the ith record; I(y_i ≠ ŷ_i) equals 1 if y_i ≠ ŷ_i and 0 if y_i = ŷ_i.'
+				'The proportion of mistakes made by applying the model f̂ to the test observations: (1/n) Σᵢ₌₁ⁿ I(yᵢ ≠ ŷᵢ).',
+				'ŷᵢ is the predicted class for the ith record; I(yᵢ ≠ ŷᵢ) is an indicator variable: it equals 1 if yᵢ ≠ ŷᵢ and 0 if yᵢ = ŷᵢ.'
 			],
 			preset: { id: 'm1-test', label: 'M1 on the mammal test set' }
 		},
@@ -122,7 +122,7 @@ export const NOTES: Readonly<Record<EvaluationTab, readonly NoteSection[]>> = {
 			title: 'Regression: mean squared error',
 			cite: { deck: 'decision-trees', slide: 65 },
 			points: [
-				'For a regression model: MSE = (1/n) Σ (y_i − f̂(x_i))².',
+				'For a regression model: MSE = (1/n) Σᵢ₌₁ⁿ (yᵢ − f̂(xᵢ))².',
 				'It is small when the predicted responses are very close to the true responses.'
 			]
 		}

@@ -137,7 +137,9 @@ const RULES = ['box', 'linear'] as const;
 /** Whether data text parses without errors. */
 export function isValidDataText(text: unknown): text is string {
 	return (
-		typeof text === 'string' && text.length <= MAX_TEXT && !hasErrors(parseDataset(text).diagnostics)
+		typeof text === 'string' &&
+		text.length <= MAX_TEXT &&
+		!hasErrors(parseDataset(text).diagnostics)
 	);
 }
 
@@ -213,7 +215,8 @@ export function completeRandomForestState(
 		view: pick('view'),
 		data: pick('data'),
 		trees: pick('trees'),
-		randomize: saved.m !== undefined && saved.randomize === undefined ? 'features' : pick('randomize'),
+		randomize:
+			saved.m !== undefined && saved.randomize === undefined ? 'features' : pick('randomize'),
 		subset: saved.m !== undefined && saved.subset === undefined ? 'custom' : pick('subset'),
 		m: pick('m'),
 		topK: pick('topK'),

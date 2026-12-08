@@ -8,9 +8,9 @@
  * 2.0 = 1.166, printed 1.17); `forward(net, x, { round: 2 })` does the same.
  * Full precision gives a total of 1.1776 for the output; both give 0.76.
  */
-import type { Citation } from '$lib/lectures';
 import type { Diagnostic } from '../diagnostics';
 import { activate, type ActivationId } from './activation';
+import { cleanSum } from './neuron';
 
 export interface Layer {
 	/** weights[j][i]: from input (or previous neuron) i to neuron j of this layer. */
@@ -87,8 +87,8 @@ export function forward(
 	const layers: NeuronTrace[][] = [];
 	net.layers.forEach((layer, l) => {
 		const traces = layer.weights.map((ws, j) => {
-			const products = ws.map((w, i) => w * (values[i] ?? 0));
-			const total = products.reduce((s, p) => s + p, 0) + layer.biases[j];
+			const products = ws.map((w, i) => cleanSum(w * (values[i] ?? 0)));
+			const total = cleanSum(products.reduce((s, p) => s + p, 0) + layer.biases[j]);
 			const output = activate(layer.activation, total);
 			const passed = digits === null ? output : roundTo(output, digits);
 			return {
@@ -131,8 +131,6 @@ export const XOR_NETWORK: Network = {
 		{ weights: [[4.5, -5.2]], biases: [-2.0], activation: 'sigmoid', names: ['O'] }
 	]
 };
-
-export const XOR_NETWORK_CITE: Citation = { deck: 'neural-nets', slide: 9 };
 
 /** The same network with every layer's activation replaced. */
 export function withActivation(net: Network, activation: ActivationId): Network {

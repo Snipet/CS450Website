@@ -32,3 +32,8 @@ export function formatSigned(v: number, digits = 4): string {
 export function formatPercent(p: number, digits = 1): string {
 	return `${formatNumber(p * 100, digits)}%`;
 }
+
+/** A number inside a formula: in parentheses when negative, "(−0.004)". */
+export function inFormula(v: number, digits = 4): string {
+	return v < 0 ? `(${formatNumber(v, digits)})` : formatNumber(v, digits);
+}

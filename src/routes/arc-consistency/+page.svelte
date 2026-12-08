@@ -170,9 +170,10 @@
 	const outcomeNow = $derived.by((): Outcome | null => {
 		if (!current) return null;
 		if (current.kind === 'outcome') return current.outcome;
-		if (current.kind === 'end' && 'outcome' in current) return current.outcome;
-		if (current.kind === 'end' && arc.kind === 'gac') return arc.run.outcome;
-		return null;
+		if (current.kind !== 'end') return null;
+		// A run stopped by its limit before arc consistency finished has no outcome.
+		if (arc.kind === 'ac3') return arc.run.limited ? null : arc.run.outcome;
+		return arc.run.steps.some((x) => x.kind === 'outcome') ? arc.run.outcome : null;
 	});
 
 	/** The arc being checked and the to-do list or queue after the step. */
@@ -371,7 +372,9 @@
 					{/if}
 					<Toggle
 						label="Stop at an empty domain"
-						description="As printed, the loop goes on after a domain becomes empty."
+						description={algorithm === 'ac3'
+							? 'As printed on slide 41, the loop goes on after a domain becomes empty.'
+							: 'Off: the algorithm runs until TDA is empty, also past an empty domain.'}
 						checked={stopOnEmpty}
 						onchange={(v) => change(() => (stopOnEmpty = v))}
 					/>

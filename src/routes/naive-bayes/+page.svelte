@@ -50,6 +50,8 @@
 
 	/** A label as a sentence: a period unless it ends in one already (or ? or !). */
 	const sentence = (t: string) => (/[.?!]$/.test(t) ? t : `${t}.`);
+	/** "1 document", "4 documents". */
+	const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 	const initial = defaultNaiveBayesState();
 
@@ -193,9 +195,13 @@
 						</div>
 						{#if model && model.kind === 'trained'}
 							<p class="hint">
-								{model.documents} documents, {model.classes.length} classes, V = {model.vocabulary
-									.length}
-								different words. Priors: {model.classes
+								{plural(model.documents, 'document')}, {plural(
+									model.classes.length,
+									'class',
+									'classes'
+								)}, V = {model.vocabulary.length} different {model.vocabulary.length === 1
+									? 'word'
+									: 'words'}. Priors: {model.classes
 									.map((c) => `P(${c.name}) = ${c.documents}/${model.documents} = ${fmt(c.prior)}`)
 									.join(', ')}.
 							</p>
@@ -230,7 +236,8 @@
 					/>
 					{#if view}
 						<p class="hint">
-							{view.words.length} words: {view.classification.known.length} enter the products{view
+							{plural(view.words.length, 'word')}: {view.classification.known.length}
+							{view.classification.known.length === 1 ? 'enters' : 'enter'} the products{view
 								.classification.unknown.length
 								? `, ${view.classification.unknown.reduce((n, u) => n + u.count, 0)} left out`
 								: ''}. Bag of words: the order does not matter.

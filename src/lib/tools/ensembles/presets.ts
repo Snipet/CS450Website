@@ -68,9 +68,9 @@ export const ENSEMBLES_PRESETS: readonly Preset<EnsemblesScenario>[] = [
 		label: 'Bagging with random samples',
 		group: BAGGING,
 		description:
-			'25 rounds of bootstrap samples drawn at random (seed 7) from the same data, each instance equally likely.',
+			'25 rounds of bootstrap samples drawn at random (seed 2) from the same data, each instance equally likely.',
 		cite: { deck: 'ensembles', slide: [17, 18] },
-		value: scenario({ view: 'bagging', bagSource: 'random', bagRounds: 25, bagSeed: 7 })
+		value: scenario({ view: 'bagging', bagSource: 'random', bagRounds: 25, bagSeed: 2 })
 	},
 	{
 		id: 'adaboost-slides',
@@ -94,9 +94,9 @@ export const ENSEMBLES_PRESETS: readonly Preset<EnsemblesScenario>[] = [
 		id: 'adaboost-random',
 		label: 'AdaBoost with samples drawn by weight',
 		group: BOOSTING,
-		description: '10 rounds, each sample drawn with replacement according to the weights (seed 3).',
+		description: '10 rounds, each sample drawn with replacement according to the weights (seed 1).',
 		cite: { deck: 'ensembles', slide: [26, 38] },
-		value: scenario({ view: 'boosting', boostSource: 'random', boostRounds: 10, boostSeed: 3 })
+		value: scenario({ view: 'boosting', boostSource: 'random', boostRounds: 10, boostSeed: 1 })
 	},
 	{
 		id: 'compare-slides',

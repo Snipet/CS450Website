@@ -5,6 +5,8 @@ and arcs between them. Nodes can carry a ring (the variables a question asks
 about, or the query), a fill (observed or given variables, car-diagnosis
 roles), a badge under them, or be hidden; arcs can be marked active,
 blocked or new. With `onnodeclick` the nodes are buttons (Enter or Space).
+With `fit` the drawing shrinks to the width available; otherwise it keeps a
+minimum width and scrolls inside its box.
 -->
 <script lang="ts" module>
 	export interface NodeLook {
@@ -28,9 +30,11 @@ blocked or new. With `onnodeclick` the nodes are buttons (Enter or Space).
 		onnodeclick?: (name: string) => void;
 		/** Accessible name of a clickable node. */
 		nodeLabel?: (name: string) => string;
+		/** Shrink the drawing to the width available instead of keeping a minimum width and scrolling. */
+		fit?: boolean;
 	}
 
-	let { scene, ariaLabel, look, edgeLook, onnodeclick, nodeLabel }: Props = $props();
+	let { scene, ariaLabel, look, edgeLook, onnodeclick, nodeLabel, fit = false }: Props = $props();
 
 	const uid = $props.id();
 	const marker = (kind: string) => `url(#${uid}-arrow-${kind})`;
@@ -62,7 +66,7 @@ blocked or new. With `onnodeclick` the nodes are buttons (Enter or Space).
 <div class="scroll">
 	<svg
 		viewBox="0 0 {scene.width} {scene.height}"
-		style:min-width="{Math.min(scene.width, 640)}px"
+		style:min-width={fit ? '0' : `${Math.min(scene.width, 640)}px`}
 		style:max-width="{scene.width}px"
 		role="group"
 		aria-label={ariaLabel}

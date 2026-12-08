@@ -24,10 +24,7 @@ positive near ε = 0, 0 at 0.5, large and negative near 1, with the rounds'
 	const top = $derived(
 		Math.min(
 			12,
-			Math.max(
-				5,
-				...errors.filter((e) => e > 0 && e < 1).map((e) => Math.ceil(Math.abs(f(e))))
-			)
+			Math.max(5, ...errors.filter((e) => e > 0 && e < 1).map((e) => Math.ceil(Math.abs(f(e)))))
 		)
 	);
 	const sx = scale(0, 1, M.left, W - M.right);

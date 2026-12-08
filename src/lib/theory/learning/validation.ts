@@ -96,6 +96,31 @@ export function crossValidate(
 	return { folds, rounds, meanAccuracy, meanError: rounds.length ? 1 - meanAccuracy : 0 };
 }
 
+/** The average of the k round scores (slide 91: "Average the k scores"); 0 for no scores. */
+export function averageScore(scores: readonly number[]): number {
+	return scores.length ? scores.reduce((a, s) => a + s, 0) / scores.length : 0;
+}
+
+export interface FoldRange {
+	/** Number (1-based) of the fold's first and last example. */
+	first: number;
+	last: number;
+	size: number;
+}
+
+/**
+ * The examples of each fold when n examples, numbered 1 to n, are cut into
+ * k folds in the listed order (`kFolds` without shuffling): fold j holds
+ * examples first … last, and the first n mod k folds hold one more.
+ */
+export function foldRanges(n: number, k: number): FoldRange[] {
+	return kFolds(n, k, { shuffle: false }).folds.map((f) => ({
+		first: f[0] + 1,
+		last: f[f.length - 1] + 1,
+		size: f.length
+	}));
+}
+
 export interface ThreeWaySplit {
 	train: number[];
 	validation: number[];

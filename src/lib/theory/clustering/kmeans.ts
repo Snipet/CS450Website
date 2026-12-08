@@ -557,7 +557,7 @@ export function settingsDiagnostics(
 	else if (n > 0 && k > n)
 		out.push({
 			severity: 'error',
-			message: `k = ${k} is more than the ${n} points; choose k ≤ ${n}.`
+			message: `k = ${k} is more than the ${n} point${n === 1 ? '' : 's'}; choose k ≤ ${n}.`
 		});
 	return out;
 }

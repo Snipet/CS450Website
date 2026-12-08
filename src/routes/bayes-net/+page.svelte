@@ -64,6 +64,7 @@
 		questionText,
 		termAssignment,
 		tripleText,
+		usableTab,
 		usedRows,
 		valuesText
 	} from '$lib/tools/bayes-net/view';
@@ -144,7 +145,7 @@
 		stepper.pause();
 		text = c.network;
 		validText = c.network;
-		tab = c.tab;
+		tab = usableTab(parseNetwork(c.network).net!, c.tab);
 		xs = c.xs;
 		ys = c.ys;
 		given = c.given;
@@ -168,8 +169,10 @@
 
 	function editText(value: string) {
 		text = value;
-		if (hasErrors(parseNetwork(value).diagnostics) || value === validText) return;
+		const next = parseNetwork(value);
+		if (hasErrors(next.diagnostics) || value === validText) return;
 		validText = value;
+		tab = usableTab(next.net!, tab);
 		pathChoice = null;
 		stepper.set(0);
 	}
@@ -462,7 +465,13 @@
 			<Panel title="Questions and computations">
 				<Tabs {tabs} value={tab} label="Computation" onchange={setTab}>
 					{#snippet children(id)}
-						{#if id === 'independence'}
+						{#if id === 'independence' && names.length < 2}
+							<div class="pane">
+								<p class="hint">
+									Independence needs at least two nodes: add a node in the network text.
+								</p>
+							</div>
+						{:else if id === 'independence'}
 							<div class="pane">
 								<p class="question-text">{questionText(s.xs, s.ys, s.given)}</p>
 								<Callout tone={independent ? 'success' : 'warn'}>
@@ -644,7 +653,8 @@
 									{@const e = enumeration}
 									{@const qn = nodeOf(net, e.query)!}
 									<p class="formula">
-										P({variableText(qn)}{ev(e.evidence) ? ` | ${ev(e.evidence)}` : ''}) = α Σ{#if e.hidden.length}<sub
+										P({variableText(qn)}{ev(e.evidence) ? ` | ${ev(e.evidence)}` : ''}) = α{#if e.hidden.length}
+											Σ<sub
 												>{e.hidden
 													.map((h) => variableText(nodeOf(net, h)!).toLowerCase())
 													.join(', ')}</sub

@@ -24,6 +24,7 @@ import {
 	questionText,
 	termAssignment,
 	tripleText,
+	usableTab,
 	usedRows,
 	valuesText
 } from './view';
@@ -34,6 +35,17 @@ const E = 'Earthquake';
 const A = 'Alarm';
 const J = 'JohnCalls';
 const M = 'MaryCalls';
+
+describe('usableTab', () => {
+	it('opens a structure-only network on the independence tab instead of joint or inference', () => {
+		const burglary = parseNetwork(BURGLARY_NET).net!;
+		const mjabe = parseNetwork(MJABE_NET).net!;
+		expect(usableTab(burglary, 'inference')).toBe('inference');
+		expect(usableTab(mjabe, 'inference')).toBe('independence');
+		expect(usableTab(mjabe, 'joint')).toBe('independence');
+		expect(usableTab(mjabe, 'ordering')).toBe('ordering');
+	});
+});
 
 describe('normalizeNetChoices', () => {
 	it('drops unknown names and fills in defaults', () => {
@@ -66,7 +78,7 @@ describe('notation (slides 9–20)', () => {
 	it('writes the slide 20 factorization', () => {
 		const v = jointView(net, { [B]: false, [E]: false, [A]: true, [J]: true, [M]: true });
 		expect(v.symbolic).toBe('P(¬b) P(¬e) P(a | ¬b, ¬e) P(j | a) P(m | a)');
-		expect(v.numeric).toBe('.999 × .998 × .001 × .9 × .7');
+		expect(v.numeric).toBe('.999 × .998 × .001 × .90 × .70');
 		expect(factorText(net, v.factors[2])).toBe('P(a | ¬b, ¬e)');
 		expect(usedRows(v.factors).get(A)).toEqual({ row: 3, value: true });
 		expect(valuesText(net, { [J]: true, [B]: false })).toBe('¬b, j');

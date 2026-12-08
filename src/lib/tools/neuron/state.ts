@@ -5,7 +5,13 @@
  * carrying only LinkStates['neuron'] is accepted: `{ preset }` opens that
  * preset, and the neuron and truth-table fields override it.
  */
-import { isTruthTable, MAX_ALPHA, MAX_INPUTS, NEURON_VALUE_LIMIT } from '$lib/theory/neural';
+import {
+	isTruthTable,
+	MAX_ALPHA,
+	MAX_INPUTS,
+	MIN_ALPHA,
+	NEURON_VALUE_LIMIT
+} from '$lib/theory/neural';
 import type { LinkStates } from '$lib/tools/links';
 import { NEURON_PRESETS } from './presets';
 
@@ -94,7 +100,7 @@ export function isSavedNeuronState(value: unknown): value is SavedNeuronState {
 		['lineW1', (x) => numIn(x, LINE_LIMIT)],
 		['lineW2', (x) => numIn(x, LINE_LIMIT)],
 		['lineB', (x) => numIn(x, LINE_LIMIT)],
-		['alpha', (x) => typeof x === 'number' && x > 0 && x <= MAX_ALPHA],
+		['alpha', (x) => typeof x === 'number' && x >= MIN_ALPHA && x <= MAX_ALPHA],
 		['startW1', (x) => numIn(x, LINE_LIMIT)],
 		['startW2', (x) => numIn(x, LINE_LIMIT)],
 		['startB', (x) => numIn(x, LINE_LIMIT)],

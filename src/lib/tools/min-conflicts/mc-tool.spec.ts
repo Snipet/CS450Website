@@ -45,6 +45,10 @@ describe('min-conflicts tool state', () => {
 		}
 		expect(presetById('nope')).toBeNull();
 		expect(matchPreset({ ...presetById('slide-49')!, columns: [1] })).toBeUndefined();
+		// The random 8-queens preset is solved, with the h sequence its description gives.
+		const eight = runLocal(presetById('eight-random')!)!;
+		expect(eight.solved).toBe(true);
+		expect(hSeries(eight)).toEqual([11, 8, 5, 3, 2, 0]);
 		expect(runLocal({ ...defaultMinConflictsState(), board: 'xx' })).toBeNull();
 	});
 });
@@ -77,7 +81,7 @@ describe('view', () => {
 	it('describes random runs, ties, stays and local minima', () => {
 		const start = presetById('slide-50')!;
 		const run = runLocal(start)!;
-		expect(boardAt(run, 0).localMinimum).toBe(true);
+		expect(boardAt(run, 0)).toMatchObject({ localMinimum: true, h: 1, bestMove: 2 });
 		expect(describeLocal(run, 0, 'manual')).toBe(
 			'Start: h = 1 (1 pair of queens attack each other). Conflicted columns: 4 and 7.'
 		);
