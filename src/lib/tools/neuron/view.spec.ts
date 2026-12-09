@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { booleanExamples, formatNumber, trainPerceptron } from '$lib/theory/neural';
-import { lineSegment, lineText, perceptronStepCount, perceptronView, positiveRegion } from './view';
+import {
+	lineSegment,
+	lineText,
+	perceptronStepCount,
+	perceptronView,
+	positiveRegion,
+	subscriptNames
+} from './view';
 
 const area = (poly: [number, number][]) =>
 	Math.abs(
@@ -32,11 +39,16 @@ describe('decision line geometry', () => {
 		expect(lineSegment(1, 1, 1)).toBeNull();
 	});
 
+	it('writes input names with subscript digits', () => {
+		expect(subscriptNames('not (x1 and x2) with w12')).toBe('not (x₁ and x₂) with w₁₂');
+		expect(subscriptNames('max1 and x')).toBe('max1 and x');
+	});
+
 	it('writes the line as an equation', () => {
 		const f = (v: number) => formatNumber(v);
-		expect(lineText(1, 1, -1.5, f)).toBe('x1 + x2 − 1.5 = 0');
-		expect(lineText(-1, 2, 0.5, f)).toBe('−x1 + 2·x2 + 0.5 = 0');
-		expect(lineText(0, -1, 0, f)).toBe('−x2 = 0');
+		expect(lineText(1, 1, -1.5, f)).toBe('x₁ + x₂ − 1.5 = 0');
+		expect(lineText(-1, 2, 0.5, f)).toBe('−x₁ + 2·x₂ + 0.5 = 0');
+		expect(lineText(0, -1, 0, f)).toBe('−x₂ = 0');
 		expect(lineText(0, 0, 3, f)).toMatch(/no line/);
 	});
 });

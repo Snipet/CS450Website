@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import ReviewPage from '$lib/components/review/ReviewPage.svelte';
+	import Icon from '$lib/components/ui/Icon.svelte';
 	import RichText from '$lib/components/ui/RichText.svelte';
 	import { pageTitle } from '$lib/site';
 	import FinalExtra from './FinalExtra.svelte';
@@ -11,6 +12,13 @@
 		'The CMSC450 final review topics in sheet order, with the facts from the lecture slides, the tools opened on the slide examples, practice problems, and a checklist saved in the browser.';
 
 	const titleOf = (item: FinalItem) => practiceTitle(item.practice?.drills ?? []);
+
+	/** "Short answer, …, and problem solving". */
+	function sentence(words: readonly string[]): string {
+		const list =
+			words.length > 1 ? `${words.slice(0, -1).join(', ')}, and ${words.at(-1)}` : words.join('');
+		return list.charAt(0).toUpperCase() + list.slice(1);
+	}
 
 	/** "Practice: one iteration of k-means" → "One iteration of k-means". */
 	function headingOf(title: string): string {
@@ -26,7 +34,7 @@
 
 <ReviewPage
 	title="Final review"
-	lede="The final review sheet, topic by topic. Each card shows the key points from the slides. More detail, glossaries, tables, questions, and practice problems open when you ask for them. Check marks are saved in this browser."
+	lede="The final review sheet, topic by topic. Each card shows the key points from the slides; details, questions, and practice open when you ask. Check marks are saved in this browser."
 	sections={SHEET}
 	groups={POINT_GROUPS}
 	groupsLabel="Share of the exam (100 points)"
@@ -35,18 +43,21 @@
 	questionsLabel="Questions"
 >
 	{#snippet intro()}
-		<section class="kinds" aria-labelledby="kinds-title">
-			<h2 id="kinds-title">Types of questions</h2>
-			<p>
-				{QUESTION_TYPES.kinds.join(', ')}. Problem solving, for example:
-				{QUESTION_TYPES.problems.join(', ')}.
-			</p>
-			<p class="aside">
-				The topics of the first half of the course are on the <a href={resolve('/midterm')}
-					>midterm review</a
-				> page.
-			</p>
-		</section>
+		<details class="kinds">
+			<summary>
+				<Icon name="chevron-right" size={14} class="kinds-chevron" />
+				Types of questions on the exam
+			</summary>
+			<div class="kinds-body">
+				<p>{sentence(QUESTION_TYPES.kinds)}.</p>
+				<p>Problem solving, for example: {QUESTION_TYPES.problems.join(', ')}.</p>
+				<p class="aside">
+					The topics of the first half of the course are on the <a href={resolve('/midterm')}
+						>midterm review</a
+					> page.
+				</p>
+			</div>
+		</details>
 	{/snippet}
 	{#snippet extra(item)}
 		<FinalExtra {item} />
@@ -70,23 +81,48 @@
 
 <style>
 	.kinds {
+		max-width: 72ch;
+	}
+
+	.kinds summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 8px 4px 4px;
+		border-radius: var(--radius);
+		color: var(--text-2);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		cursor: pointer;
+		list-style: none;
+		user-select: none;
+	}
+
+	.kinds summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.kinds summary:hover {
+		background: var(--surface-2);
+	}
+
+	.kinds :global(.kinds-chevron) {
+		color: var(--accent);
+		transition: transform var(--duration) var(--ease);
+	}
+
+	.kinds[open] :global(.kinds-chevron) {
+		transform: rotate(90deg);
+	}
+
+	.kinds-body {
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
-		max-width: 72ch;
-		padding: var(--space-4) var(--space-5);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-lg);
-		background: var(--surface);
+		padding: var(--space-2) 0 0 var(--space-5);
 	}
 
-	.kinds h2 {
-		margin: 0;
-		font-size: var(--text-base);
-		font-weight: 600;
-	}
-
-	.kinds p {
+	.kinds-body p {
 		margin: 0;
 		color: var(--text-2);
 	}

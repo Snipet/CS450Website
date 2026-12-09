@@ -22,17 +22,37 @@ interface Allowed {
 	code: boolean;
 }
 
-/** Index of the `}` that closes the `{` at `open`, or -1. Inner braces must pair up. */
-function closingBrace(text: string, open: number): number {
-	let depth = 0;
-	for (let i = open; i < text.length; i++) {
-		if (text[i] === '{') depth++;
-		else if (text[i] === '}' && --depth === 0) return i;
+/** Marks nested deeper than this are read as text (authored text never comes close). */
+const MAX_DEPTH = 8;
+
+/**
+ * For each `{` in `text`, the index of the `}` that closes it (inner braces
+ * must pair up), found in one pass; unmatched braces are absent.
+ */
+function matchBraces(text: string): Map<number, number> {
+	const pairs = new Map<number, number>();
+	const open: number[] = [];
+	for (let i = 0; i < text.length; i++) {
+		if (text[i] === '{') open.push(i);
+		else if (text[i] === '}' && open.length) pairs.set(open.pop()!, i);
+	}
+	return pairs;
+}
+
+/** Index of the `**` that closes a bold mark opened before `from`, skipping code spans, or -1. */
+function closingBold(text: string, from: number, code: boolean): number {
+	for (let i = from; i < text.length - 1; i++) {
+		if (code && text[i] === '`') {
+			const end = text.indexOf('`', i + 1);
+			if (end > i + 1) i = end;
+		} else if (text[i] === '*' && text[i + 1] === '*') return i;
 	}
 	return -1;
 }
 
-function parseSpan(text: string, allowed: Allowed): RichNode[] {
+function parseSpan(text: string, allowed: Allowed, depth: number): RichNode[] {
+	if (depth > MAX_DEPTH) return text ? [{ kind: 'text', text }] : [];
+	const braces = matchBraces(text);
 	const nodes: RichNode[] = [];
 	let plain = '';
 	const push = (node: RichNode) => {
@@ -44,10 +64,11 @@ function parseSpan(text: string, allowed: Allowed): RichNode[] {
 	while (i < text.length) {
 		const ch = text[i];
 		if (allowed.strong && ch === '*' && text[i + 1] === '*') {
-			const end = text.indexOf('**', i + 2);
+			const end = closingBold(text, i + 2, allowed.code);
 			if (end > i + 2) {
 				const inner = text.slice(i + 2, end);
-				push({ kind: 'strong', children: parseSpan(inner, { strong: false, code: allowed.code }) });
+				const children = parseSpan(inner, { strong: false, code: allowed.code }, depth + 1);
+				push({ kind: 'strong', children });
 				i = end + 2;
 				continue;
 			}
@@ -56,18 +77,19 @@ function parseSpan(text: string, allowed: Allowed): RichNode[] {
 			const end = text.indexOf('`', i + 1);
 			if (end > i + 1) {
 				const inner = text.slice(i + 1, end);
-				push({ kind: 'code', children: parseSpan(inner, { strong: false, code: false }) });
+				const children = parseSpan(inner, { strong: false, code: false }, depth + 1);
+				push({ kind: 'code', children });
 				i = end + 1;
 				continue;
 			}
 		}
 		if ((ch === '_' || ch === '^') && text[i + 1] === '{') {
-			const end = closingBrace(text, i + 1);
+			const end = braces.get(i + 1) ?? -1;
 			if (end > i + 2) {
 				const inner = text.slice(i + 2, end);
 				push({
 					kind: ch === '_' ? 'sub' : 'sup',
-					children: parseSpan(inner, { strong: false, code: false })
+					children: parseSpan(inner, { strong: false, code: false }, depth + 1)
 				});
 				i = end + 1;
 				continue;
@@ -80,17 +102,27 @@ function parseSpan(text: string, allowed: Allowed): RichNode[] {
 	return nodes;
 }
 
+/**
+ * Writes the plain-text exponents the engines print, `^(…)` as in the UCS
+ * bound and `^⌈…⌉` / `^⌊…⌋`, in the markup as `^{…}`. Other text is returned
+ * as it is.
+ */
+export function exponentMarkup(text: string): string {
+	return text.replace(/\^\(([^()]+)\)/g, '^{$1}').replace(/\^([⌈⌊][^⌉⌋]*[⌉⌋])/g, '^{$1}');
+}
+
 /** Parses marked-up text into nodes. Text without marks is one text node. */
 export function parseRich(text: string): RichNode[] {
-	return parseSpan(text, { strong: true, code: true });
+	return parseSpan(text, { strong: true, code: true }, 0);
 }
 
 /** Parses only sub- and superscripts: for preformatted text, where `*` and backticks are literal. */
 export function parseScripts(text: string): RichNode[] {
-	return parseSpan(text, { strong: false, code: false });
+	return parseSpan(text, { strong: false, code: false }, 0);
 }
 
-function textOf(nodes: readonly RichNode[]): string {
+/** The text of parsed nodes without their marks. */
+export function textOf(nodes: readonly RichNode[]): string {
 	return nodes.map((n) => (n.kind === 'text' ? n.text : textOf(n.children))).join('');
 }
 
@@ -103,6 +135,13 @@ export function plainText(text: string): string {
 export function leadOf(text: string): string | null {
 	const first = parseRich(text)[0];
 	return first?.kind === 'strong' ? textOf(first.children) : null;
+}
+
+/** The text a reader sees outside code, with each code span and script as one letter. */
+function flatten(nodes: readonly RichNode[]): string {
+	return nodes
+		.map((n) => (n.kind === 'text' ? n.text : n.kind === 'strong' ? flatten(n.children) : 'x'))
+		.join('');
 }
 
 function walk(nodes: readonly RichNode[], visit: (text: string, inCode: boolean) => void): void {
@@ -130,14 +169,17 @@ const RAW_UNDERSCORE = /[\p{L}\p{N})\]]_[\p{L}\p{N}(]/u;
 export function richProblems(text: string, options: { code?: boolean } = {}): string[] {
 	const problems: string[] = [];
 	const block = options.code === true;
-	walk(block ? parseScripts(text) : parseRich(text), (plain, marked) => {
+	const nodes = block ? parseScripts(text) : parseRich(text);
+	walk(nodes, (plain, marked) => {
 		const inCode = marked || block;
-		if (!block && plain.includes('**')) problems.push('“**” is not closed');
+		if (!block && !inCode && plain.includes('**')) problems.push('“**” is not closed');
 		if (!block && plain.includes('`')) problems.push('“`” is not closed');
 		if (/[_^]\{/.test(plain)) problems.push('a “_{” or “^{” is not closed');
 		else if (RAW_CARET.test(plain)) problems.push('“^” without braces: write e^{z}');
-		if (!inCode && RAW_UNDERSCORE.test(plain))
-			problems.push('“_” between letters: write X_{i}, or put an identifier in `code`');
 	});
+	// An underscore is checked across marks ("X_{1}_b", "**D**_B"): each mark
+	// stands in as a letter, and code (where underscores belong) is left out.
+	if (!block && RAW_UNDERSCORE.test(flatten(nodes)))
+		problems.push('“_” between letters: write X_{i}, or put an identifier in `code`');
 	return [...new Set(problems)];
 }

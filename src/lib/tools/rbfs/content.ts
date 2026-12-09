@@ -26,7 +26,7 @@ export const NOTES: readonly NoteSection[] = [
 		title: 'Recursive best-first search',
 		points: [
 			'A best-first search in linear space: it follows the path with the lowest f(n) = g(n) + h(n) depth first and keeps only the nodes of the open calls and their successors.',
-			'Each call has an f_limit: the f value of the best alternative path available from any ancestor of the node. When the best successor’s f exceeds it, the call returns failure and its subtree is forgotten.',
+			'Each call has an `f_limit`: the f value of the best alternative path available from any ancestor of the node. When the best successor’s f exceeds it, the call returns failure and its subtree is forgotten.',
 			'The returned value, the best f in the forgotten subtree, replaces the node’s f (a backed-up value). The search can then tell whether that subtree is worth expanding again later.',
 			'A regenerated successor gets f = max(g + h, f of its parent), so a backed-up value carries over to the nodes below it.'
 		],

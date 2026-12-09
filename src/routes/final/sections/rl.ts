@@ -194,7 +194,7 @@ export const section: FinalSection = {
 			short: 'Markov decision processes',
 			facts: [
 				{
-					text: '**MDP**: a set of states S, a set of actions A, a transition model P(s′ | s, a) and a reward function R(s, a, s′). The fifth part is a discount γ.',
+					text: '**Five parts of an MDP**: a set of states S, a set of actions A, a transition model P(s′ | s, a), a reward function R(s, a, s′) and a discount γ.',
 					cite: { deck: 'rl', slide: 9 }
 				},
 				{
@@ -1020,7 +1020,7 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 32 }
 				},
 				{
-					text: '**Table limits**: a table needs one entry per state (and action). Most states are never visited. Backgammon has about 10²⁰ states and Go about 2 × 10¹⁷⁰.',
+					text: '**Table limits**: a table needs one entry per state (and action). Most states are never visited. Backgammon has about 10^{20} states and Go about 2 × 10^{170}.',
 					cite: { deck: 'rl', slide: 34 }
 				},
 				{

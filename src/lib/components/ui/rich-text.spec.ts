@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+	exponentMarkup,
 	leadOf,
 	parseRich,
 	parseScripts,
 	plainText,
 	richProblems,
+	textOf,
 	type RichNode
 } from './rich-text';
 
@@ -63,6 +65,20 @@ describe('parseRich', () => {
 	});
 });
 
+describe('exponentMarkup', () => {
+	it('turns the engines’ plain-text exponents into superscripts', () => {
+		expect(exponentMarkup('O(b^(C*/ε)), which can exceed O(bᵈ)')).toBe(
+			'O(b^{C*/ε}), which can exceed O(bᵈ)'
+		);
+		expect(exponentMarkup('O(b^(m/2)) with perfect ordering')).toBe(
+			'O(b^{m/2}) with perfect ordering'
+		);
+		expect(exponentMarkup('b^⌈d/2⌉ + b^⌊d/2⌋ − 1')).toBe('b^{⌈d/2⌉} + b^{⌊d/2⌋} − 1');
+		expect(exponentMarkup('no exponent, b^{d} already')).toBe('no exponent, b^{d} already');
+		for (const t of ['O(b^(C*/ε))', 'b^⌈d/2⌉']) expect(richProblems(exponentMarkup(t))).toEqual([]);
+	});
+});
+
 describe('plainText and leadOf', () => {
 	it('drops the marks', () => {
 		expect(plainText('**Softmax**: `e^{z_{i}} / Σ_{j} e^{z_{j}}`')).toBe('Softmax: ezi / Σj ezj');
@@ -101,6 +117,34 @@ describe('richProblems', () => {
 		expect(richProblems('e^z and e^−x')).toEqual(['“^” without braces: write e^{z}']);
 		expect(richProblems('tune max_depth')).toHaveLength(1);
 		expect(richProblems('`e^z`')).toEqual(['“^” without braces: write e^{z}']);
+	});
+
+	it('accepts ** inside code, and code inside bold', () => {
+		expect(richProblems('**Power**: `2**k` grows fast')).toEqual([]);
+		expect(parseRich('**Exponent `x**2`**: power')).toEqual([
+			{
+				kind: 'strong',
+				children: [t('Exponent '), { kind: 'code', children: [t('x**2')] }]
+			},
+			t(': power')
+		]);
+	});
+
+	it('reports a raw underscore next to a mark', () => {
+		for (const text of ['X_{1}_b', '**D**_B: x', '`x`_i'])
+			expect(richProblems(text), text).toEqual([
+				'“_” between letters: write X_{i}, or put an identifier in `code`'
+			]);
+		expect(richProblems('`max_depth` and X_{1} b')).toEqual([]);
+	});
+
+	it('stays fast on unclosed braces and reads very deep nesting as text', () => {
+		const started = performance.now();
+		expect(textOf(parseRich('_{'.repeat(20000)))).toBe('_{'.repeat(20000));
+		expect(performance.now() - started).toBeLessThan(1000);
+		const deep = 'x' + '_{a'.repeat(40) + '}'.repeat(40);
+		expect(() => parseRich(deep)).not.toThrow();
+		expect(textOf(parseRich(deep))).toContain('a');
 	});
 
 	it('checks a code block for sub- and superscripts only', () => {

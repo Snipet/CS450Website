@@ -21,6 +21,8 @@ export interface DrillEntry {
 	title: string;
 	/** One line: what the drill asks. */
 	description: string;
+	/** A few words for a label that names several drills ("k-means"). */
+	short?: string;
 	/** Loads the drill's component. */
 	load: () => Promise<{ default: Component }>;
 }
@@ -34,8 +36,16 @@ export const DRILL_LIST: readonly DrillEntry[] = [
 	{ ...PARAMETER_COUNT_DRILL, load: () => import('./prob/ParameterCountDrill.svelte') },
 	{ ...CONFUSION_MATRIX_DRILL, load: () => import('./ml/ConfusionMatrixDrill.svelte') },
 	{ ...CROSS_VALIDATION_DRILL, load: () => import('./ml/CrossValidationDrill.svelte') },
-	{ ...K_MEANS_DRILL, load: () => import('./clustering/KMeansDrill.svelte') },
-	{ ...LINKAGE_DRILL, load: () => import('./clustering/LinkageDrill.svelte') },
+	{
+		...K_MEANS_DRILL,
+		short: 'k-means',
+		load: () => import('./clustering/KMeansDrill.svelte')
+	},
+	{
+		...LINKAGE_DRILL,
+		short: 'the next merge',
+		load: () => import('./clustering/LinkageDrill.svelte')
+	},
 	{ ...DECISION_TREE_DRILL, load: () => import('./trees/DecisionTreeDrill.svelte') },
 	{ ...ENSEMBLE_VOTE_DRILL, load: () => import('./trees/EnsembleVoteDrill.svelte') },
 	{ ...NEURON_DRILL, load: () => import('./neural/NeuronDrill.svelte') },
@@ -76,7 +86,7 @@ export const DRILLS = Object.fromEntries(DRILL_LIST.map((d) => [d.id, d])) as Re
 
 /** The practice disclosure's summary for an item's drills. */
 export function practiceTitle(ids: readonly DrillId[]): string {
-	const titles = ids.map((id) => DRILLS[id].title);
-	if (titles.length === 1) return titles[0];
-	return `Practice: ${titles.map((t) => t.replace(/^Practice: /, '')).join('; ')}`;
+	if (ids.length === 1) return DRILLS[ids[0]].title;
+	const names = ids.map((id) => DRILLS[id].short ?? DRILLS[id].title.replace(/^Practice: /, ''));
+	return `Practice: ${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }

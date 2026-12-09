@@ -92,7 +92,7 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'The text labels itself (slide 8)',
+				caption: 'The text labels itself',
 				columns: ['Context so far', 'Target'],
 				rows: [
 					{ cells: ['The', 'cat'], cite: { deck: 'llm', slide: 8 } },
@@ -100,12 +100,13 @@ export const section: FinalSection = {
 					{ cells: ['The cat sat', 'on'], cite: { deck: 'llm', slide: 8 } },
 					{ cells: ['The cat sat on', 'the'], cite: { deck: 'llm', slide: 8 } }
 				],
-				note: 'Every prefix is a context. The next word is its target.'
+				note: 'From slide 8. Every prefix is a context. The next word is its target.'
 			},
 			code: {
 				kind: 'pseudocode',
-				label: 'Predict, pick, append (slides 5, 38)',
-				text: 'text ← "The cat sat"\nrepeat:\n    probabilities ← model(text)     # blocks × N → softmax\n    token ← pick(probabilities)     # greedy, sampling, temperature, top-k, top-p\n    text ← text + token             # append, then run the model again\n\n"The cat sat" → on    "The cat sat on" → the    "The cat sat on the" → mat'
+				label: 'Predict, pick, append',
+				text: 'text ← "The cat sat"\nrepeat:\n    probabilities ← model(text)     # blocks × N → softmax\n    token ← pick(probabilities)     # greedy, sampling, temperature, top-k, top-p\n    text ← text + token             # append, then run the model again\n\n"The cat sat" → on    "The cat sat on" → the    "The cat sat on the" → mat',
+				note: 'The loop of slide 5. The comments follow the pipeline of slide 38: blocks × N → softmax → pick a token → append.'
 			},
 			extra: 'content',
 			examples: [
@@ -274,7 +275,7 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'Letters, whole words, or subwords (slide 9)',
+				caption: 'Letters, whole words, or subwords',
 				columns: ['Pieces', 'Vocabulary', 'Sequence length', 'New words?'],
 				rows: [
 					{ cells: ['Letters', 'tiny', 'very long', 'yes'], cite: { deck: 'llm', slide: 9 } },
@@ -283,11 +284,13 @@ export const section: FinalSection = {
 						cells: ['Subwords', '~50,000', 'medium', 'yes (split up)'],
 						cite: { deck: 'llm', slide: 9 }
 					}
-				]
+				],
+				note: 'From slide 9.'
 			},
 			code: {
-				label: 'BPE on aaabdaaabac (slide 10)',
-				text: 'Step  Merge     Text\n0     (start)   aaabdaaabac\n1     aa → Z    ZabdZabac     aa occurs 4 times (overlaps counted)\n2     ab → Y    ZYdZYac       ab occurs twice (Za also twice; the slide picks ab)\n3     ZY → X    XdXac         ZY occurs twice'
+				label: 'BPE on aaabdaaabac',
+				text: 'Step  Merge     Text\n0     (start)   aaabdaaabac\n1     aa → Z    ZabdZabac     aa occurs 4 times (overlaps counted)\n2     ab → Y    ZYdZYac       ab occurs twice (Za also twice; the slide picks ab)\n3     ZY → X    XdXac         ZY occurs twice',
+				note: 'The merges of slide 10.'
 			},
 			extra: 'content',
 			examples: [
@@ -378,7 +381,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 17 }
 				},
 				{
-					text: '**Four steps of attention**: 1 Score: the token’s query · each key. 2 Softmax: scores → weights that add up to 1. 3 Mix: weighted sum of the values. 4 Output: a context-aware vector.',
+					text: '**Four steps of attention**: (1) Score: the token’s query · each key; (2) Softmax: scores → weights that add up to 1; (3) Mix: weighted sum of the values; (4) Output: a context-aware vector.',
 					cite: { deck: 'llm', slide: [16, 17] }
 				},
 				{
@@ -465,7 +468,7 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'The causal mask (slide 20)',
+				caption: 'The causal mask',
 				columns: ['Looking ↓ / looked at →', 'The', 'cat', 'sat', 'on', 'the'],
 				rows: [
 					{ cells: ['The', '✓', '', '', '', ''], cite: { deck: 'llm', slide: 20 } },
@@ -474,11 +477,11 @@ export const section: FinalSection = {
 					{ cells: ['on', '✓', '✓', '✓', '✓', ''], cite: { deck: 'llm', slide: 20 } },
 					{ cells: ['the', '✓', '✓', '✓', '✓', '✓'], cite: { deck: 'llm', slide: 20 } }
 				],
-				note: 'Row = token looking, column = token looked at. ✓ is allowed. Blank is blocked (score −∞, weight 0).'
+				note: 'From slide 20. Row = token looking, column = token looked at. ✓ is allowed. Blank is blocked (score −∞, weight 0).'
 			},
 			code: {
-				note: 'The slide’s numbers are made up for illustration.',
-				label: 'Attention for “it” (slide 18)',
+				note: 'Slide 18’s numbers are made up for illustration.',
+				label: 'Attention for “it”',
 				text: 'q = [1, 1]\n         key      score = q·key      e^{score}    weight   value\nanimal   [2, 1]   2×1 + 1×1 = 3       20.09     0.665    [1, 0]\nstreet   [0, 1]   0×1 + 1×1 = 1        2.72     0.090    [0, 1]\ntired    [1, 1]   1×1 + 1×1 = 2        7.39     0.245    [1, 1]\n                            total     30.19\noutput = 0.665·[1,0] + 0.090·[0,1] + 0.245·[1,1] = [0.91, 0.33]'
 			},
 			extra: 'content',
@@ -586,7 +589,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 26 }
 				},
 				{
-					text: '**Stacked blocks**: GPT-2 small stacks 12 blocks and GPT-3 has 96. Blocks 1 to 12 are the same design repeated. Only the weights differ.',
+					text: '**Stacked blocks**: GPT-2 small stacks 12 blocks and GPT-3 has 96. In GPT-2 small, blocks 1 to 12 share one design; only their weights differ.',
 					cite: { deck: 'llm', slide: 27 }
 				}
 			],
@@ -654,7 +657,7 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'Encoder, decoder, or both? (slide 67)',
+				caption: 'Encoder, decoder, or both?',
 				columns: ['Design', 'Models', 'How it reads and writes', 'Used for'],
 				rows: [
 					{
@@ -684,12 +687,13 @@ export const section: FinalSection = {
 						],
 						cite: { deck: 'llm', slide: 67 }
 					}
-				]
+				],
+				note: 'From slide 67.'
 			},
 			code: {
-				label: 'GPT-2 small’s parameters (slide 66)',
-				text: 'd = 768, 12 blocks, vocabulary 50,257, context 1,024\ntoken embeddings      50,257 × 768                      = 38.6 million\nposition embeddings    1,024 × 768                      =  0.8 million\nattention per block   4d² = 4 × 768²                    =  2.36 million   (× 12 = 28.3 million)\nfeed-forward / block  8d² = 768 × 3,072 + 3,072 × 768   =  4.72 million   (× 12 = 56.6 million)\ntotal ≈ 124.3 million',
-				note: 'The slide prints total ≈ 124 million. Biases and normalization weights are left out; they are a small remainder.'
+				label: 'GPT-2 small’s parameters',
+				text: 'd = 768, 12 blocks, vocabulary 50,257, context 1,024\ntoken embeddings      50,257 × 768                      = 38.6 million\nposition embeddings    1,024 × 768                      =  0.8 million\nattention per block   4d² = 4 × 768²                    =  2.36 million\n                                                           (× 12 = 28.3 million)\nfeed-forward / block  8d² = 768 × 3,072 + 3,072 × 768   =  4.72 million\n                                                           (× 12 = 56.6 million)\ntotal ≈ 124.3 million',
+				note: 'Slide 66 prints total ≈ 124 million. Biases and normalization weights are left out; they are a small remainder.'
 			},
 			extra: 'content',
 			examples: [
@@ -828,7 +832,7 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'Decoding methods (slide 33) and temperature (slide 34)',
+				caption: 'Decoding methods and temperature',
 				columns: ['Method', 'How it picks', 'Effect'],
 				rows: [
 					{
@@ -855,11 +859,13 @@ export const section: FinalSection = {
 						],
 						cite: { deck: 'llm', slide: 34 }
 					}
-				]
+				],
+				note: 'Decoding methods from slide 33, temperature from slide 34.'
 			},
 			code: {
-				label: 'Softmax with temperature (slide 65)',
-				text: 'p_{i} = e^{z_{i}/T} / Σ_{j} e^{z_{j}/T}\n\nToken (score)   T = 0.5   T = 1   T = 2\nmat (2)         0.865     0.644   0.455\nfloor (1)       0.117     0.237   0.276\nsofa (0)        0.016     0.087   0.167\nroof (−1)       0.002     0.032   0.102\n\nT → 0: greedy.   T large: nearly uniform.'
+				label: 'Softmax with temperature',
+				text: 'p_{i} = e^{z_{i}/T} / Σ_{j} e^{z_{j}/T}\n\nToken (score)   T = 0.5   T = 1   T = 2\nmat (2)         0.865     0.644   0.455\nfloor (1)       0.117     0.237   0.276\nsofa (0)        0.016     0.087   0.167\nroof (−1)       0.002     0.032   0.102\n\nT → 0: greedy.   T large: nearly uniform.',
+				note: 'From slide 65.'
 			},
 			extra: 'content',
 			examples: [
@@ -996,7 +1002,7 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'In-context learning vs. fine-tuning (slide 36)',
+				caption: 'In-context learning vs. fine-tuning',
 				columns: ['Setup', 'What the model is given', 'Weights change?'],
 				rows: [
 					{
@@ -1019,11 +1025,13 @@ export const section: FinalSection = {
 						],
 						cite: { deck: 'llm', slide: 36 }
 					}
-				]
+				],
+				note: 'From slide 36.'
 			},
 			code: {
-				label: 'Few-shot prompt (slide 36)',
-				text: 'Translate English to French:\nsea otter => loutre de mer\npeppermint => menthe poivrée\nplush giraffe => girafe peluche\ncheese =>'
+				label: 'Few-shot prompt',
+				text: 'Translate English to French:\nsea otter => loutre de mer\npeppermint => menthe poivrée\nplush giraffe => girafe peluche\ncheese =>',
+				note: 'The few-shot prompt of slide 36.'
 			},
 			extra: 'content',
 			examples: [
@@ -1093,7 +1101,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 53 }
 				},
 				{
-					text: '**What helps**: retrieval with citations (RAG). Tools: search, calculators, code. Training the model to say when it is unsure. Human checking for anything important.',
+					text: '**What helps**: retrieval with citations (RAG); tools such as search, calculators and code; training the model to say when it is unsure; human checking for anything important.',
 					cite: { deck: 'llm', slide: 53 }
 				}
 			],
@@ -1287,7 +1295,7 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'From completer to assistant (slides 41–43)',
+				caption: 'From completer to assistant',
 				columns: ['Stage', 'Training', 'What it gives'],
 				rows: [
 					{
@@ -1314,12 +1322,14 @@ export const section: FinalSection = {
 						],
 						cite: { deck: 'llm', slide: 43 }
 					}
-				]
+				],
+				note: 'The three stages of slides 41–43.'
 			},
 			code: {
 				kind: 'steps',
-				label: 'Learning from human preferences (slide 43)',
-				text: 'Model writes several answers\n  → Humans rank the answers\n  → Train a reward model on rankings\n  → Tune the LLM to earn higher reward      (RL: PPO in InstructGPT)\n\nDPO: learns directly from ranked pairs, no separate reward model or RL loop'
+				label: 'Learning from human preferences',
+				text: 'Model writes several answers\n  → Humans rank the answers\n  → Train a reward model on rankings\n  → Tune the LLM to earn higher reward      (RL: PPO in InstructGPT)\n\nDPO: learns directly from ranked pairs, no separate reward model or RL loop',
+				note: 'From slide 43.'
 			},
 			extra: 'content',
 			examples: [

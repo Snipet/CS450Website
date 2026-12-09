@@ -6,14 +6,17 @@ Terms with their meanings and the slides they come from, one row per term
 <script lang="ts">
 	import CitationTag from '$lib/components/ui/CitationTag.svelte';
 	import RichText from '$lib/components/ui/RichText.svelte';
+	import type { DeckId } from '$lib/lectures';
 	import type { Term } from './types';
 
 	interface Props {
 		terms: readonly Term[];
 		heading?: string;
+		/** The card's main deck: citations to it show only the slides. */
+		mainDeck?: DeckId | null;
 	}
 
-	let { terms, heading }: Props = $props();
+	let { terms, heading, mainDeck = null }: Props = $props();
 </script>
 
 {#if heading}<h4 class="sub">{heading}</h4>{/if}
@@ -23,7 +26,7 @@ Terms with their meanings and the slides they come from, one row per term
 			<dt><RichText text={t.term} /></dt>
 			<dd>
 				<RichText text={t.meaning} />
-				{#if t.cite}<CitationTag cite={t.cite} quiet />{/if}
+				{#if t.cite}<CitationTag cite={t.cite} quiet slideOnly={t.cite.deck === mainDeck} />{/if}
 			</dd>
 		</div>
 	{/each}

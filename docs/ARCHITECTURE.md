@@ -612,12 +612,13 @@ Slide errors the tools surface:
   on the held out validation set, the test set once; scikit-learn names
   (`max_depth`, `min_samples_leaf`, `cross_val_score`, `GridSearchCV`), set
   as code in sentences (`hyperMark`, `levelMark` give the marked-up name) and
-  literal in field labels, panel titles, axis labels and aria-labels. The
-  slide 91 diagram: Round r holds out Fold r ("score"), the rest "train".
+  literal in field labels, panel titles and subtitles, axis labels and
+  aria-labels. The slide 91 diagram: Round r holds out Fold r ("score"),
+  the rest "train".
 - **Error rate** (slides 62–65): `(1/n) Σᵢ₌₁ⁿ I(yᵢ ≠ ŷᵢ)`; the matrix has
   "Predicted Class" across, "Actual Class" down, `Class = 1`, `Class = 0`
-  and cells `f11 f10 / f01 f00` (actual, predicted); accuracy
-  `(f11 + f00) / (f11 + f10 + f01 + f00)`; more classes use their names
+  and cells `f₁₁ f₁₀ / f₀₁ f₀₀` (actual, predicted); accuracy
+  `(f₁₁ + f₀₀) / (f₁₁ + f₁₀ + f₀₁ + f₀₀)`; more classes use their names
   ("actual c, predicted d"). Regression: `MSE = (1/n) Σ (yᵢ − f̂(xᵢ))²`.
 - **Overfitting** (slides 66–79, 88): training vs. generalization (testing)
   errors (72); "← Underfitting" and "Overfitting →" either side of the
@@ -702,8 +703,8 @@ restaurant example is Machine Learning (`ml-intro`) slides 13–15.
 
 - Sub- and superscripts in the notes, presets and step sentences are written in the inline markup
   of §5.4 (`p_{i}`, `Split_{Info}`, `e^{−αⱼ}`; `SPLIT_INFO` in `decision-tree/formulas.ts`) and
-  rendered by `RichText`; scikit-learn names (`n_estimators`, `oob_score_`) are set as code. The
-  preset menu renders the markup too.
+  rendered by `RichText`; scikit-learn names (`n_estimators`, `oob_score_`) are set as code (literal
+  in field labels and panel subtitles). The preset menu renders the markup too.
 - Numbers: impurities and gains get 3 decimals unless fewer are exact (`formatMeasure`: `0.940`,
   `0.5`, `0.32`; gain tables offer 4); thresholds up to 4 (`97.5`, `77.5K`; DT 41 prints 97).
   Ensembles: up to 4 decimals (`2.7784`), 3 significant digits below 0.01 (`0.00088`), `∞`, labels
@@ -781,7 +782,7 @@ Slide errors and gaps the tools state:
 
 Deck id `neural-nets` (23 slides).
 
-- **Neuron** (slide 3): inputs `x1 … xn`, weights `w1 … wn`, bias `b`, `w·x = w1x1 + … + wnxn`,
+- **Neuron** (slide 3): inputs `x₁ … xₙ`, weights `w₁ … wₙ`, bias `b`, `w·x = w₁x₁ + … + wₙxₙ`,
   `Output = sgn(w·x + b)`, "Fire (+1) if the total is above 0, else (−1)"; the perceptron.
   Written as on slide 9 (`neuronFormula`), the bias a weight on the constant input 1, negative
   factors in parentheses: `sigmoid(1.0×3.7 + 0.0×3.7 + 1×(−1.5)) = sigmoid(2.2) = 0.90`.
@@ -790,7 +791,7 @@ Deck id `neural-nets` (23 slides).
   weights `1.57·x1 + 1.57·x2 + 14.65`. Vanishing gradient `0.25ⁿ`: `0.25¹⁰` = 1 in 1,048,576.
 - **One straight line** (slide 5): a truth table lists the outputs for (0, 0), (0, 1), (1, 0),
   (1, 1): AND `0001`, OR `0111`, XOR `0110`; unnamed ones in words (`expressionOf`: "x1 and not
-  x2"). Plots put x2 across and x1 up, filled dot = output 1, open dot = 0 (the slide 5 figure),
+  x2"). Plots put x₂ across and x₁ up, filled dot = output 1, open dot = 0 (the slide 5 figure),
   the sgn = +1 side shaded, each point marked right or wrong; lines read `x1 + x2 − 1.5 = 0`.
 - **Perceptron rule** (slide 6): Predict `y′ = sgn(w·x + b)` → Compare `y′` vs. `y` → Nudge
   `w ← w + α(y − y′)x`. "Epoch 1, example (1, 1) with label y = +1: w·x + b = 0, so y′ = −1.
@@ -996,7 +997,9 @@ Deck id `rl` (66 slides): Part 1 MDPs (3–26), Part 2 RL (27–39), Part 3 RL f
   end (slide 44); `P(A beats B) = σ(r(A) − r(B))` (slide 46); `reward − β·KL` (slides 46, 65);
   `G − b`, `A ≈ r + γV(s′) − V(s)` (slide 37); `min(r·A, clip(r, 1−ε, 1+ε)·A)` with r = πnew(a|s) /
   πold(a|s) (slides 42, 65); GRPO `Âᵢ = (rᵢ − mean) / std` (slides 52, 66); DPO
-  `L = −log σ(β log[πθ(yw|x) / πref(yw|x)] − β log[πθ(yl|x) / πref(yl|x)])` (slide 66).
+  `L = −log σ(β log[πθ(yw|x) / πref(yw|x)] − β log[πθ(yl|x) / πref(yl|x)])` (slide 66). The page
+  sets the formulas’ scripts with `<sub>`/`<sup>` (`π_{θ}(y_{w}|x)`, `L^{CLIP}`, `r_{t} A_{t}`); field
+  labels and the chart axis keep the flat `log πθ(yw|x)` and `ratio πnew / πold`.
 - **Grid text** (`parseGridWorld` / `formatGridWorld`): a line per row from the top, squares
   separated by spaces: `.` (or `_`) open, `#` wall, `S` (or `s`) start, a number an exit with that
   value (`+1`, `-1`, `0.5`; `−` reads as minus); blank lines ignored; the 4×3 world is `. . . +1` /

@@ -10,6 +10,7 @@ pseudocode from the slides.
 	import ReviewTable from '$lib/components/review/ReviewTable.svelte';
 	import RichText from '$lib/components/ui/RichText.svelte';
 	import TermList from '$lib/components/review/TermList.svelte';
+	import { cardDeck } from '$lib/components/review/citations';
 	import type { FinalItem } from './sheet';
 
 	interface Props {
@@ -19,16 +20,23 @@ pseudocode from the slides.
 	let { item }: Props = $props();
 
 	const termCount = (n: number) => `${n} ${n === 1 ? 'term' : 'terms'}`;
+	/** The deck the card names under its heading. */
+	const deck = $derived(cardDeck(item));
 </script>
 
 {#if item.terms?.length}
 	<Fold label="Glossary" count={termCount(item.terms.length)}>
-		<TermList terms={item.terms} />
+		<TermList terms={item.terms} mainDeck={deck} />
 	</Fold>
 {/if}
 {#if item.table}
 	<Fold label={item.table.caption ?? 'Table'} count={item.table.caption ? 'table' : undefined}>
-		<ReviewTable caption={item.table.caption} columns={item.table.columns} rows={item.table.rows} />
+		<ReviewTable
+			caption={item.table.caption}
+			columns={item.table.columns}
+			rows={item.table.rows}
+			mainDeck={deck}
+		/>
 		{#if item.table.note}<p class="note"><RichText text={item.table.note} /></p>{/if}
 	</Fold>
 {/if}

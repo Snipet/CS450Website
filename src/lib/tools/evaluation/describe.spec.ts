@@ -128,19 +128,19 @@ describe('tally steps', () => {
 		expect(tallyStepCount(runMatrix(data))).toBe(11);
 		expect(describeTallyStep(data, 0)).toBe('Start with every count at 0.');
 		expect(describeTallyStep(data, 1)).toBe(
-			'Human: actual Yes, predicted No: wrong (I = 1), f10 + 1.'
+			'Human: actual Yes, predicted No: wrong (I = 1), f₁₀ + 1.'
 		);
 		expect(describeTallyStep(data, 2)).toBe(
-			'Pigeon: actual No, predicted No: right (I = 0), f00 + 1.'
+			'Pigeon: actual No, predicted No: right (I = 0), f₀₀ + 1.'
 		);
 	});
 	it('names cells', () => {
-		expect(cellName(['Yes', 'No'], 0, 0)).toBe('f11');
-		expect(cellName(['Yes', 'No'], 1, 0)).toBe('f01');
+		expect(cellName(['Yes', 'No'], 0, 0)).toBe('f₁₁');
+		expect(cellName(['Yes', 'No'], 1, 0)).toBe('f₀₁');
 		expect(cellName(['a', 'b', 'c'], 2, 1)).toBe('the actual c, predicted b cell');
 		const unnamed = parseRecords('a b').data!;
 		expect(describeTallyStep(unnamed, 1)).toBe(
-			'Record 1: actual a, predicted b: wrong (I = 1), f10 + 1.'
+			'Record 1: actual a, predicted b: wrong (I = 1), f₁₀ + 1.'
 		);
 	});
 });

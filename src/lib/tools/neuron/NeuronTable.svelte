@@ -12,6 +12,7 @@ the bias, the total w·x + b, and the output. Inputs can be added and removed.
 		type NeuronResult
 	} from '$lib/theory/neural';
 	import { totalText } from './describe';
+	import { sub } from './view';
 
 	interface Props {
 		x: number[];
@@ -55,9 +56,9 @@ the bias, the total w·x + b, and the output. Inputs can be added and removed.
 	</div>
 	{#each w.map((_, i) => i) as i (i)}
 		<div class="row">
-			<span class="name">x{i + 1}</span>
+			<span class="name">x{sub(i + 1)}</span>
 			<NumberField
-				label="Input x{i + 1}"
+				label="Input x{sub(i + 1)}"
 				hideLabel
 				size="sm"
 				bind:value={x[i]}
@@ -67,7 +68,7 @@ the bias, the total w·x + b, and the output. Inputs can be added and removed.
 				{onchange}
 			/>
 			<NumberField
-				label="Weight w{i + 1}"
+				label="Weight w{sub(i + 1)}"
 				hideLabel
 				size="sm"
 				bind:value={w[i]}
@@ -111,7 +112,7 @@ the bias, the total w·x + b, and the output. Inputs can be added and removed.
 		</Button>
 		<Button size="sm" variant="ghost" disabled={w.length <= 1} onclick={removeInput}>
 			{#snippet icon()}<Icon name="minus" />{/snippet}
-			Remove x{w.length}
+			Remove x{sub(w.length)}
 		</Button>
 	</div>
 	<p class="exact">

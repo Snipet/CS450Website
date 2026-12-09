@@ -19,11 +19,9 @@ describe('DRILLS', () => {
 		// Compiling 17 drill components takes seconds on a busy machine.
 	}, 30_000);
 
-	it('titles one drill by its own title and several drills together', () => {
+	it('titles one drill by its own title and several drills by their short names', () => {
 		expect(practiceTitle(['bayes-rule'])).toBe(DRILLS['bayes-rule'].title);
 		const both: DrillId[] = ['clustering-k-means', 'clustering-linkage'];
-		expect(practiceTitle(both)).toBe(
-			`Practice: ${DRILLS['clustering-k-means'].title.slice(10)}; ${DRILLS['clustering-linkage'].title.slice(10)}`
-		);
+		expect(practiceTitle(both)).toBe('Practice: k-means and the next merge');
 	});
 });

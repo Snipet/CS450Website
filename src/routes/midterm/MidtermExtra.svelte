@@ -1,11 +1,13 @@
 <!--
 @component
-The midterm sheet's extra content by id: environment types, the algorithm
-and pros-and-cons tables, the definitions glossary, and the Lisp examples
-(with links that run them in the Lisp evaluator).
+The midterm sheet's extra content by id, each part folded until opened:
+environment types, the algorithm and pros-and-cons tables, the definitions
+glossary, and the Lisp examples (with links that run them in the Lisp
+evaluator).
 -->
 <script lang="ts">
 	import CodeBlock from '$lib/components/review/CodeBlock.svelte';
+	import Fold from '$lib/components/review/Fold.svelte';
 	import ReviewTable from '$lib/components/review/ReviewTable.svelte';
 	import TermList from '$lib/components/review/TermList.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
@@ -28,6 +30,8 @@ and pros-and-cons tables, the definitions glossary, and the Lisp examples
 	let { kind }: Props = $props();
 
 	const lispHref = (code: string) => toolLink('lisp', { code });
+	const termCount = (n: number) => `${n} ${n === 1 ? 'term' : 'terms'}`;
+	const glossarySize = GLOSSARY.reduce((n, g) => n + g.terms.length, 0);
 	const traceText = [LISP_TRACE.call, ...LISP_TRACE.steps.map((step) => `= ${step}`)].join('\n');
 </script>
 
@@ -42,41 +46,53 @@ and pros-and-cons tables, the definitions glossary, and the Lisp examples
 {/snippet}
 
 {#if kind === 'environments'}
-	<TermList terms={ENVIRONMENT_TYPES} />
+	<Fold label="Environment types" count={termCount(ENVIRONMENT_TYPES.length)}>
+		<TermList terms={ENVIRONMENT_TYPES} />
+	</Fold>
 {:else if kind === 'algorithms'}
-	<ReviewTable
-		columns={['Algorithm', 'Frontier', 'Takes next']}
-		rows={ALGORITHMS.map((a) => ({ cells: [a.name, a.frontier, a.next], cite: a.cite }))}
-	/>
-{:else if kind === 'pros-cons'}
-	<ReviewTable
-		columns={['Method', 'Pros', 'Cons']}
-		rows={PROS_CONS.map((p) => ({ cells: [p.name, p.pros, p.cons] }))}
-	/>
-{:else if kind === 'glossary'}
-	{#each GLOSSARY as g (g.group)}
-		<TermList heading={g.group} terms={g.terms} />
-	{/each}
-{:else if kind === 'lisp-basics'}
-	<div class="forms">
+	<Fold label="What each algorithm takes next" count="table">
 		<ReviewTable
-			caption="Lisp forms and their values"
-			columns={['Form', 'Value']}
-			rows={LISP_FORMS.map((f) => ({ cells: [f.form, f.value] }))}
-			mono
+			columns={['Algorithm', 'Frontier', 'Takes next']}
+			rows={ALGORITHMS.map((a) => ({ cells: [a.name, a.frontier, a.next], cite: a.cite }))}
 		/>
-	</div>
-	<h4 class="sub">A traced call</h4>
-	<CodeBlock code={LISP_TRACE.code} />
-	<CodeBlock code={traceText} label="Trace of the call" />
-	{@render runLink(`${LISP_TRACE.code}\n\n${LISP_TRACE.call}`)}
+	</Fold>
+{:else if kind === 'pros-cons'}
+	<Fold label="Pros and cons of the methods" count="table">
+		<ReviewTable
+			columns={['Method', 'Pros', 'Cons']}
+			rows={PROS_CONS.map((p) => ({ cells: [p.name, p.pros, p.cons] }))}
+		/>
+	</Fold>
+{:else if kind === 'glossary'}
+	<Fold label="Glossary" count={termCount(glossarySize)}>
+		{#each GLOSSARY as g (g.group)}
+			<TermList heading={g.group} terms={g.terms} />
+		{/each}
+	</Fold>
+{:else if kind === 'lisp-basics'}
+	<Fold label="Lisp forms and a traced call" count="example">
+		<div class="forms">
+			<ReviewTable
+				caption="Lisp forms and their values"
+				columns={['Form', 'Value']}
+				rows={LISP_FORMS.map((f) => ({ cells: [f.form, f.value] }))}
+				mono
+			/>
+		</div>
+		<h4 class="sub">A traced call</h4>
+		<CodeBlock code={LISP_TRACE.code} />
+		<CodeBlock code={traceText} label="Trace of the call" />
+		{@render runLink(`${LISP_TRACE.code}\n\n${LISP_TRACE.call}`)}
+	</Fold>
 {:else if kind === 'lisp-patterns'}
-	{#each LISP_PATTERNS as p (p.title)}
-		<h4 class="sub">{p.title}</h4>
-		<CodeBlock code={p.code} />
-		<p class="call"><span class="mono">{p.call}</span> → <span class="mono">{p.value}</span></p>
-		{@render runLink(`${p.code}\n\n${p.call}`)}
-	{/each}
+	<Fold label="Patterns for writing functions" count="{LISP_PATTERNS.length} examples">
+		{#each LISP_PATTERNS as p (p.title)}
+			<h4 class="sub">{p.title}</h4>
+			<CodeBlock code={p.code} />
+			<p class="call"><span class="mono">{p.call}</span> → <span class="mono">{p.value}</span></p>
+			{@render runLink(`${p.code}\n\n${p.call}`)}
+		{/each}
+	</Fold>
 {/if}
 
 <style>

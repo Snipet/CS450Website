@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RichText from '$lib/components/ui/RichText.svelte';
 	import {
 		Badge,
 		Callout,
@@ -258,7 +259,7 @@
 					<div class="preset-note">
 						<p>
 							<strong>{preset.label}.</strong>
-							{preset.description}
+							<RichText text={preset.description ?? ''} />
 						</p>
 						{#if preset.cite}<CitationTag cite={preset.cite} />{/if}
 					</div>
@@ -310,7 +311,7 @@
 			<Panel title={NOTES[0].title}>
 				<ul class="idea">
 					{#each NOTES[0].points as point, i (i)}
-						<li>{point}</li>
+						<li><RichText text={point} /></li>
 					{/each}
 				</ul>
 			</Panel>
@@ -340,7 +341,7 @@
 					<CodePanel {lines} {view} />
 					<p class="code-note">
 						Russell & Norvig, Figure 3.26. A call whose best successor has f = ∞ returns failure, ∞
-						even when f_limit = ∞; as printed, the loop would call that successor again forever.
+						even when <code>f_limit</code> = ∞; as printed, the loop would call that successor again forever.
 						Ties go to the first successor in alphabetical order.
 					</p>
 				</Panel>
@@ -494,7 +495,7 @@
 						<h3 id="note-{note.id}">{note.title}</h3>
 						<ul>
 							{#each note.points as point, i (i)}
-								<li>{point}</li>
+								<li><RichText text={point} /></li>
 							{/each}
 						</ul>
 						{#if note.cite}<CitationTag cite={note.cite} />{/if}

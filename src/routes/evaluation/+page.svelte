@@ -905,13 +905,13 @@
 										{#if binaryTerms}
 											{@const m = shownMatrix}
 											<p>
-												Accuracy = (f11 + f00) / (f11 + f10 + f01 + f00) = ({m[0][0]} + {m[1][1]}) /
+												Accuracy = (f₁₁ + f₀₀) / (f₁₁ + f₁₀ + f₀₁ + f₀₀) = ({m[0][0]} + {m[1][1]}) /
 												({m[0][0]}
 												+ {m[0][1]} + {m[1][0]} + {m[1][1]}) =
 												<strong>{summary.total ? acc(summary.accuracy) : '—'}</strong>
 											</p>
 											<p>
-												Error rate = (f10 + f01) / (f11 + f10 + f01 + f00) = ({m[0][1]} + {m[1][0]})
+												Error rate = (f₁₀ + f₀₁) / (f₁₁ + f₁₀ + f₀₁ + f₀₀) = ({m[0][1]} + {m[1][0]})
 												/ {summary.total}
 												= <strong>{summary.total ? acc(summary.errorRate) : '—'}</strong>
 											</p>

@@ -2,12 +2,14 @@
 @component
 A confusion matrix laid out as Decision Trees slide 63 lays it out, sized for
 a narrow column: "Predicted Class" across, "Actual Class" down. Two classes
-are labeled Class = 1 and Class = 0 with the cells f11, f10, f01, f00; three
+are labeled Class = 1 and Class = 0 with the cells f₁₁, f₁₀, f₀₁, f₀₀; three
 use their names. Shows counts (correct predictions on the diagonal shaded
 when `shade` is set), or, given `values`, one field per cell to type the
 counts in; cells listed in `wrong` (reading order) are outlined.
 -->
 <script lang="ts">
+	import RichText from '$lib/components/ui/RichText.svelte';
+	import { plainText } from '$lib/components/ui/rich-text';
 	import { cellName, classLabel } from './confusion-matrix-drill';
 
 	interface Props {
@@ -75,16 +77,16 @@ counts in; cells listed in `wrong` (reading order) are outlined.
 					{#each idx as p (p)}
 						{@const i = a * k + p}
 						<td class={{ diag: shade && a === p, off: shade && a !== p, bad: bad.has(i) }}>
-							{#if binary}<span class="f">{cellName(classes, a, p)}</span>{/if}
+							{#if binary}<span class="f"><RichText text={cellName(classes, a, p)} /></span>{/if}
 							{#if values}
 								<input
 									type="text"
 									inputmode="numeric"
 									autocomplete="off"
 									bind:value={values[a][p]}
-									aria-label="{binary ? `${cellName(classes, a, p)}: ` : ''}actual {title(
-										a
-									)}, predicted {title(p)}"
+									aria-label="{binary
+										? `${plainText(cellName(classes, a, p))}: `
+										: ''}actual {title(a)}, predicted {title(p)}"
 									aria-invalid={bad.has(i) ? 'true' : undefined}
 									{oninput}
 								/>

@@ -7,6 +7,11 @@ card's folded parts), and the topic navigation. The page supplies its sheet,
 its extra content and practice drills (snippets), and its own
 `<svelte:head>`.
 -->
+<script lang="ts" module>
+	/** Whether a review page has mounted since the document loaded (later mounts are client navigations). */
+	let mountedBefore = false;
+</script>
+
 <script lang="ts" generics="I extends ReviewItem">
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
@@ -57,13 +62,84 @@ its extra content and practice drills (snippets), and its own
 	const order = sections.flatMap((s) => s.items.map((i) => i.id));
 	// svelte-ignore state_referenced_locally
 	const checklist = new Checklist(order, storageKey);
-	onMount(() => checklist.load());
+	// The stored settings open folds and hide cards after the page has been laid
+	// out and scrolled (to a #hash, or to the position of a reload), so the reader
+	// is put back once they apply: on the hash target, or on the card they were
+	// reading when the page was left (saved per tab).
+	// The key is fixed for the page's lifetime, like the checklist's.
+	// svelte-ignore state_referenced_locally
+	const anchorKey = `${storageKey}:anchor`;
+
+	function saveAnchor() {
+		const id = order.find((i) => {
+			const card = visible(i) ? document.getElementById(i) : null;
+			return card ? card.getBoundingClientRect().bottom > 100 : false;
+		});
+		const card = id ? document.getElementById(id) : null;
+		try {
+			if (card)
+				sessionStorage.setItem(
+					anchorKey,
+					JSON.stringify({ id, top: card.getBoundingClientRect().top })
+				);
+			else sessionStorage.removeItem(anchorKey);
+		} catch {
+			// Storage blocked: the browser's own restore is all there is.
+		}
+	}
+
+	function savedAnchor(): { id: string; top: number } | null {
+		try {
+			const value: unknown = JSON.parse(sessionStorage.getItem(anchorKey) ?? 'null');
+			if (typeof value !== 'object' || value === null) return null;
+			const { id, top } = value as Record<string, unknown>;
+			return typeof id === 'string' && typeof top === 'number' ? { id, top } : null;
+		} catch {
+			return null;
+		}
+	}
+
+	onMount(() => {
+		const firstLoad = !mountedBefore;
+		mountedBefore = true;
+		const navigation = performance.getEntriesByType('navigation')[0] as
+			PerformanceNavigationTiming | undefined;
+		const restored = navigation?.type === 'reload' || navigation?.type === 'back_forward';
+		const anchor = firstLoad && restored ? savedAnchor() : null;
+		const stop = checklist.load();
+		if (checklist.showDetails || checklist.hideChecked) {
+			tick().then(() =>
+				requestAnimationFrame(() => {
+					const target = location.hash
+						? document.getElementById(decodeURIComponent(location.hash.slice(1)))
+						: null;
+					if (target) target.scrollIntoView({ block: 'start' });
+					else if (anchor) {
+						const card = document.getElementById(anchor.id);
+						if (card) scrollBy(0, card.getBoundingClientRect().top - anchor.top);
+					}
+				})
+			);
+		}
+		addEventListener('pagehide', saveAnchor);
+		return () => {
+			stop();
+			removeEventListener('pagehide', saveAnchor);
+		};
+	});
 	// Every fold on the page opens and closes with this setting.
 	setReviewView({
 		get showDetails() {
 			return checklist.showDetails;
 		}
 	});
+
+	/** "2", or "1, 4" for a part made of two sections. */
+	const sectionNumbers = (ids: readonly string[]) =>
+		ids
+			.map((id) => sections.find((s) => s.id === id)?.number)
+			.filter((n) => n !== undefined)
+			.join(', ');
 
 	const sectionIds = (id: string) =>
 		sections.find((s) => s.id === id)?.items.map((i) => i.id) ?? [];
@@ -92,6 +168,23 @@ its extra content and practice drills (snippets), and its own
 		document.getElementById(`${id}-title`)?.focus({ preventScroll: true });
 	}
 
+	/**
+	 * Checks an item off. When that hides its card, focus moves to the next card
+	 * still shown in the section, or to the section's "all checked" line, so
+	 * keyboard and screen-reader users keep their place.
+	 */
+	async function setChecked(id: string, value: boolean) {
+		const hides = value && checklist.hideChecked;
+		const section = sections.find((s) => s.items.some((i) => i.id === id));
+		const rest = section?.items.map((i) => i.id).filter((i) => i !== id && visible(i)) ?? [];
+		const next = rest.find((i) => order.indexOf(i) > order.indexOf(id)) ?? rest.at(-1);
+		checklist.set(id, value);
+		if (!hides || !section) return;
+		await tick();
+		const target = document.getElementById(next ? `${next}-title` : `${section.id}-done`);
+		target?.focus();
+	}
+
 	function jumpNext() {
 		const id = nextUnchecked(order, checklist.checked, lastJump);
 		if (id) jumpTo(id);
@@ -113,7 +206,14 @@ its extra content and practice drills (snippets), and its own
 					if (e.isIntersecting) inView.add(e.target.id);
 					else inView.delete(e.target.id);
 				}
-				current = shown.find((id) => inView.has(id)) ?? current;
+				// The last card in the band: the one whose heading the reader has reached.
+				const hit = shown.findLast((id) => inView.has(id));
+				if (hit) current = hit;
+				else {
+					// Above every card (a jump to the top): nothing is being read.
+					const first = shown[0] ? document.getElementById(shown[0]) : null;
+					if (first && first.getBoundingClientRect().top > 100) current = null;
+				}
 			},
 			// A band under the header: the card crossing it is the one being read. A jump
 			// lands a card 72px down (the page's scroll padding), inside the band.
@@ -203,16 +303,24 @@ its extra content and practice drills (snippets), and its own
 			</p>
 			{@render meter(overall.done, overall.total, 'All topics')}
 		</div>
-		<ul class="groups" aria-label={groupsLabel}>
-			{#each parts as g (g.label)}
-				<li>
-					<span class="group-label">{g.label}</span>
-					<span class="group-points">{g.weight}</span>
-					{@render meter(g.progress.done, g.progress.total, g.label)}
-					<span class="group-count">{g.progress.done}/{g.progress.total}</span>
-				</li>
-			{/each}
-		</ul>
+		<details class="parts">
+			<summary>
+				<Icon name="chevron-right" size={14} class="parts-chevron" />
+				Progress by part of the exam
+			</summary>
+			<ul class="groups" aria-label={groupsLabel}>
+				{#each parts as g (g.label)}
+					<li>
+						<span class="group-label"
+							><span class="group-num">{sectionNumbers(g.sections)}</span> {g.label}</span
+						>
+						<span class="group-points">{g.weight}</span>
+						{@render meter(g.progress.done, g.progress.total, g.label)}
+						<span class="group-count">{g.progress.done}/{g.progress.total}</span>
+					</li>
+				{/each}
+			</ul>
+		</details>
 		<div class="actions">
 			<Button
 				variant="primary"
@@ -295,7 +403,7 @@ its extra content and practice drills (snippets), and its own
 							{item}
 							section={section.number}
 							checked={checklist.has(item.id)}
-							onchange={(v) => checklist.set(item.id, v)}
+							onchange={(v) => setChecked(item.id, v)}
 							{extra}
 							{practice}
 							{practiceTitle}
@@ -303,7 +411,7 @@ its extra content and practice drills (snippets), and its own
 						/>
 					{/each}
 					{#if !shown.length}
-						<p class="all-done">
+						<p class="all-done" id="{section.id}-done" tabindex="-1">
 							<Icon name="check" size={16} />
 							All {p.total}
 							{p.total === 1 ? 'topic' : 'topics'} in this section are checked off.
@@ -337,9 +445,9 @@ its extra content and practice drills (snippets), and its own
 
 	/* ---------- progress ---------- */
 	.overview {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-		gap: var(--space-4) var(--space-6);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
 		padding: var(--space-4) var(--space-5);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-lg);
@@ -349,8 +457,43 @@ its extra content and practice drills (snippets), and its own
 	.overall {
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
 		gap: var(--space-2);
+		max-width: 32rem;
+	}
+	.parts summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 8px 4px 4px;
+		border-radius: var(--radius);
+		color: var(--text-2);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		cursor: pointer;
+		list-style: none;
+		user-select: none;
+	}
+	.parts summary::-webkit-details-marker {
+		display: none;
+	}
+	.parts summary:hover {
+		background: var(--surface-2);
+	}
+	.parts :global(.parts-chevron) {
+		color: var(--accent);
+		transition: transform var(--duration) var(--ease);
+	}
+	.parts[open] :global(.parts-chevron) {
+		transform: rotate(90deg);
+	}
+	.parts .groups {
+		padding: var(--space-2) 0 var(--space-1) var(--space-1);
+	}
+	.group-num {
+		display: inline-block;
+		min-width: 2.2em;
+		color: var(--text-3);
+		font-variant-numeric: tabular-nums;
 	}
 	.count {
 		margin: 0;
@@ -387,7 +530,7 @@ its extra content and practice drills (snippets), and its own
 	}
 	.groups li {
 		display: grid;
-		grid-template-columns: minmax(0, 9rem) 6.5rem minmax(4rem, 1fr) 2.5rem;
+		grid-template-columns: minmax(0, 22rem) 5.5rem minmax(4rem, 12rem) 2.5rem;
 		align-items: center;
 		gap: var(--space-3);
 		font-size: var(--text-sm);
@@ -404,7 +547,6 @@ its extra content and practice drills (snippets), and its own
 		text-align: right;
 	}
 	.actions {
-		grid-column: 1 / -1;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -576,6 +718,10 @@ its extra content and practice drills (snippets), and its own
 		.toc-side {
 			display: block;
 		}
+		.toc-side {
+			/* The sticky list must not be the browser's scroll anchor: the cards are. */
+			overflow-anchor: none;
+		}
 		.toc-side nav {
 			position: sticky;
 			top: calc(56px + var(--space-5));
@@ -593,15 +739,14 @@ its extra content and practice drills (snippets), and its own
 	}
 	@media (max-width: 760px) {
 		.overview {
-			grid-template-columns: minmax(0, 1fr);
 			padding: var(--space-4);
 		}
 		.groups li {
 			grid-template-columns: minmax(0, 1fr) auto 2.5rem;
 		}
+		/* The counts say it; bars on their own rows would double the list. */
 		.groups .meter {
-			grid-column: 1 / -1;
-			grid-row: 2;
+			display: none;
 		}
 	}
 </style>

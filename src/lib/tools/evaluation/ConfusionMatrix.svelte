@@ -2,7 +2,7 @@
 @component
 A confusion matrix in the layout of Decision Trees slide 63: "Predicted
 Class" across, "Actual Class" down. Two classes are labeled Class = 1 and
-Class = 0 with the cells f11, f10, f01, f00; more classes use their names.
+Class = 0 with the cells f₁₁, f₁₀, f₀₁, f₀₀; more classes use their names.
 Correct predictions are on the diagonal. In counts mode every cell is an
 editable number.
 -->
@@ -81,7 +81,9 @@ editable number.
 									max={MAX_COUNT}
 									step="1"
 									value={matrix[a][p]}
-									aria-label="{binary ? cellName(classes, a, p) : ''} actual {c}, predicted {d}"
+									aria-label="{binary
+										? cellName(classes, a, p).normalize('NFKC')
+										: ''} actual {c}, predicted {d}"
 									oninput={(e) => input(a, p, e)}
 									onblur={(e) => blur(a, p, e)}
 								/>

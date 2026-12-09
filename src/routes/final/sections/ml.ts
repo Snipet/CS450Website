@@ -451,8 +451,8 @@ export const section: FinalSection = {
 				]
 			},
 			code: {
-				label: 'Tree M1 on the slide 76 test set',
-				text: 'Class 1 = mammal. M1’s predictions:\n  Human, Dolphin   Warm-blooded, Gives Birth, not Four-legged → Non-mammals  (actual: mammal)\n  Spiny Anteater   Warm-blooded, does not give birth          → Non-mammals  (actual: mammal)\n  Elephant         Warm-blooded, Gives Birth, Four-legged     → Mammals      (correct)\n  other 6 records                                             → Non-mammals  (correct)\n\n                        Predicted Class\n                        Class = 1   Class = 0\n  Actual    Class = 1   f_{11} = 1     f_{10} = 3\n  Class     Class = 0   f_{01} = 0     f_{00} = 6\n\n  Accuracy   = (f_{11} + f_{00}) / total = (1 + 6) / 10 = 0.7\n  Error rate = (f_{10} + f_{01}) / total = (3 + 0) / 10 = 0.3   (slide 76: "Test error rate: 30%")',
+				label: 'Tree M1 on the mammal test set',
+				text: 'Class 1 = mammal. M1’s predictions:\n  Human, Dolphin    Warm-blooded, Gives Birth, not Four-legged\n                    → Non-mammals  (actual: mammal)\n  Spiny Anteater    Warm-blooded, does not give birth\n                    → Non-mammals  (actual: mammal)\n  Elephant          Warm-blooded, Gives Birth, Four-legged\n                    → Mammals      (correct)\n  other 6 records   → Non-mammals  (correct)\n\n                        Predicted Class\n                        Class = 1   Class = 0\n  Actual    Class = 1   f_{11} = 1     f_{10} = 3\n  Class     Class = 0   f_{01} = 0     f_{00} = 6\n\n  Accuracy   = (f_{11} + f_{00}) / total = (1 + 6) / 10 = 0.7\n  Error rate = (f_{10} + f_{01}) / total = (3 + 0) / 10 = 0.3\n               (slide 76: "Test error rate: 30%")',
 				note: 'Decision Trees, slides 76–78: the 10-record mammal test set. The counts are computed from the slides; the slides state the 30%.'
 			},
 			extra: 'content',

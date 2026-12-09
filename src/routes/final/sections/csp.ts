@@ -95,7 +95,7 @@ export const section: FinalSection = {
 							'Cryptarithmetic: TWO + TWO = FOUR',
 							'T, W, O, F, U, R; carries X_{1}, X_{2}',
 							'{0, 1, 2, …, 9}',
-							'`O + O = R + 10 * X_{1}`; `W + W + X_{1} = U + 10 * X_{2}`; `T + T + X_{2} = O + 10 * F`; Alldiff(T, W, O, F, U, R); T ≠ 0, F ≠ 0'
+							'O + O = R + 10 * X_{1}; W + W + X_{1} = U + 10 * X_{2}; T + T + X_{2} = O + 10 * F; Alldiff(T, W, O, F, U, R); T ≠ 0, F ≠ 0'
 						],
 						cite: { deck: 'csp', slide: 9 }
 					},
@@ -639,12 +639,12 @@ export const section: FinalSection = {
 			short: 'Domain splitting',
 			facts: [
 				{
-					text: '**Domain splitting**: when arc consistency finishes with more than one element in some domains, search is needed. Split a domain, then recursively solve each half.',
-					cite: { deck: 'csp-pm', slide: 16 }
+					text: '**Need for search**: when arc consistency finishes with more than one value in some domains, there may or may not be a solution. Arc consistency alone cannot tell, so search is needed.',
+					cite: { deck: 'csp-pm', slide: [15, 16] }
 				},
 				{
-					text: '**Need for search**: more than one value in some domains means there may or may not be a solution. Arc consistency alone cannot tell.',
-					cite: { deck: 'csp-pm', slide: 15 }
+					text: '**Domain splitting**: split a domain, then recursively solve each half.',
+					cite: { deck: 'csp-pm', slide: 16 }
 				},
 				{
 					text: '**Split point**: it is often best to split a domain in half.',

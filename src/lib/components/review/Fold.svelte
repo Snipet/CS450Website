@@ -39,18 +39,28 @@ can reach it; heavy content (a practice drill) renders when first opened.
 	let { label, count, follow = true, eager = true, children }: Props = $props();
 
 	const view = getContext<ReviewView | undefined>(KEY);
-	let open = $state(false);
+	let el = $state<HTMLDetailsElement>();
+	/** Whether the fold has ever been open (lazy content renders from then on). */
 	let opened = $state(false);
+	/** The setting's value when it last opened or closed this fold. */
+	let applied: boolean | undefined;
 
+	// Follow "Show all details", but only write to the element when the setting
+	// changes (or starts out on). Hydration never closes a fold, so one the
+	// browser opened for a link to text inside it (#:~:text=…) stays open.
 	$effect(() => {
-		if (follow && view) open = view.showDetails;
-	});
-	$effect(() => {
-		if (open) opened = true;
+		if (!el || !follow || !view) return;
+		const want = view.showDetails;
+		if (want === applied) return;
+		const first = applied === undefined;
+		applied = want;
+		if (first && !want) return;
+		el.open = want;
+		if (want) opened = true;
 	});
 </script>
 
-<details class="fold" bind:open>
+<details class="fold" bind:this={el} ontoggle={() => el?.open && (opened = true)}>
 	<summary>
 		<span class="chevron" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
 		<span class="label">{label}</span>

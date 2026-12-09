@@ -90,9 +90,9 @@ export function describeGridStep(run: GridRun, i: number, folds: number): string
 	return `${keep} Train it on the whole training set and look at the test set once, at the very end: accuracy ${acc(run.test.accuracy)} (${run.test.correct} of ${run.test.total}).`;
 }
 
-/** f11, f10, f01, f00 for a two-class matrix (Class = 1 first); "the actual red, predicted green cell" otherwise. */
+/** f₁₁, f₁₀, f₀₁, f₀₀ for a two-class matrix (Class = 1 first); "the actual red, predicted green cell" otherwise. */
 export function cellName(classes: readonly string[], a: number, p: number): string {
-	if (classes.length === 2) return `f${a === 0 ? 1 : 0}${p === 0 ? 1 : 0}`;
+	if (classes.length === 2) return `f${a === 0 ? '₁' : '₀'}${p === 0 ? '₁' : '₀'}`;
 	return `the actual ${classes[a]}, predicted ${classes[p]} cell`;
 }
 

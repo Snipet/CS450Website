@@ -138,14 +138,17 @@ describe('SHEET', () => {
 			expect(richProblems(text), `${where}: “${text}”`).toEqual([]);
 		expect(itemById('search-ucs')?.facts.at(-1)?.text).toContain('O(b^{C*/ε})');
 		expect(ALGORITHMS.find((a) => a.name === 'RBFS')?.next).toContain('`f_limit`');
-		// Headings and Lisp code are printed as typed, so they hold no marks.
+		// Headings and Lisp code are printed as typed, so they hold no marks and no raw notation.
 		const typed = [
 			...SHEET.map((s) => s.title),
 			...allItems.flatMap((i) => [i.title, i.short ?? '']),
 			...GLOSSARY.map((g) => g.group),
 			...LISP_FORMS.flatMap((f) => [f.form, f.value])
 		];
-		for (const text of typed) expect(plainText(text), text).toBe(text);
+		for (const text of typed) {
+			expect(plainText(text), text).toBe(text);
+			expect(richProblems(text), text).toEqual([]);
+		}
 	});
 
 	it('gives Lisp values the evaluator agrees with', () => {

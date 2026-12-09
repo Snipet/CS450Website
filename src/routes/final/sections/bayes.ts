@@ -57,7 +57,7 @@ export const section: FinalSection = {
 			],
 			code: {
 				label: 'Conditional independence in the dentist joint',
-				text: 'P(Toothache, Catch, Cavity)\n  = P(Cavity) P(Catch | Cavity) P(Toothache | Catch, Cavity)    chain rule\n  = P(Cavity) P(Catch | Cavity) P(Toothache | Cavity)           Toothache and Catch conditionally\n                                                                independent given Cavity\n\nnumbers: 2³ − 1 = 7 independent entries  →  1 + 2 + 2 = 5 independent numbers'
+				text: 'P(Toothache, Catch, Cavity)\n  = P(Cavity) P(Catch | Cavity) P(Toothache | Catch, Cavity)   chain rule\n  = P(Cavity) P(Catch | Cavity) P(Toothache | Cavity)          Toothache and Catch\n                                                               conditionally independent\n                                                               given Cavity\n\nnumbers: 2³ − 1 = 7 independent entries  →  1 + 2 + 2 = 5 independent numbers'
 			},
 			extra: 'content',
 			examples: [
@@ -95,7 +95,7 @@ export const section: FinalSection = {
 				},
 				{
 					question:
-						'The joint P(Cavity, Toothache) of the slides is 0.8 (`Cavity = false ∧ Toothache = false`), 0.1 (`false ∧ true`), 0.05 (`true ∧ false`), 0.05 (`true ∧ true`). Are Cavity and Toothache independent?',
+						'The joint P(Cavity, Toothache) of the slides: neither 0.8, Toothache only 0.1, Cavity only 0.05, both 0.05. Are Cavity and Toothache independent?',
 					answer:
 						'No. `P(Cavity = true) P(Toothache = true) = 0.1 × 0.15 = 0.015`, but `P(Cavity = true, Toothache = true) = 0.05`. Equivalently, `P(Cavity = true | Toothache = true) = 0.05 / 0.15 = 0.333`, not `P(Cavity = true) = 0.1`.',
 					cite: { deck: 'probability', slide: [20, 21] }
@@ -232,7 +232,7 @@ export const section: FinalSection = {
 			],
 			code: {
 				label: 'Marie’s wedding and the screening test',
-				text: 'Marie’s wedding\nP(rain | predict) = P(predict | rain)P(rain) / P(predict)\n  = P(predict | rain)P(rain) / [P(predict | rain)P(rain) + P(predict | ¬rain)P(¬rain)]\n  = 0.9×0.014 / (0.9×0.014 + 0.1×0.986)\n  = 0.0126 / (0.0126 + 0.0986)\n  = 0.111\n\nScreening test\nP(cancer | positive) = P(positive | cancer)P(cancer) / P(positive)\n  = P(positive | cancer)P(cancer) / [P(positive | cancer)P(cancer) + P(positive | ¬cancer)P(¬cancer)]\n  = 0.8×0.01 / (0.8×0.01 + 0.096×0.99)\n  = 0.008 / (0.008 + 0.095)\n  = 0.0776',
+				text: 'Marie’s wedding\nP(rain | predict) = P(predict | rain)P(rain) / P(predict)\n  = P(predict | rain)P(rain) / [P(predict | rain)P(rain)\n                                + P(predict | ¬rain)P(¬rain)]\n  = 0.9×0.014 / (0.9×0.014 + 0.1×0.986)\n  = 0.0126 / (0.0126 + 0.0986)\n  = 0.111\n\nScreening test\nP(cancer | positive) = P(positive | cancer)P(cancer) / P(positive)\n  = P(positive | cancer)P(cancer) / [P(positive | cancer)P(cancer)\n                                     + P(positive | ¬cancer)P(¬cancer)]\n  = 0.8×0.01 / (0.8×0.01 + 0.096×0.99)\n  = 0.008 / (0.008 + 0.095)\n  = 0.0776',
 				note: 'Marie’s wedding: with `P(rain) = 5/365` exactly, the result is `4.5 / 40.5 = 1/9 ≈ 0.111`. The rounded terms as printed, `0.0126 / 0.1112`, give 0.113. Screening test: 0.095 is 0.09504 rounded.'
 			},
 			extra: 'content',
@@ -346,7 +346,7 @@ export const section: FinalSection = {
 					cite: { deck: 'bayes-inference', slide: 28 }
 				},
 				{
-					text: '**Laplacian smoothing**: `P(word | class) = (occurrences in docs from this class + 1) / (total words in docs from this class + V)`. V is the total number of unique words.',
+					text: '**Laplacian smoothing**: P(word | class) = (occurrences in docs from this class + 1) / (total words in docs from this class + V). V is the total number of unique words.',
 					cite: { deck: 'bayes-inference', slide: 28 }
 				}
 			],
@@ -381,7 +381,7 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'Spam model parameters from the slides',
+				caption: 'Spam model parameters',
 				columns: ['Word', 'P(word | spam)', 'P(word | ¬spam)'],
 				rows: [
 					{
@@ -404,12 +404,12 @@ export const section: FinalSection = {
 						cite: { deck: 'bayes-inference', slide: 26 }
 					}
 				],
-				note: 'Each column is the top of its list. The lists continue.'
+				note: 'From slide 26. Each column is the top of its list. The lists continue.'
 			},
 			code: {
 				kind: 'formulas',
 				label: 'Naïve Bayes for document classification',
-				text: 'P(class | document) ∝ P(class) ∏ᵢ P(wᵢ | class)                 i = 1 … n, the document’s words\nL(class | document) = log P(class) + Σᵢ log P(wᵢ | class)      avoids underflow\n\nML estimate:\nP(word | class) = # of occurrences of this word in docs from this class\n                  / total # of words in docs from this class\n\nLaplacian smoothing:\nP(word | class) = (# of occurrences of this word in docs from this class + 1)\n                  / (total # of words in docs from this class + V)\nV: total number of unique words'
+				text: 'P(class | document) ∝ P(class) ∏ᵢ P(wᵢ | class)             i = 1 … n,\n                                                            the document’s words\nL(class | document) = log P(class) + Σᵢ log P(wᵢ | class)   avoids underflow\n\nML estimate:\nP(word | class) = # of occurrences of this word in docs from this class\n                  / total # of words in docs from this class\n\nLaplacian smoothing:\nP(word | class) = (# of occurrences of this word in docs from this class + 1)\n                  / (total # of words in docs from this class + V)\nV: total number of unique words'
 			},
 			extra: 'content',
 			examples: [

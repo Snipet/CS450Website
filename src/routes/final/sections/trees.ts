@@ -88,8 +88,9 @@ export const section: FinalSection = {
 				}
 			],
 			code: {
-				label: 'The 4-legged / Gives Birth tree and its rules (slides 58–59)',
-				text: '4-legged?\n├─ Yes → Gives Birth?\n│        ├─ Yes → Yes (2 Yes, 0 No)\n│        └─ No  → No (0 Yes, 2 No)\n└─ No  → No (0 Yes, 6 No)\n\nIf 4-legged And GivesBirth Then Yes\nIf 4-legged And Not GivesBirth Then No\nIf Not 4-legged Then No'
+				label: 'The 4-legged / Gives Birth tree and its rules',
+				text: '4-legged?\n├─ Yes → Gives Birth?\n│        ├─ Yes → Yes (2 Yes, 0 No)\n│        └─ No  → No (0 Yes, 2 No)\n└─ No  → No (0 Yes, 6 No)\n\nIf 4-legged And GivesBirth Then Yes\nIf 4-legged And Not GivesBirth Then No\nIf Not 4-legged Then No',
+				note: 'The tree of slides 58–59 and the rules read off it on slide 59.'
 			},
 			extra: 'content',
 			examples: [
@@ -292,9 +293,10 @@ export const section: FinalSection = {
 				]
 			},
 			code: {
-				label: 'ID3 (slide 44)',
+				label: 'ID3',
 				kind: 'pseudocode',
-				text: 'ID3(examples, attributes) builds a tree recursively\nexamples = the records at this node; attributes = the attributes not yet used on this path\n  – All examples in one class: return a leaf with that class\n  – No attributes left: return a leaf with the majority class\n  – Otherwise choose the attribute with the highest information gain\n  – If even the best gain is 0, return a leaf with the majority class\n  – Make one branch for each value of that attribute seen in the examples\n      • Values with no examples get no branch\n  – Recurse on each branch, with that attribute removed'
+				text: 'ID3(examples, attributes) builds a tree recursively\nexamples   = the records at this node;\nattributes = the attributes not yet used on this path\n  – All examples in one class: return a leaf with that class\n  – No attributes left: return a leaf with the majority class\n  – Otherwise choose the attribute with the highest information gain\n  – If even the best gain is 0, return a leaf with the majority class\n  – Make one branch for each value of that attribute seen in the examples\n      • Values with no examples get no branch\n  – Recurse on each branch, with that attribute removed',
+				note: 'Pseudocode from slide 44.'
 			},
 			extra: 'content',
 			examples: [
@@ -406,7 +408,7 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: [35, 36] }
 				},
 				{
-					text: '**Entropy above 1**: possible with more than two classes. The higher the impurity, the higher the entropy.',
+					text: '**Entropy above 1**: possible with more than two classes.',
 					cite: { deck: 'decision-trees', slide: 29 }
 				},
 				{
@@ -511,8 +513,9 @@ export const section: FinalSection = {
 				note: 'The gains are from slide 47. The Yes/No counts are counted from the slide 46 table, and the weighted child entropy is computed from them, rounded to 3 places. The slides print neither column.'
 			},
 			code: {
-				label: 'Information gain on the spam data (slides 32–33)',
-				text: 'Entropy_{START} = −Σ_{i=1}^{c} p_{i} log_{2} p_{i} = −(3/6 log_{2} 3/6 + 3/6 log_{2} 3/6) = 1\nInformationGain = Entropy(S) − Σ_{i} (|S_{i}|/|S|) E(S_{i})\nIG_{CI} = 1 − ( 2/6 × ( −(1/2 log_{2} 1/2 + 1/2 log_{2} 1/2) ) + 4/6 × ( −(2/4 log_{2} 2/4 + 2/4 log_{2} 2/4) ) ) = 0\n\nIG_{SW} = 1 − 0 = 1\nIG_{US} = 1 − .9183 = .0817\nIG_{CI} = 1 − 1 = 0        “Suspicious Words” is the best split.'
+				label: 'Information gain on the spam data',
+				text: 'Entropy_{START} = −Σ_{i=1}^{c} p_{i} log_{2} p_{i} = −(3/6 log_{2} 3/6 + 3/6 log_{2} 3/6) = 1\nInformationGain = Entropy(S) − Σ_{i} (|S_{i}|/|S|) E(S_{i})\nIG_{CI} = 1 − ( 2/6 × ( −(1/2 log_{2} 1/2 + 1/2 log_{2} 1/2) )\n           + 4/6 × ( −(2/4 log_{2} 2/4 + 2/4 log_{2} 2/4) ) ) = 0\n\nIG_{SW} = 1 − 0 = 1\nIG_{US} = 1 − .9183 = .0817\nIG_{CI} = 1 − 1 = 0        “Suspicious Words” is the best split.',
+				note: 'Slide 32 gives the start entropy, the gain formula and IG_{CI}; slide 33 compares the three gains.'
 			},
 			extra: 'content',
 			examples: [
@@ -759,9 +762,9 @@ export const section: FinalSection = {
 				]
 			},
 			code: {
-				label: 'Models M1 and M2 (slides 75–78)',
+				label: 'Models M1 and M2',
 				text: 'M1: Body Temperature\n├─ Warm-blooded → Gives Birth\n│                 ├─ Yes → Four-legged\n│                 │        ├─ Yes → Mammals\n│                 │        └─ No  → Non-mammals\n│                 └─ No  → Non-mammals\n└─ Cold-blooded → Non-mammals\nTraining error rate: 0%   Test error rate: 30%   (overfitting)\n\nM2: Body Temperature\n├─ Warm-blooded → Gives Birth\n│                 ├─ Yes → Mammals\n│                 └─ No  → Non-mammals\n└─ Cold-blooded → Non-mammals\nTraining error rate: 20%  Test error rate: 10%',
-				note: 'Mammal example. Two training records (Bat, Whale) are mislabeled. M1 fits the training data perfectly; M2 is the smaller tree.'
+				note: 'The mammal example of slides 75–78. Two training records (Bat, Whale) are mislabeled. M1 fits the training data perfectly; M2 is the smaller tree.'
 			},
 			extra: 'content',
 			examples: [
@@ -850,11 +853,11 @@ export const section: FinalSection = {
 			short: 'Strengths and weaknesses',
 			facts: [
 				{
-					text: '**Advantages**: trees are very easy to explain, can be displayed graphically and interpreted by a non-expert, and easily handle qualitative predictors with no dummy variables.',
+					text: '**Easy to interpret**: trees are very easy to explain, can be displayed graphically and interpreted by a non-expert, and easily handle qualitative predictors with no dummy variables.',
 					cite: { deck: 'decision-trees', slide: 96 }
 				},
 				{
-					text: '**More advantages**: inexpensive to construct, extremely fast at classifying unknown records, no loss of accuracy from redundant attributes, and nonparametric.',
+					text: '**Cheap and fast**: inexpensive to construct, extremely fast at classifying unknown records, no loss of accuracy from redundant attributes, and nonparametric.',
 					cite: { deck: 'decision-trees', slide: 97 }
 				},
 				{
@@ -948,8 +951,9 @@ export const section: FinalSection = {
 				]
 			},
 			code: {
-				label: 'A tree with nonlinear decision regions (slide 95)',
-				text: 'x < 0.43\n├─ Yes → y < 0.47\n│        ├─ Yes → ▽:4  ○:0\n│        └─ No  → ▽:0  ○:4\n└─ No  → y < 0.33\n         ├─ Yes → ▽:0  ○:3\n         └─ No  → ▽:4  ○:0'
+				label: 'A tree with nonlinear decision regions',
+				text: 'x < 0.43\n├─ Yes → y < 0.47\n│        ├─ Yes → ▽:4  ○:0\n│        └─ No  → ▽:0  ○:4\n└─ No  → y < 0.33\n         ├─ Yes → ▽:0  ○:3\n         └─ No  → ▽:4  ○:0',
+				note: 'The tree of slide 95.'
 			},
 			extra: 'content',
 			examples: [

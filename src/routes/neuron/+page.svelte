@@ -71,7 +71,12 @@
 		type SavedNeuronState,
 		type NeuronScenario
 	} from '$lib/tools/neuron/state';
-	import { lineText, perceptronStepCount, perceptronView } from '$lib/tools/neuron/view';
+	import {
+		lineText,
+		perceptronStepCount,
+		perceptronView,
+		subscriptNames
+	} from '$lib/tools/neuron/view';
 	import { syncToHash } from '$lib/url-state';
 
 	const initial = defaultNeuronState();
@@ -126,7 +131,7 @@
 
 	const examples = $derived(booleanExamples(table));
 	const named = $derived(functionOf(table));
-	const fnName = $derived(named ? named.name : expressionOf(table));
+	const fnName = $derived(named ? named.name : subscriptNames(expressionOf(table)));
 	const lineChecks = $derived(checkPoints(examples, [lineW1, lineW2], lineB));
 	const lineRight = $derived(lineChecks.filter((c) => c.correct).length);
 	const separator = $derived(separatingLine(examples));
@@ -218,7 +223,10 @@
 	];
 
 	const functionOptions = $derived([
-		...BOOLEAN_FUNCTIONS.map((f) => ({ value: f.table, label: `${f.name} (${f.expression})` })),
+		...BOOLEAN_FUNCTIONS.map((f) => ({
+			value: f.table,
+			label: `${f.name} (${subscriptNames(f.expression)})`
+		})),
 		...(named ? [] : [{ value: table, label: `${expressionOf(table)} (outputs ${table})` }])
 	]);
 
@@ -234,7 +242,7 @@
 	}
 
 	const lineLabel = $derived(
-		`Plot of ${fnName}: x2 across, x1 up. ${BOOLEAN_INPUTS.map(
+		`Plot of ${fnName}: x₂ across, x₁ up. ${BOOLEAN_INPUTS.map(
 			(p, i) =>
 				`(${p[0]}, ${p[1]}) output ${table[i]}, ${lineChecks[i].correct ? 'right' : 'wrong'}`
 		).join('; ')}. Line ${lineText(lineW1, lineW2, lineB, (v) => formatNumber(v))}.`
@@ -306,7 +314,7 @@
 		</div>
 
 		<div bind:this={sections.line} class="anchor">
-			<Panel title="One straight line" subtitle="{fnName} · sgn(w1·x1 + w2·x2 + b)">
+			<Panel title="One straight line" subtitle="{fnName} · sgn(w₁·x₁ + w₂·x₂ + b)">
 				<div class="line">
 					<figure class="plot">
 						<LinePlot
@@ -340,8 +348,8 @@
 								>
 								<thead>
 									<tr>
-										<th scope="col">x1</th>
-										<th scope="col">x2</th>
+										<th scope="col">x₁</th>
+										<th scope="col">x₂</th>
 										<th scope="col">output</th>
 										<th scope="col">w·x + b</th>
 										<th scope="col">sgn</th>
@@ -384,7 +392,7 @@
 						</p>
 						<div class="fields">
 							<NumberField
-								label="w1"
+								label="w₁"
 								bind:value={lineW1}
 								min={-LINE_LIMIT}
 								max={LINE_LIMIT}
@@ -392,7 +400,7 @@
 								size="sm"
 							/>
 							<NumberField
-								label="w2"
+								label="w₂"
 								bind:value={lineW2}
 								min={-LINE_LIMIT}
 								max={LINE_LIMIT}
@@ -471,7 +479,7 @@
 						onchange={(v) => change(() => (alpha = v))}
 					/>
 					<NumberField
-						label="Start w1"
+						label="Start w₁"
 						value={startW1}
 						min={-LINE_LIMIT}
 						max={LINE_LIMIT}
@@ -480,7 +488,7 @@
 						onchange={(v) => change(() => (startW1 = v))}
 					/>
 					<NumberField
-						label="Start w2"
+						label="Start w₂"
 						value={startW2}
 						min={-LINE_LIMIT}
 						max={LINE_LIMIT}

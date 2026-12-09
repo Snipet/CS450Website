@@ -5,6 +5,19 @@
  */
 import type { PerceptronRun, PerceptronStep } from '$lib/theory/neural';
 
+const SUBSCRIPTS = '₀₁₂₃₄₅₆₇₈₉';
+
+/** Subscript digits: 12 → "₁₂". */
+export const sub = (n: number): string =>
+	[...String(n)].map((d) => SUBSCRIPTS[Number(d)] ?? d).join('');
+
+/** Names of inputs and weights with subscript digits: "x1 and not x2" → "x₁ and not x₂". */
+export const subscriptNames = (text: string): string =>
+	text.replace(
+		/\b([xw])(\d+)\b/g,
+		(_, letter: string, digits: string) => letter + sub(Number(digits))
+	);
+
 /** A point as (x1, x2). */
 export type Pt = [number, number];
 
@@ -63,7 +76,7 @@ export function lineSegment(w1: number, w2: number, b: number): [Pt, Pt] | null 
 	return unique.length >= 2 ? [unique[0], unique[1]] : null;
 }
 
-/** The line as an equation, "x1 + x2 − 1.5 = 0", or a note when w = (0, 0). */
+/** The line as an equation, "x₁ + x₂ − 1.5 = 0", or a note when w = (0, 0). */
 export function lineText(w1: number, w2: number, b: number, num: (v: number) => string): string {
 	if (w1 === 0 && w2 === 0) return 'no line (w = (0, 0)): the output is the same everywhere';
 	const terms: string[] = [];
@@ -74,8 +87,8 @@ export function lineText(w1: number, w2: number, b: number, num: (v: number) => 
 			terms.length === 0 ? (coef < 0 ? `−${mag}` : mag) : `${coef < 0 ? '−' : '+'} ${mag}`
 		);
 	};
-	add(w1, 'x1');
-	add(w2, 'x2');
+	add(w1, 'x₁');
+	add(w2, 'x₂');
 	if (b !== 0) terms.push(`${b < 0 ? '−' : '+'} ${num(Math.abs(b))}`);
 	return `${terms.join(' ')} = 0`;
 }

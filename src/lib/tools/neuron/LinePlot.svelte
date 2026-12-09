@@ -55,8 +55,8 @@ keyboard).
 			>{t}</text
 		>
 	{/each}
-	<text class="axis-label" x={M.left + plotW - 4} y={sy(0) + 16} text-anchor="end">x2</text>
-	<text class="axis-label" x={sx(0) - 8} y={M.top + 12} text-anchor="end">x1</text>
+	<text class="axis-label" x={M.left + plotW - 4} y={sy(0) + 16} text-anchor="end">x₂</text>
+	<text class="axis-label" x={sx(0) - 8} y={M.top + 12} text-anchor="end">x₁</text>
 	{#if segment}
 		<line
 			class="line"

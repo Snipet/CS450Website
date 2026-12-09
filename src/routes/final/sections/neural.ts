@@ -13,7 +13,7 @@ export const section: FinalSection = {
 			short: 'A single neuron',
 			facts: [
 				{
-					text: '**Weighted sum**: each input is multiplied by a weight. The products are added up, plus a bias b. The total is `w·x + b`, where `w·x = w1x1 + w2x2 + w3x3`.',
+					text: '**Weighted sum**: each input is multiplied by a weight. The products are added up, plus a bias b. The total is `w·x + b`, where `w·x = w_{1}x_{1} + w_{2}x_{2} + w_{3}x_{3}`.',
 					cite: { deck: 'neural-nets', slide: 3 }
 				},
 				{
@@ -92,7 +92,7 @@ export const section: FinalSection = {
 				]
 			},
 			code: {
-				label: 'One neuron, three activations (Hidden 1 of slide 9)',
+				label: 'One neuron, three activations',
 				text: 'total = w·x + b = 1.0×3.7 + 0.0×3.7 + 1×(−1.5) = 2.2\nsigmoid(2.2) = 1 / (1 + e^{−2.2}) = 0.90\nsgn(2.2)     = +1            (total above 0)\nReLU(2.2)    = max(0, 2.2) = 2.2',
 				note: 'Hidden 1 of the slide 9 network: inputs 1.0 and 0.0, weights 3.7 and 3.7, bias −1.5 on the constant input 1. The slide computes the sigmoid line. The sgn and ReLU lines apply the other two activations to the same total.'
 			},
@@ -128,7 +128,7 @@ export const section: FinalSection = {
 				},
 				{
 					question:
-						'Carry an umbrella? x1 = cloudy, x2 = forecast says rain, x3 = walking far (each 1 or 0). Weights w1 = 1, w2 = 3, w3 = 0.5. Bias b = −2. What does `sgn(w·x + b)` output for x = (1, 0, 1)? For (0, 1, 0)?',
+						'Carry an umbrella? x_{1} = cloudy, x_{2} = forecast says rain, x_{3} = walking far (each 1 or 0). Weights w_{1} = 1, w_{2} = 3, w_{3} = 0.5. Bias b = −2. What does `sgn(w·x + b)` output for x = (1, 0, 1)? For (0, 1, 0)?',
 					answer:
 						'−1 (no umbrella) for (1, 0, 1): `1 + 0.5 − 2 = −0.5`. +1 (umbrella) for (0, 1, 0): `3 − 2 = 1`. The weights are the slide notes’ example. The notes give no bias value, so b = −2 is chosen here.',
 					cite: { deck: 'neural-nets', slide: 3 }
@@ -174,7 +174,7 @@ export const section: FinalSection = {
 					cite: { deck: 'neural-nets', slide: 5 }
 				},
 				{
-					text: '**Dividing line**: a two-input neuron `sgn(w1x1 + w2x2 + b)` draws the line `w1x1 + w2x2 + b = 0`.'
+					text: '**Dividing line**: a two-input neuron `sgn(w_{1}x_{1} + w_{2}x_{2} + b)` draws the line `w_{1}x_{1} + w_{2}x_{2} + b = 0`.'
 				}
 			],
 			details: [
@@ -202,36 +202,36 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'Outputs of AND, OR and XOR for (x1, x2)',
+				caption: 'Outputs of AND, OR and XOR for (x₁, x₂)',
 				columns: ['Function', '(0, 0)', '(0, 1)', '(1, 0)', '(1, 1)', 'One straight line?'],
 				rows: [
 					{
-						cells: ['x1 and x2', '0', '0', '0', '1', 'Yes'],
+						cells: ['x_{1} and x_{2}', '0', '0', '0', '1', 'Yes'],
 						cite: { deck: 'neural-nets', slide: 5 }
 					},
 					{
-						cells: ['x1 or x2', '0', '1', '1', '1', 'Yes'],
+						cells: ['x_{1} or x_{2}', '0', '1', '1', '1', 'Yes'],
 						cite: { deck: 'neural-nets', slide: 5 }
 					},
 					{
-						cells: ['x1 xor x2', '0', '1', '1', '0', 'No'],
+						cells: ['x_{1} xor x_{2}', '0', '1', '1', '0', 'No'],
 						cite: { deck: 'neural-nets', slide: 5 }
 					}
 				],
-				note: '1 is a filled dot on the slide 5 figure, 0 an open dot. The figure puts x1 on the vertical axis and x2 on the horizontal axis.'
+				note: '1 is a filled dot on the slide 5 figure, 0 an open dot. The figure puts x_{1} on the vertical axis and x_{2} on the horizontal axis.'
 			},
 			extra: 'content',
 			examples: [
 				{
 					slug: 'neuron',
 					state: { preset: 'and' },
-					label: 'x1 and x2',
+					label: 'x_{1} and x_{2}',
 					note: 'one straight line separates the inputs'
 				},
 				{
 					slug: 'neuron',
 					state: { preset: 'xor' },
-					label: 'x1 xor x2',
+					label: 'x_{1} xor x_{2}',
 					note: 'no straight line gets all four points right'
 				},
 				{
@@ -249,20 +249,20 @@ export const section: FinalSection = {
 			],
 			questions: [
 				{
-					question: 'The XOR panel shows a “?”. Which straight line separates x1 xor x2?',
+					question: 'The XOR panel shows a “?”. Which straight line separates x_{1} xor x_{2}?',
 					answer:
 						'None. XOR’s two 1s sit on opposite corners from its two 0s, and a single neuron draws only one straight line. Combining neurons into layers fixes it: the slide 9 network computes XOR.',
 					cite: { deck: 'neural-nets', slide: 5 }
 				},
 				{
 					question:
-						'Give weights and a bias for one sgn neuron that outputs +1 for x1 AND x2 and −1 otherwise.',
+						'Give weights and a bias for one sgn neuron that outputs +1 for x_{1} AND x_{2} and −1 otherwise.',
 					answer:
-						'For example w1 = w2 = 1, b = −1.5. The total is 0.5 for (1, 1), so +1. It is −0.5 for (1, 0) and (0, 1) and −1.5 for (0, 0), so −1. The line `x1 + x2 = 1.5` is like the AND line of the figure.',
+						'For example w_{1} = w_{2} = 1, b = −1.5. The total is 0.5 for (1, 1), so +1. It is −0.5 for (1, 0) and (0, 1) and −1.5 for (0, 0), so −1. The line `x_{1} + x_{2} = 1.5` is like the AND line of the figure.',
 					cite: { deck: 'neural-nets', slide: 5 }
 				},
 				{
-					question: 'Change one number in that neuron so it computes x1 OR x2.',
+					question: 'Change one number in that neuron so it computes x_{1} OR x_{2}.',
 					answer:
 						'The bias: b = −0.5. The total is −0.5 for (0, 0), so −1. It is at least 0.5 for every other input, so +1.',
 					cite: { deck: 'neural-nets', slide: 5 }
@@ -315,11 +315,7 @@ export const section: FinalSection = {
 					cite: { deck: 'neural-nets', slide: 7 }
 				},
 				{
-					text: '**Nonlinear activation**: without it, stacked layers collapse into one weighted sum, so ten layers are no better than one.',
-					cite: { deck: 'neural-nets', slide: 8 }
-				},
-				{
-					text: '**Effect of the activation**: it bends the output, so extra layers can build more complex shapes.',
+					text: '**Nonlinear activation**: without it, stacked layers collapse into one weighted sum, so ten layers are no better than one. It bends the output, so extra layers can build more complex shapes.',
 					cite: { deck: 'neural-nets', slide: 8 }
 				},
 				{
@@ -395,7 +391,7 @@ export const section: FinalSection = {
 				]
 			},
 			code: {
-				label: 'Forward pass (slide 9)',
+				label: 'Forward pass',
 				text: 'Hidden 1: sigmoid(1.0×3.7 + 0.0×3.7 + 1×(−1.5)) = sigmoid(2.2) = 0.90\nHidden 2: sigmoid(1.0×2.9 + 0.0×2.9 + 1×(−4.5)) = sigmoid(−1.6) = 0.17\nOutput:   sigmoid(0.90×4.5 + 0.17×(−5.2) + 1×(−2.0)) = sigmoid(1.17) = 0.76\n\nInput (1, 0) → 0.76 ≈ yes. This tiny net computes XOR!',
 				note: 'The 2-2-1 sigmoid network of slide 9 turns input (1, 0) into 0.76. The 1 in each sum is the constant input that carries the neuron’s bias.'
 			},
@@ -544,7 +540,7 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'Softmax of the slide 11 scores',
+				caption: 'Softmax of the Cat, Dog and Truck scores',
 				columns: ['Class', 'Score z', 'e^{z}', 'Softmax'],
 				rows: [
 					{ cells: ['Cat', '2.0', '7.39', '0.705'], cite: { deck: 'neural-nets', slide: 12 } },
@@ -552,7 +548,7 @@ export const section: FinalSection = {
 					{ cells: ['Truck', '−1.0', '0.37', '0.035'], cite: { deck: 'neural-nets', slide: 12 } },
 					{ cells: ['Total', '', '10.48', '1.000'], cite: { deck: 'neural-nets', slide: 12 } }
 				],
-				note: 'Cat gets 0.705: about 70 percent sure it is a cat. The rounded values add to 0.999. The exact probabilities sum to 1.'
+				note: 'The scores of slide 11, turned into probabilities on slide 12. Cat gets 0.705: about 70 percent sure it is a cat. The rounded values add to 0.999. The exact probabilities sum to 1.'
 			},
 			extra: 'content',
 			examples: [
@@ -726,7 +722,7 @@ export const section: FinalSection = {
 				note: 'Every row starts at w = −2.5. The gradient of w² is 2w, so one step is `w ← w − α·2w = (1 − 2α)w`.'
 			},
 			code: {
-				label: 'Gradient descent on loss = w² (slide 14 chart)',
+				label: 'Gradient descent on loss = w² with α = 0.15',
 				text: 'gradient of w² = 2w\nw ← w − α · gradient = w − 0.15 × 2w = 0.7w\n\nstep   w           loss = w²\n0      −2.5        6.25\n1      −1.75       3.0625\n2      −1.225      1.5006\n3      −0.8575     0.7353\n4      −0.60025    0.3603\n5      −0.420175   0.1765',
 				note: 'The slide 14 chart: loss = w² with α = 0.15 (from the notes), starting at w = −2.5. Each step is smaller as the slope flattens.'
 			},
@@ -817,7 +813,7 @@ export const section: FinalSection = {
 			short: 'SGD and backprop',
 			facts: [
 				{
-					text: '**Backpropagation**: gradient descent needs the gradient for every weight. Backprop gets them all in one forward pass plus one backward pass (chain rule).',
+					text: '**Backpropagation**: gradient descent needs the gradient for every weight. Backprop gets them all with the chain rule.',
 					cite: { deck: 'neural-nets', slide: 15 }
 				},
 				{
@@ -932,8 +928,9 @@ export const section: FinalSection = {
 			},
 			code: {
 				kind: 'pseudocode',
-				label: 'Training a network with backprop and SGD (slides 6, 14–16)',
-				text: 'start with random weights\nrepeat for many epochs:                (one epoch = one full pass)\n    cut the training set into small random batches\n    for each batch:\n        forward:  compute the predictions and the loss\n        backward: send the blame back, getting every weight’s gradient\n        for every weight: w ← w − α · gradient'
+				label: 'Training a network with backprop and SGD',
+				text: 'start with random weights\nrepeat for many epochs:                (one epoch = one full pass)\n    cut the training set into small random batches\n    for each batch:\n        forward:  compute the predictions and the loss\n        backward: send the blame back, getting every weight’s gradient\n        for every weight: w ← w − α · gradient',
+				note: 'Put together from slides 6 (predict, measure the error, adjust), 14 (the gradient-descent update), 15 (backprop) and 16 (batches and epochs).'
 			},
 			extra: 'content',
 			examples: [

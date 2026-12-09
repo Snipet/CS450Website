@@ -112,11 +112,11 @@ export const NOTES: Readonly<Record<EvaluationTab, readonly NoteSection[]>> = {
 			cite: { deck: 'decision-trees', slide: [63, 64] },
 			points: [
 				'A tabulation of counts of test records correctly and incorrectly predicted by the model.',
-				'Accuracy = number of correct predictions / total number of predictions = (f11 + f00) / (f11 + f10 + f01 + f00).',
-				'Error rate = number of wrong predictions / total number of predictions = (f10 + f01) / (f11 + f10 + f01 + f00).',
+				'Accuracy = number of correct predictions / total number of predictions = (f₁₁ + f₀₀) / (f₁₁ + f₁₀ + f₀₁ + f₀₀).',
+				'Error rate = number of wrong predictions / total number of predictions = (f₁₀ + f₀₁) / (f₁₁ + f₁₀ + f₀₁ + f₀₀).',
 				'Most classification tasks seek models that attain the highest accuracy when applied to the test set.'
 			],
-			preset: { id: 'counts', label: 'Counts f11, f10, f01, f00' }
+			preset: { id: 'counts', label: 'Counts f₁₁, f₁₀, f₀₁, f₀₀' }
 		},
 		{
 			id: 'mse',

@@ -1,7 +1,7 @@
 <!--
 @component
-The four Boolean inputs on the axes of Neural Networks slide 5 (x2 across,
-x1 up), each drawn as a filled dot (output 1) or an open dot (output 0), with
+The four Boolean inputs on the axes of Neural Networks slide 5 (x₂ across,
+x₁ up), each drawn as a filled dot (output 1) or an open dot (output 0), with
 no line: the question view of the neuron tool's LinePlot.
 -->
 <script lang="ts">
@@ -37,8 +37,8 @@ no line: the question view of the neuron tool's LinePlot.
 			>{t}</text
 		>
 	{/each}
-	<text class="tick name" x={M.left + plotW - 4} y={sy(0) + 16} text-anchor="end">x2</text>
-	<text class="tick name" x={sx(0) - 8} y={M.top + 12} text-anchor="end">x1</text>
+	<text class="tick name" x={M.left + plotW - 4} y={sy(0) + 16} text-anchor="end">x₂</text>
+	<text class="tick name" x={sx(0) - 8} y={M.top + 12} text-anchor="end">x₁</text>
 	{#each BOOLEAN_INPUTS as p, i (i)}
 		<circle class={['dot', table[i] === '1' ? 'one' : 'zero']} cx={sx(p[1])} cy={sy(p[0])} r="9" />
 	{/each}

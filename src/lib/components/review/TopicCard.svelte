@@ -12,7 +12,9 @@ visible. Text uses the inline markup of rich-text.ts.
 	import CitationTag from '$lib/components/ui/CitationTag.svelte';
 	import Disclosure from '$lib/components/ui/Disclosure.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import { decks } from '$lib/lectures';
 	import { toolLink } from '$lib/tools/links';
+	import { cardDeck } from './citations';
 	import Fold from './Fold.svelte';
 	import RichText from '$lib/components/ui/RichText.svelte';
 	import type { ReviewItem, ToolExample } from './types';
@@ -45,6 +47,10 @@ visible. Text uses the inline markup of rich-text.ts.
 	}: Props = $props();
 
 	const pointCount = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
+	const questionCount = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}`;
+
+	/** The deck the card's points cite most: named once, so its citations show only the slides. */
+	const deck = $derived(cardDeck(item));
 
 	const links = $derived(
 		item.examples.flatMap((ex: ToolExample) => {
@@ -67,16 +73,21 @@ visible. Text uses the inline markup of rich-text.ts.
 					{item.title}
 				</p>
 			{/if}
+			{#if deck}
+				<p class="deck">
+					<Icon name="book" size={13} />
+					<span><span class="visually-hidden">Slides from</span> {decks[deck].title}</span>
+				</p>
+			{/if}
 		</div>
 		<label class="check">
-			<input
-				type="checkbox"
-				{checked}
-				onchange={(e) => onchange(e.currentTarget.checked)}
-				aria-describedby="{item.id}-title"
-			/>
+			<input type="checkbox" {checked} onchange={(e) => onchange(e.currentTarget.checked)} />
 			<span class="box" aria-hidden="true"><Icon name="check" size={14} /></span>
-			<span class="check-text">{checked ? 'Checked off' : 'Check off'}</span>
+			<span class="check-text"
+				>{checked ? 'Checked off' : 'Check off'}<span class="visually-hidden"
+					>: {section}{item.letter} {item.short ?? item.title}</span
+				></span
+			>
 		</label>
 	</header>
 
@@ -88,7 +99,11 @@ visible. Text uses the inline markup of rich-text.ts.
 				{#each item.facts as fact, i (i)}
 					<li>
 						<RichText text={fact.text} />
-						{#if fact.cite}<CitationTag cite={fact.cite} quiet />{/if}
+						{#if fact.cite}<CitationTag
+								cite={fact.cite}
+								quiet
+								slideOnly={fact.cite.deck === deck}
+							/>{/if}
 					</li>
 				{/each}
 			</ul>
@@ -102,7 +117,11 @@ visible. Text uses the inline markup of rich-text.ts.
 							{#each item.details as fact, i (i)}
 								<li>
 									<RichText text={fact.text} />
-									{#if fact.cite}<CitationTag cite={fact.cite} quiet />{/if}
+									{#if fact.cite}<CitationTag
+											cite={fact.cite}
+											quiet
+											slideOnly={fact.cite.deck === deck}
+										/>{/if}
 								</li>
 							{/each}
 						</ul>
@@ -120,7 +139,11 @@ visible. Text uses the inline markup of rich-text.ts.
 						<li>
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- toolLink resolves the path -->
 							<a href={l.href}
-								><RichText text={l.label} /><Icon name="arrow-right" size={14} class="arrow" /></a
+								><span><RichText text={l.label} /></span><Icon
+									name="arrow-right"
+									size={14}
+									class="arrow"
+								/></a
 							>
 							{#if l.note}<span class="link-note"><RichText text={l.note} /></span>{/if}
 						</li>
@@ -132,7 +155,7 @@ visible. Text uses the inline markup of rich-text.ts.
 		{#if item.questions?.length || (item.practice !== undefined && practice)}
 			<div class="folds">
 				{#if item.questions?.length}
-					<Fold label={questionsLabel} count={String(item.questions.length)}>
+					<Fold label={questionsLabel} count={questionCount(item.questions.length)}>
 						<ul class="questions">
 							{#each item.questions as q, i (i)}
 								<li>
@@ -140,7 +163,7 @@ visible. Text uses the inline markup of rich-text.ts.
 									<Disclosure>
 										<p class="answer">
 											<RichText text={q.answer} />
-											<CitationTag cite={q.cite} quiet />
+											<CitationTag cite={q.cite} quiet slideOnly={q.cite.deck === deck} />
 										</p>
 									</Disclosure>
 								</li>
@@ -208,6 +231,14 @@ visible. Text uses the inline markup of rich-text.ts.
 		font-size: var(--text-base);
 		font-weight: 500;
 		line-height: 1.9;
+	}
+	.deck {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		margin: 2px 0 0 calc(1.75rem + var(--space-2));
+		color: var(--text-3);
+		font-size: var(--text-xs);
 	}
 	.wording {
 		max-width: 68ch;
@@ -379,7 +410,8 @@ visible. Text uses the inline markup of rich-text.ts.
 		.label {
 			width: auto;
 		}
-		.wording {
+		.wording,
+		.deck {
 			margin-left: 0;
 		}
 	}
