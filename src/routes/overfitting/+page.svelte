@@ -17,7 +17,6 @@
 		Tabs,
 		Toggle,
 		ToolPage,
-		plainText,
 		stepperKeys,
 		type Preset
 	} from '$lib/components/ui';
@@ -217,12 +216,6 @@
 
 	const presetId = $derived(matchPreset(scenario)?.id ?? null);
 	const preset = $derived(presetId ? presetById(presetId) : null);
-	// The menu lists plain text: its labels and descriptions hold no markup.
-	const menuPresets = OVERFITTING_PRESETS.map((p) => ({
-		...p,
-		label: plainText(p.label),
-		description: p.description && plainText(p.description)
-	}));
 
 	function load(s: OverfittingState) {
 		for (const st of [levelStepper, bvStepper, mStepper]) st.pause();
@@ -338,7 +331,12 @@
 
 <ToolPage {tool}>
 	{#snippet actions()}
-		<PresetMenu presets={menuPresets} selected={presetId} onselect={loadPreset} align="end" />
+		<PresetMenu
+			presets={OVERFITTING_PRESETS}
+			selected={presetId}
+			onselect={loadPreset}
+			align="end"
+		/>
 	{/snippet}
 
 	<div class="tool" bind:this={top}>

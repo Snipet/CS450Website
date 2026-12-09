@@ -41,7 +41,7 @@ diagnostics, and a short reference of the format.
 		['alldiff(T, W, O)', 'every pair of the variables different'],
 		[
 			'queens(Q1, Q2, Q3)',
-			'non-threatening(Qi, Qj) for every pair: Qi is the column of the queen in row i'
+			'non-threatening(Qᵢ, Qⱼ) for every pair: Qᵢ is the column of the queen in row i'
 		],
 		['(WA, NT) in {(red, green), …}', 'the allowed combinations'],
 		['1A[3] = 2D[1]', 'letters of word values (from 1); len(1A) = 3'],

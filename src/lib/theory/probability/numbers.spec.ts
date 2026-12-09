@@ -100,6 +100,8 @@ describe('formatting', () => {
 		expect(formatSignificant(-Infinity)).toBe('−∞');
 		expect(formatSignificant(28.5429)).toBe('28.5');
 		expect(formatSignificant(12500)).toBe('12500');
+		expect(formatSignificant(1e22)).toBe('1 × 10²²');
+		expect(formatSignificant(-2.5e15)).toBe('−2.5 × 10¹⁵');
 	});
 
 	it('counts and logs', () => {

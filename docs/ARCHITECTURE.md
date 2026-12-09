@@ -557,7 +557,7 @@ Defaults where the slides are silent:
 
 - **Printing**: the probability tool 3 decimals, zeros dropped (`0.059`; 3
   significant digits below 0.01); the others 3 significant digits; below 10⁻⁴
-  `6.64 × 10⁻⁵`; logs 3 decimals; given entries as typed.
+  `6.64 × 10⁻⁵`, from 10¹⁵ `1 × 10²²`; logs 3 decimals; given entries as typed.
 - **Tables**: domains in order of first appearance, rows row-major (first
   variable outermost); comparisons within an absolute 10⁻⁶; a chain-rule
   factor keeps the smallest parent set, ties to the first in the ordering.
@@ -703,7 +703,7 @@ restaurant example is Machine Learning (`ml-intro`) slides 13–15.
 - Sub- and superscripts in the notes, presets and step sentences are written in the inline markup
   of §5.4 (`p_{i}`, `Split_{Info}`, `e^{−αⱼ}`; `SPLIT_INFO` in `decision-tree/formulas.ts`) and
   rendered by `RichText`; scikit-learn names (`n_estimators`, `oob_score_`) are set as code. The
-  preset menu lists plain text (`plainText`).
+  preset menu renders the markup too.
 - Numbers: impurities and gains get 3 decimals unless fewer are exact (`formatMeasure`: `0.940`,
   `0.5`, `0.32`; gain tables offer 4); thresholds up to 4 (`97.5`, `77.5K`; DT 41 prints 97).
   Ensembles: up to 4 decimals (`2.7784`), 3 significant digits below 0.01 (`0.00088`), `∞`, labels
