@@ -227,7 +227,9 @@
 			value: f.table,
 			label: `${f.name} (${subscriptNames(f.expression)})`
 		})),
-		...(named ? [] : [{ value: table, label: `${expressionOf(table)} (outputs ${table})` }])
+		...(named
+			? []
+			: [{ value: table, label: `${subscriptNames(expressionOf(table))} (outputs ${table})` }])
 	]);
 
 	function setTable(next: string) {
