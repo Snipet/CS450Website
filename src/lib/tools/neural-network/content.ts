@@ -1,6 +1,8 @@
 /**
  * Statements and questions from Neural Networks shown under the
- * neural-network tool, each with the slide it comes from.
+ * neural-network tool, each with the slide it comes from. Points, questions
+ * and answers may use the inline markup of `rich-text.ts` (`e^{z_{i}}`); the
+ * page renders them with `RichText`.
  */
 import type { Citation } from '$lib/lectures';
 
@@ -63,7 +65,7 @@ export const NOTES: readonly NoteSection[] = [
 		cite: { deck: 'neural-nets', slide: [11, 12] },
 		points: [
 			'The output layer has one neuron per class; each gives a raw score (a “logit”).',
-			'softmax(zᵢ) = e^zᵢ / Σⱼ e^zⱼ. Step 1: exponentiate (positive, widens gaps). Step 2: divide by the total (sums to 1).',
+			'softmax(z_{i}) = e^{z_{i}} / Σ_{j} e^{z_{j}}. Step 1: exponentiate (positive, widens gaps). Step 2: divide by the total (sums to 1).',
 			'Temperature divides the scores by T before softmax. LLMs: a softmax over about 50,000 tokens.'
 		],
 		preset: { id: 'cat-dog-truck', label: 'Cat, Dog, Truck' }

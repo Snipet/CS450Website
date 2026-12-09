@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { plainText, richProblems } from '$lib/components/ui/rich-text';
 import { decks } from '$lib/lectures';
 import { NOTES, QUESTIONS } from './content';
 import { NETWORK_PRESETS } from './presets';
@@ -38,5 +39,16 @@ describe('neural-network tool copy', () => {
 
 	it('states what things are, not what the site teaches', () => {
 		for (const t of texts) for (const re of FORBIDDEN) expect(t).not.toMatch(re);
+	});
+
+	it('writes notation in the inline markup, and plain where a heading or menu shows it', () => {
+		for (const t of texts) expect(richProblems(t), t).toEqual([]);
+		const softmax = NOTES.find((n) => n.id === 'softmax')!;
+		expect(softmax.points[1]).toContain('softmax(z_{i}) = e^{z_{i}} / Σ_{j} e^{z_{j}}. ');
+		const plain = [
+			...NOTES.flatMap((n) => [n.title, n.preset?.label ?? '']),
+			...NETWORK_PRESETS.flatMap((p) => [p.label, p.description ?? ''])
+		];
+		for (const t of plain) expect(plainText(t), t).toBe(t);
 	});
 });

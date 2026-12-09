@@ -785,7 +785,7 @@ Deck id `neural-nets` (23 slides).
   `Output = sgn(w·x + b)`, "Fire (+1) if the total is above 0, else (−1)"; the perceptron.
   Written as on slide 9 (`neuronFormula`), the bias a weight on the constant input 1, negative
   factors in parentheses: `sigmoid(1.0×3.7 + 0.0×3.7 + 1×(−1.5)) = sigmoid(2.2) = 0.90`.
-- **Activations** (slide 8): `sgn` ("Step (sgn)", ±1), `sigmoid(z) = 1 / (1 + e^−z)` (steepest
+- **Activations** (slide 8): `sgn` ("Step (sgn)", ±1), `sigmoid(z) = 1 / (1 + e^{−z})` (steepest
   slope 0.25), `ReLU(z) = max(0, z)`, and "none" (`linear`): one weighted sum, for the slide 9
   weights `1.57·x1 + 1.57·x2 + 14.65`. Vanishing gradient `0.25ⁿ`: `0.25¹⁰` = 1 in 1,048,576.
 - **One straight line** (slide 5): a truth table lists the outputs for (0, 0), (0, 1), (1, 0),
@@ -801,10 +801,11 @@ Deck id `neural-nets` (23 slides).
 - **Forward pass** (slide 9): `XOR_NETWORK`, 2-2-1 sigmoid (H1 3.7, 3.7, −1.5; H2 2.9, 2.9, −4.5;
   O 4.5, −5.2, −2.0), stepped neuron by neuron: "… = sigmoid(1.17) = 0.76. Input (1, 0) → 0.76:
   above 0.5, “yes”." Above 0.5 is "yes" (notes); the four inputs give 0.22, 0.76, 0.76, 0.17.
-- **Softmax** (slides 11–12): one raw score (logit) `z` per class, `softmax(zᵢ) = e^zᵢ / Σⱼ e^zⱼ`,
-  "Step 1: exponentiate", "Step 2: divide by the total"; the slide 12 table (Class, Score z, e^z,
-  Softmax, a Total row; `z/T` when T ≠ 1): Cat 2.0, Dog 1.0, Truck −1.0 → 7.39, 2.72, 0.37,
-  10.48 → 0.705, 0.259, 0.035. Temperature T divides the scores first (notes): T < 1 sharper.
+- **Softmax** (slides 11–12): one raw score (logit) `z` per class,
+  `softmax(z_{i}) = e^{z_{i}} / Σ_{j} e^{z_{j}}`, "Step 1: exponentiate", "Step 2: divide by the
+  total"; the slide 12 table (Class, Score z, `e^{z}`, Softmax, a Total row; `z/T` and `e^{z/T}`
+  when T ≠ 1): Cat 2.0, Dog 1.0, Truck −1.0 → 7.39, 2.72, 0.37, 10.48 → 0.705, 0.259, 0.035.
+  Temperature T divides the scores first (notes): T < 1 sharper.
 - **Loss** (slide 13): `loss = −ln(probability given to the correct class)`, natural log:
   `−ln(0.705) = 0.35` (`lossText`), and the −ln p curve for p = 0.02 … 1.
 - **Gradient descent** (slide 14): `w ← w − α · gradient` on `loss = w²`; the chart's dots from
@@ -836,7 +837,9 @@ Defaults where the slides are silent:
   before the next layer; the full-precision toggle prints outputs and totals to four decimals.
 - **Formats**: true minus sign; sigmoid outputs 2 decimals; e^z and the total 2 (`9.54 × 10⁻⁷`
   below 0.001 or from 10⁶, up to 3 decimals from 0.001 to 0.005); probabilities 3 (bar labels 2,
-  as slide 12's chart); loss 2.
+  as slide 12's chart); loss 2. Exponents: the inline markup of §5.4 where `RichText` renders the
+  text (`ActivationInfo.formula`, the notes), Unicode where markup cannot go (`formulaLabel`
+  `e⁻ᶻ` in title attributes; `eᶻ` in a preset description, which the preset menu also lists).
 - **Softmax**: the largest score is subtracted first; the top class is the first on ties; 2–10
   classes, |z| ≤ 50, names ≤ 16 characters, T 0.1–10; `crossEntropy(0)` = ∞.
 - **Training** (`trainMlp`): two classes use one sigmoid output (P(class 1)), more a softmax;
@@ -898,10 +901,10 @@ Deck id `llm` (67 slides; 63–67 are backup slides after the sources).
   embedding + position vector ("dog bites man" / "man bites dog").
 - **Attention** (slides 15–18): Query / Key / Value; 1 Score (query · each key), 2 Softmax (scores
   → weights), 3 Mix (weighted sum of values), 4 Output (context-aware vector). Vectors `[2, 1]`,
-  dot products `1×2 + 1×1 = 3`; table Word | Key | Score = q·key | ÷ √d_k | e^score | Softmax
+  dot products `1×2 + 1×1 = 3`; table Word | Key | Score = q·key | ÷ √dₖ | `e^{score}` | Softmax
   weight | Value | Weight × value. Slide 18: q = [1, 1]; animal, street, tired → 3, 1, 2; 20.09,
   2.72, 7.39 (total 30.19); 0.665, 0.090, 0.245; output [0.91, 0.33].
-- **Matrix form** (slide 64): `Attention(Q, K, V) = softmax(Q Kᵀ / √d_k) V`, d_k the key length.
+- **Matrix form** (slide 64): `Attention(Q, K, V) = softmax(Q Kᵀ / √dₖ) V`, dₖ the key length.
   **Causal mask** (slide 20): row = token looking, column = token looked at; blocked → −∞ →
   weight 0; "The cat sat on the" allows 15 of 25 cells.
 - **Transformer** (slides 25–28, 66): Input vectors → Attention → Add & normalize → Feed-forward
@@ -934,7 +937,9 @@ Defaults where the slides are silent:
   p = 0.9, seed 1 (0–99,999), the slide 33 distribution, 100 draws, loss p = 0.4.
 - **Formats**: Unicode minus; model and slide probabilities 2 decimals, computed ones and
   attention weights 3, loss 2; attention scores up to 2, e^score 2 (`1.4 × 10⁶⁵` from 10,000),
-  the output 2 from the exact weights. Cross-entropy uses the natural log.
+  the output 2 from the exact weights. Cross-entropy uses the natural log. The attention step
+  sentences write exponents as marks of §5.4 (`e^{3} = 20.09`, `e^{−∞} = 0`; `RichText` with
+  `scripts`); `√dₖ` is Unicode in sentences, labels and the summary.
 - **BPE**: overlapping pair counts ("aa" 4 times, slide 10 notes), merges left to right without
   overlaps. Ties (`TieRule`): `older` (default) prefers the pair whose newer token was made first,
   then the leftmost; `first` the leftmost; `alphabetical` the merged text in code-point order.
@@ -942,7 +947,7 @@ Defaults where the slides are silent:
 - **BPE words**: split at whitespace, "·" opens a word after a space, no pair crosses words; ids:
   single characters in code-point order, then merges as made; unknown characters stay tokens
   without an id (warning). Defaults: aaabdaaabac, 3 merges, letters naming, tokenize "abaaabd".
-- **Attention**: √d_k off (slide 18); a masked score is −∞, weight 0. The matrix uses invented 2-D
+- **Attention**: √dₖ off (slide 18); a masked score is −∞, weight 0. The matrix uses invented 2-D
   q, k, v per token (entries −1 … 1 by 0.5, from an FNV-1a hash of its text; "The" ≠ "the"), or
   q = k = 0 for "all equal"; default row 3. GPT sizes leave out biases and norms (slide 66).
 - **Drills** (`final/practice/llm/`): `llm-decoding` (4–6 whole percentages; greedy, top-k, top-p
@@ -952,7 +957,7 @@ Defaults where the slides are silent:
 Slide errors and gaps the tools state:
 
 - Slide 18's [0.91, 0.33] comes from the exact weights; the printed 0.090 + 0.245 = 0.335 → 0.34.
-- Slide 18 leaves out the √d_k of slide 64 ("for simple arithmetic"); the toggle is off by default.
+- Slide 18 leaves out the √dₖ of slide 64 ("for simple arithmetic"); the toggle is off by default.
 - Slide 10's step 2 is a tie (Za and ab both twice); the slide merges ab without a rule.
 - Slide 25 draws the post-norm order; GPT-2 normalizes before each sub-layer (pre-norm).
 - Slide 66 rounds the total to 124 million; without biases and norms it is 124,318,464.
@@ -1915,7 +1920,7 @@ the tree learner: a stump is `learnTree` with `maxDepth: 1` on `datasetOf(data)`
 ```ts
 // activation.ts — sgn, sigmoid, ReLU, none (slides 3, 8)
 type ActivationId = 'sgn' | 'sigmoid' | 'relu' | 'linear'; // 'linear': "none"
-const ACTIVATION_IDS, ACTIVATIONS; // ActivationInfo { id, name, label, formula, range, slopeText, cite }
+const ACTIVATION_IDS, ACTIVATIONS; // ActivationInfo { id, name, label, formula, formulaLabel, range, slopeText, cite }
 function isActivationId(v), sgn(z): 1 | -1, sigmoid(z) /* no overflow */, relu(z), activate(id, z): number;
 function slope(id, z), maxSlope(id) /* 0, 0.25, 1, 1 */, slopeProduct(id, layers) /* maxSlopeⁿ */: number;
 

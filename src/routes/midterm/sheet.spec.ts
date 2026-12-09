@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { plainText, richProblems } from '$lib/components/ui/rich-text';
 import { decks, type Citation } from '$lib/lectures';
 import { parseGraphText } from '$lib/theory/graphs';
 import { decodeGrid } from '$lib/theory/grid';
@@ -32,6 +33,28 @@ function citations(): Citation[] {
 		...GLOSSARY.flatMap((g) => g.terms.flatMap((t) => (t.cite ? [t.cite] : []))),
 		...ALGORITHMS.map((a) => a.cite)
 	];
+}
+
+/** Every text the page renders with the inline markup, with where it is. */
+function richTexts(): [where: string, text: string][] {
+	const out: [string, string][] = [];
+	for (const i of allItems) {
+		if (i.note) out.push([`${i.id} note`, i.note]);
+		for (const f of [...i.facts, ...(i.details ?? [])]) out.push([`${i.id} fact`, f.text]);
+		for (const ex of i.examples) {
+			out.push([`${i.id} link`, ex.label]);
+			if (ex.note) out.push([`${i.id} link note`, ex.note]);
+		}
+		for (const q of i.questions ?? [])
+			out.push([`${i.id} question`, q.question], [`${i.id} answer`, q.answer]);
+	}
+	for (const t of [...ENVIRONMENT_TYPES, ...GLOSSARY.flatMap((g) => g.terms)])
+		out.push([`term ${t.term}`, t.term], [`term ${t.term}`, t.meaning]);
+	for (const a of ALGORITHMS)
+		for (const cell of [a.name, a.frontier, a.next]) out.push([`algorithm ${a.name}`, cell]);
+	for (const p of PROS_CONS)
+		for (const cell of [p.name, p.pros, p.cons]) out.push([`pros and cons ${p.name}`, cell]);
+	return out;
 }
 
 describe('SHEET', () => {
@@ -108,6 +131,21 @@ describe('SHEET', () => {
 	it('never names a person behind the course', () => {
 		const text = JSON.stringify({ SHEET, GLOSSARY, ENVIRONMENT_TYPES, ALGORITHMS, PROS_CONS });
 		expect(text).not.toMatch(/Schwartz|Dr\.|Professor|university/i);
+	});
+
+	it('writes notation in the inline markup', () => {
+		for (const [where, text] of richTexts())
+			expect(richProblems(text), `${where}: “${text}”`).toEqual([]);
+		expect(itemById('search-ucs')?.facts.at(-1)?.text).toContain('O(b^{C*/ε})');
+		expect(ALGORITHMS.find((a) => a.name === 'RBFS')?.next).toContain('`f_limit`');
+		// Headings and Lisp code are printed as typed, so they hold no marks.
+		const typed = [
+			...SHEET.map((s) => s.title),
+			...allItems.flatMap((i) => [i.title, i.short ?? '']),
+			...GLOSSARY.map((g) => g.group),
+			...LISP_FORMS.flatMap((f) => [f.form, f.value])
+		];
+		for (const text of typed) expect(plainText(text), text).toBe(text);
 	});
 
 	it('gives Lisp values the evaluator agrees with', () => {

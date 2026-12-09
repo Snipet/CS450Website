@@ -73,7 +73,10 @@ the correct class on the −ln p curve.
 		<p class="lead">
 			The output layer has one neuron per class; each gives a raw score (a “logit”). Raw scores can
 			be negative and don’t sum to anything. Softmax turns them into probabilities:
-			<span class="mono">softmax(zᵢ) = e^zᵢ / Σⱼ e^zⱼ</span>.
+			<span class="mono"
+				>softmax(z<sub>i</sub>) = e<sup>z<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup
+				></span
+			>.
 		</p>
 		<div class="editor">
 			<div class="classes" role="group" aria-label="Classes and raw scores">
@@ -138,7 +141,7 @@ the correct class on the −ln p curve.
 						<th scope="col">Class</th>
 						<th scope="col">Score z</th>
 						{#if scaled}<th scope="col">z / T</th>{/if}
-						<th scope="col">{scaled ? 'e^(z/T)' : 'e^z'}</th>
+						<th scope="col">e<sup>{scaled ? 'z/T' : 'z'}</sup></th>
 						<th scope="col">Softmax</th>
 					</tr>
 				</thead>

@@ -11,6 +11,7 @@
 		NumberField,
 		Panel,
 		PresetMenu,
+		RichText,
 		SegmentedControl,
 		Select,
 		StepControls,
@@ -211,9 +212,9 @@
 	// ------------------------------------------------------------------
 
 	const activationOptions: { value: NeuronActivation; label: string; title: string }[] = [
-		{ value: 'sgn', label: 'sgn', title: ACTIVATIONS.sgn.formula },
-		{ value: 'sigmoid', label: 'Sigmoid', title: ACTIVATIONS.sigmoid.formula },
-		{ value: 'relu', label: 'ReLU', title: ACTIVATIONS.relu.formula }
+		{ value: 'sgn', label: 'sgn', title: ACTIVATIONS.sgn.formulaLabel },
+		{ value: 'sigmoid', label: 'Sigmoid', title: ACTIVATIONS.sigmoid.formulaLabel },
+		{ value: 'relu', label: 'ReLU', title: ACTIVATIONS.relu.formulaLabel }
 	];
 
 	const functionOptions = $derived([
@@ -265,7 +266,7 @@
 							value={activation}
 							onchange={(v) => (activation = v)}
 						/>
-						<p class="hint">{ACTIVATIONS[activation].formula}.</p>
+						<p class="hint"><RichText text={ACTIVATIONS[activation].formula} />.</p>
 						<NeuronTable
 							bind:x
 							bind:w

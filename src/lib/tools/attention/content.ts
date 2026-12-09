@@ -254,10 +254,10 @@ export const QUESTIONS: readonly Question[] = [
 	},
 	{
 		id: 'scale',
-		question: 'Why divide the scores by √d_k?',
+		question: 'Why divide the scores by √dₖ?',
 		cite: { deck: 'llm', slide: 64 },
 		answer:
 			'So the scores do not grow with the vector length. Large scores make the softmax saturate into nearly one-hot weights, which slows learning.',
-		preset: { id: 'scaled', label: 'Divided by √d_k' }
+		preset: { id: 'scaled', label: 'Divided by √dₖ' }
 	}
 ];

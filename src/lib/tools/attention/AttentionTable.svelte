@@ -40,7 +40,8 @@ step are highlighted.
 <div class="wrap">
 	<p class="query">
 		q = <span class="mono">{vector(input.query)}</span>
-		{#if result.scale}<span class="dk">d_k = {result.dk}, √d_k = {fixed(result.divisor, 2)}</span
+		{#if result.scale}<span class="dk"
+				>d<sub>k</sub> = {result.dk}, √d<sub>k</sub> = {fixed(result.divisor, 2)}</span
 			>{/if}
 	</p>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -51,7 +52,7 @@ step are highlighted.
 					<th scope="col">Word</th>
 					<th scope="col">Key</th>
 					<th scope="col" class="num">Score = q·key</th>
-					{#if result.scale}<th scope="col" class="num">÷ √d_k</th>{/if}
+					{#if result.scale}<th scope="col" class="num">÷ √d<sub>k</sub></th>{/if}
 					<th scope="col" class="num">e<sup>score</sup></th>
 					<th scope="col" class="num">Softmax weight</th>
 					<th scope="col">Value</th>
