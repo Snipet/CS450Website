@@ -1,16 +1,22 @@
 <!--
 @component
-One review item: its check-off box, the facts from the slides, the page's
-extra content for it (tables, glossaries, worked examples), links into the
-tools, slide questions with answers, and its practice drill (rendered when
-the disclosure is first opened).
+One item of a review sheet as a card: a short heading with the sheet's own
+wording under it, a check-off box, and the key points from the slides. The
+rest is folded until the reader opens it: more detail, the page's extra
+content (glossaries, tables, worked examples), questions with answers, and
+the practice drill (rendered when first opened). Links into the tools stay
+visible. Text uses the inline markup of rich-text.ts.
 -->
 <script lang="ts" generics="I extends ReviewItem">
 	import type { Snippet } from 'svelte';
 	import CitationTag from '$lib/components/ui/CitationTag.svelte';
 	import Disclosure from '$lib/components/ui/Disclosure.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import { decks } from '$lib/lectures';
 	import { toolLink } from '$lib/tools/links';
+	import { cardDeck } from './citations';
+	import Fold from './Fold.svelte';
+	import RichText from '$lib/components/ui/RichText.svelte';
 	import type { ReviewItem, ToolExample } from './types';
 
 	interface Props {
@@ -23,11 +29,28 @@ the disclosure is first opened).
 		extra?: Snippet<[I]>;
 		/** The practice drill for items that have `practice`. */
 		practice?: Snippet<[I]>;
-		/** Summary of the practice disclosure, e.g. "Practice: write the expansion order". */
+		/** Label of the practice fold, e.g. "Practice: write the expansion order". */
 		practiceTitle?: (item: I) => string;
+		/** Label of the questions fold. */
+		questionsLabel?: string;
 	}
 
-	let { item, section, checked, onchange, extra, practice, practiceTitle }: Props = $props();
+	let {
+		item,
+		section,
+		checked,
+		onchange,
+		extra,
+		practice,
+		practiceTitle,
+		questionsLabel = 'Questions from the slides'
+	}: Props = $props();
+
+	const pointCount = (n: number) => `${n} ${n === 1 ? 'point' : 'points'}`;
+	const questionCount = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}`;
+
+	/** The deck the card's points cite most: named once, so its citations show only the slides. */
+	const deck = $derived(cardDeck(item));
 
 	const links = $derived(
 		item.examples.flatMap((ex: ToolExample) => {
@@ -39,37 +62,74 @@ the disclosure is first opened).
 
 <article class={['topic', { checked }]} id={item.id} aria-labelledby="{item.id}-title">
 	<header class="head">
-		<h3 id="{item.id}-title" tabindex="-1">
-			<span class="label">{section}{item.letter}</span>
-			<span class="title">{item.title}</span>
-		</h3>
+		<div class="heading">
+			<h3 id="{item.id}-title" tabindex="-1">
+				<span class="label">{section}{item.letter}</span>
+				<span class="title">{item.short ?? item.title}</span>
+			</h3>
+			{#if item.short && item.short !== item.title}
+				<p class="wording">
+					<span class="visually-hidden">On the review sheet:</span>
+					{item.title}
+				</p>
+			{/if}
+			{#if deck}
+				<p class="deck">
+					<Icon name="book" size={13} />
+					<span><span class="visually-hidden">Slides from</span> {decks[deck].title}</span>
+				</p>
+			{/if}
+		</div>
 		<label class="check">
-			<input
-				type="checkbox"
-				{checked}
-				onchange={(e) => onchange(e.currentTarget.checked)}
-				aria-describedby="{item.id}-title"
-			/>
+			<input type="checkbox" {checked} onchange={(e) => onchange(e.currentTarget.checked)} />
 			<span class="box" aria-hidden="true"><Icon name="check" size={14} /></span>
-			<span class="check-text">{checked ? 'Checked off' : 'Check off'}</span>
+			<span class="check-text"
+				>{checked ? 'Checked off' : 'Check off'}<span class="visually-hidden"
+					>: {section}{item.letter} {item.short ?? item.title}</span
+				></span
+			>
 		</label>
 	</header>
 
 	<div class="body">
-		{#if item.note}<p class="note">{item.note}</p>{/if}
+		{#if item.note}<p class="note"><RichText text={item.note} /></p>{/if}
 
 		{#if item.facts.length}
-			<ul class="facts">
+			<ul class="points">
 				{#each item.facts as fact, i (i)}
 					<li>
-						{fact.text}
-						{#if fact.cite}<CitationTag cite={fact.cite} />{/if}
+						<RichText text={fact.text} />
+						{#if fact.cite}<CitationTag
+								cite={fact.cite}
+								quiet
+								slideOnly={fact.cite.deck === deck}
+							/>{/if}
 					</li>
 				{/each}
 			</ul>
 		{/if}
 
-		{#if item.extra !== undefined && extra}{@render extra(item)}{/if}
+		{#if item.details?.length || (item.extra !== undefined && extra)}
+			<div class="folds">
+				{#if item.details?.length}
+					<Fold label="More detail" count={pointCount(item.details.length)}>
+						<ul class="points">
+							{#each item.details as fact, i (i)}
+								<li>
+									<RichText text={fact.text} />
+									{#if fact.cite}<CitationTag
+											cite={fact.cite}
+											quiet
+											slideOnly={fact.cite.deck === deck}
+										/>{/if}
+								</li>
+							{/each}
+						</ul>
+					</Fold>
+				{/if}
+				{#if item.extra !== undefined && extra}{@render extra(item)}{/if}
+			</div>
+		{/if}
 
 		{#if links.length}
 			<div class="block">
@@ -78,34 +138,45 @@ the disclosure is first opened).
 					{#each links as l, i (i)}
 						<li>
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- toolLink resolves the path -->
-							<a href={l.href}>{l.label}<Icon name="arrow-right" size={14} class="arrow" /></a>
-							{#if l.note}<span class="link-note">{l.note}</span>{/if}
+							<a href={l.href}
+								><span><RichText text={l.label} /></span><Icon
+									name="arrow-right"
+									size={14}
+									class="arrow"
+								/></a
+							>
+							{#if l.note}<span class="link-note"><RichText text={l.note} /></span>{/if}
 						</li>
 					{/each}
 				</ul>
 			</div>
 		{/if}
 
-		{#if item.questions?.length}
-			<div class="block">
-				<h4 class="sub">Questions from the slides</h4>
-				<ul class="questions">
-					{#each item.questions as q, i (i)}
-						<li>
-							<p class="question">{q.question}</p>
-							<Disclosure>
-								<p class="answer">{q.answer} <CitationTag cite={q.cite} /></p>
-							</Disclosure>
-						</li>
-					{/each}
-				</ul>
+		{#if item.questions?.length || (item.practice !== undefined && practice)}
+			<div class="folds">
+				{#if item.questions?.length}
+					<Fold label={questionsLabel} count={questionCount(item.questions.length)}>
+						<ul class="questions">
+							{#each item.questions as q, i (i)}
+								<li>
+									<p class="question"><RichText text={q.question} /></p>
+									<Disclosure>
+										<p class="answer">
+											<RichText text={q.answer} />
+											<CitationTag cite={q.cite} quiet slideOnly={q.cite.deck === deck} />
+										</p>
+									</Disclosure>
+								</li>
+							{/each}
+						</ul>
+					</Fold>
+				{/if}
+				{#if item.practice !== undefined && practice}
+					<Fold label={practiceTitle?.(item) ?? 'Practice'} follow={false} eager={false}>
+						{@render practice(item)}
+					</Fold>
+				{/if}
 			</div>
-		{/if}
-
-		{#if item.practice !== undefined && practice}
-			<Disclosure variant="boxed" summary={practiceTitle?.(item) ?? 'Practice'}>
-				{@render practice(item)}
-			</Disclosure>
 		{/if}
 	</div>
 </article>
@@ -121,7 +192,6 @@ the disclosure is first opened).
 		border-radius: var(--radius-lg);
 		background: var(--surface);
 		box-shadow: var(--shadow-sm);
-		scroll-margin-top: var(--space-5);
 		transition: border-color var(--duration) var(--ease);
 	}
 	.topic.checked {
@@ -132,6 +202,12 @@ the disclosure is first opened).
 		align-items: flex-start;
 		justify-content: space-between;
 		gap: var(--space-3);
+	}
+	.heading {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
 	}
 	h3 {
 		display: flex;
@@ -149,11 +225,27 @@ the disclosure is first opened).
 	}
 	.label {
 		flex: none;
+		width: 1.75rem;
 		color: var(--text-3);
 		font-family: var(--font-mono);
 		font-size: var(--text-base);
 		font-weight: 500;
 		line-height: 1.9;
+	}
+	.deck {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		margin: 2px 0 0 calc(1.75rem + var(--space-2));
+		color: var(--text-3);
+		font-size: var(--text-xs);
+	}
+	.wording {
+		max-width: 68ch;
+		margin: 0 0 0 calc(1.75rem + var(--space-2));
+		color: var(--text-3);
+		font-size: var(--text-sm);
+		line-height: 1.45;
 	}
 	.check {
 		position: relative;
@@ -221,19 +313,31 @@ the disclosure is first opened).
 		min-width: 0;
 	}
 	.note {
+		max-width: 68ch;
 		margin: 0;
 		color: var(--text-2);
 	}
-	.facts {
+	/* Key points and details: short lines, air between points, the lead in bold. */
+	.points {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--space-3);
+		max-width: 68ch;
 		margin: 0;
 		padding-left: var(--space-5);
 		line-height: 1.6;
 	}
-	.facts :global(.cite) {
-		margin-left: 2px;
+	.points li::marker {
+		color: var(--text-3);
+	}
+	.points li {
+		padding-left: 2px;
+	}
+	.folds {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		min-width: 0;
 	}
 	.sub {
 		margin: var(--space-2) 0 0;
@@ -268,6 +372,10 @@ the disclosure is first opened).
 		gap: 4px;
 		font-weight: 500;
 	}
+	/* Subscripts drop below the baseline; keep the underline clear of them. */
+	.links a:has(:global(sub)) {
+		text-underline-offset: 0.4em;
+	}
 	.links a :global(.arrow) {
 		transition: transform var(--duration) var(--ease);
 	}
@@ -281,17 +389,20 @@ the disclosure is first opened).
 	.questions {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-2);
+		gap: var(--space-3);
+		max-width: 68ch;
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 	.question {
 		margin: 0;
+		line-height: 1.5;
 	}
 	.answer {
 		margin: 0;
 		color: var(--text-2);
+		line-height: 1.55;
 	}
 	@media (max-width: 640px) {
 		.topic {
@@ -299,6 +410,13 @@ the disclosure is first opened).
 		}
 		.head {
 			flex-direction: column;
+		}
+		.label {
+			width: auto;
+		}
+		.wording,
+		.deck {
+			margin-left: 0;
 		}
 	}
 </style>

@@ -188,7 +188,7 @@ export function gradeSoftmax(drill: SoftmaxDrill, answer: SoftmaxAnswer): Softma
 export function softmaxFeedback(drill: SoftmaxDrill, grade: SoftmaxGrade): FeedbackLine[] {
 	const n = drill.scores.length;
 	return [
-		fieldsLine('e^z', grade.exps, n),
+		fieldsLine('eᶻ', grade.exps, n),
 		numberLine('Total', grade.total),
 		fieldsLine('Softmax', grade.probs, n),
 		numberLine('Loss', grade.loss),

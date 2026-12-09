@@ -3,14 +3,16 @@
  * words of slides 17–18 (score, softmax, mix, output), and a sentence per
  * row of the masked attention matrix (slide 20). Scores print with up to 2
  * decimals, e^score with 2, weights with 3 (as slide 18 does), and the
- * output with 2.
+ * output with 2. The exponents of the exp step are superscript marks of
+ * `rich-text.ts` (`e^{3}`): the page renders the step sentences with
+ * `RichText` (`scripts`, so nothing else in a word is read as a mark).
  *
  * | Step    | Sentence                                                                    |
  * | ------- | --------------------------------------------------------------------------- |
  * | start   | The query is q = [1, 1]. Compare it with each word's key: animal, street and tired. |
  * | score   | Score for animal: q · key = 1×2 + 1×1 = 3.                                   |
- * | scale   | Divide each score by √d_k = √2 = 1.41: animal 2.12, street 0.71, tired 1.41. |
- * | exp     | Softmax, step 1: exponentiate. e^3 = 20.09, e^1 = 2.72, e^2 = 7.39; total 30.19. |
+ * | scale   | Divide each score by √dₖ = √2 = 1.41: animal 2.12, street 0.71, tired 1.41.  |
+ * | exp     | Softmax, step 1: exponentiate. e^{3} = 20.09, e^{1} = 2.72, e^{2} = 7.39; total 30.19. |
  * | weights | Softmax, step 2: divide by the total. Weights: animal 0.665, …               |
  * | mix     | Mix: 0.665 × [1, 0] = [0.665, 0] for animal; sum so far [0.665, 0].         |
  * | output  | Output: [0.91, 0.33], mostly animal (weight 0.665): its key matched the query best. |
@@ -54,7 +56,7 @@ export function describeAttentionStep(
 			return `Score for ${w.word}: q · key = ${dotTerms(input.query, w.key)} = ${trim(result.dots[step.word], 2)}.`;
 		}
 		case 'scale':
-			return `Divide each score by √d_k = √${result.dk} = ${fixed(result.divisor, 2)}: ${words
+			return `Divide each score by √dₖ = √${result.dk} = ${fixed(result.divisor, 2)}: ${words
 				.map((w, i) => `${w.word} ${fixed(result.dots[i] / result.divisor, 2)}`)
 				.join(', ')}.`;
 		case 'mask': {
@@ -64,7 +66,7 @@ export function describeAttentionStep(
 		}
 		case 'exp': {
 			const terms = words.map((w, i) =>
-				w.masked ? `e^−∞ = 0` : `e^${trim(result.scores[i], 2)} = ${large(result.exps[i])}`
+				w.masked ? `e^{−∞} = 0` : `e^{${trim(result.scores[i], 2)}} = ${large(result.exps[i])}`
 			);
 			return `Softmax, step 1: exponentiate. ${terms.join(', ')}; total ${large(result.total)}.`;
 		}

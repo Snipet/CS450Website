@@ -202,7 +202,7 @@ the binomial sum out, and links to the ensemble methods tool.
 					<div class={['point', 'boxed', { bad: bad('weighted', j) }]}>
 						<span class="label" aria-hidden="true">{xLabel(x)}</span>
 						<TextField
-							label="Σ α_i C_i(x) at {xLabel(x)}"
+							label="Weighted sum Σ αᵢCᵢ(x) at {xLabel(x)}"
 							hideLabel
 							placeholder="Σ αᵢCᵢ(x)"
 							size="sm"
@@ -245,7 +245,7 @@ the binomial sum out, and links to the ensemble methods tool.
 				/>
 				<span class="label">e<sub>ensemble</sub>, the error rate of the vote</span>
 				<TextField
-					label="Ensemble error rate e_ensemble"
+					label="Error rate of the vote"
 					hideLabel
 					size="sm"
 					mono

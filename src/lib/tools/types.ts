@@ -25,7 +25,11 @@ export interface ToolMeta {
 	/** URL path without leading slash, e.g. 'search' → /search. Must match the route folder. */
 	slug: string;
 	title: string;
-	/** One plain sentence describing what the tool does (no teaching claims). */
+	/**
+	 * One sentence describing what the tool does (no teaching claims). It may
+	 * use the inline markup of `rich-text.ts`; the page's meta description
+	 * gets the plain text.
+	 */
 	summary: string;
 	topic: Topic;
 	/** Sort order within the topic (ascending). */

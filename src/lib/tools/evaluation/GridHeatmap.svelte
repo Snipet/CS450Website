@@ -6,8 +6,9 @@ hyperparameter). Cells are revealed in the order tried; the best combination
 is marked at the end.
 -->
 <script lang="ts">
+	import { RichText } from '$lib/components/ui';
 	import { formatNumber } from '$lib/theory/learning';
-	import type { GridRun } from './run';
+	import { hyperMark, type GridRun } from './run';
 
 	interface Props {
 		run: GridRun;
@@ -46,9 +47,13 @@ is marked at the end.
 			<thead>
 				<tr>
 					<td class="corner">
-						{#if twoAxes}<span class="row-name">{run.axes[0].name}</span>
+						{#if twoAxes}<span class="row-name"
+								><RichText text={hyperMark(run.axes[0].name)} /></span
+							>
 							<span class="slash">\</span>{/if}
-						<span class="col-name">{twoAxes ? run.axes[1].name : run.axes[0].name}</span>
+						<span class="col-name"
+							><RichText text={hyperMark(twoAxes ? run.axes[1].name : run.axes[0].name)} /></span
+						>
 					</td>
 					{#each cols as v (v)}<th scope="col">{v}</th>{/each}
 				</tr>

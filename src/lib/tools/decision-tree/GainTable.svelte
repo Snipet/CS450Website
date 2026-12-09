@@ -9,6 +9,7 @@ A split can be chosen by hand.
 -->
 <script lang="ts">
 	import Badge from '$lib/components/ui/Badge.svelte';
+	import RichText from '$lib/components/ui/RichText.svelte';
 	import {
 		type BuildStep,
 		type Criterion,
@@ -22,6 +23,7 @@ A split can be chosen by hand.
 	} from '$lib/theory/trees';
 	import { type GainRow, splitKey, thresholdTable } from './build';
 	import {
+		SPLIT_INFO,
 		gainFormula,
 		gainName,
 		gainRatioFormula,
@@ -64,9 +66,9 @@ A split can be chosen by hand.
 					<th scope="col" class="num">{gainName(measure)}</th>
 					{#if ratio}
 						<th scope="col" class="num">Gain ratio</th>
-						<th scope="col" class="num">Split_Info</th>
+						<th scope="col" class="num"><RichText text={SPLIT_INFO} /></th>
 					{/if}
-					<th scope="col" class="num" title="Σ (N(v_j)/N) I(v_j)"
+					<th scope="col" class="num" title="Σ (N(vⱼ)/N) I(vⱼ)"
 						>Weighted {MEASURE_NAMES[measure]}</th
 					>
 					<th scope="col">Branches ({data.classes.join(' / ')})</th>
@@ -171,19 +173,17 @@ A split can be chosen by hand.
 						</li>
 						{#if ratio}
 							<li>
-								<span class="lhs">Split_Info</span> = {splitInfoFormula(
+								<span class="lhs"><RichText text={SPLIT_INFO} /></span> = {splitInfoFormula(
 									split.parts.map((p) => p.weight),
 									split.splitInfo,
 									decimals
 								)}
 							</li>
 							<li>
-								<span class="lhs">GainRatio</span> = {gainRatioFormula(
-									split.gain,
-									split.splitInfo,
-									split.gainRatio,
-									decimals
-								)}
+								<span class="lhs">GainRatio</span> =
+								<RichText
+									text={gainRatioFormula(split.gain, split.splitInfo, split.gainRatio, decimals)}
+								/>
 							</li>
 						{/if}
 					</ul>

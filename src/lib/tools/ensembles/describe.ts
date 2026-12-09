@@ -1,6 +1,7 @@
 /**
  * One sentence per step of the bagging and AdaBoost traces, in the slides'
- * words (announced by the step controls).
+ * words (announced by the step controls). The AdaBoost sentences write the
+ * update factors in the inline markup (rich-text.ts): e^{1.738}.
  */
 import {
 	type BaggingResult,
@@ -49,7 +50,7 @@ export function describeBoostingStep(result: BoostResult, data: Data1D, step: nu
 		const eps = `ε${i} = ${num(round.error)}`;
 		const alpha = `α${i} = ${num(round.alpha)}`;
 		const update = round.z
-			? ` New weights: × e^${num(round.alpha)} if misclassified, × e^-${num(round.alpha)} if correct, divided by Z = ${num(round.z)}.`
+			? ` New weights: × e^{${num(round.alpha)}} if misclassified, × e^{-${num(round.alpha)}} if correct, divided by Z = ${num(round.z)}.`
 			: ' Boosting stops: α is infinite.';
 		return `Round ${round.round}: ${resets}D${i} is ${n} instances drawn with replacement by weight. Stump learned: ${a}; ${b}. ${miss}: ${eps}, ${alpha}.${update}`;
 	}

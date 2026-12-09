@@ -10,6 +10,7 @@ and slide 62's (1/n) Σ I(yᵢ ≠ ŷᵢ), and links to the evaluation tool.
 -->
 <script lang="ts">
 	import Button from '$lib/components/ui/Button.svelte';
+	import RichText from '$lib/components/ui/RichText.svelte';
 	import Callout from '$lib/components/ui/Callout.svelte';
 	import CitationTag from '$lib/components/ui/CitationTag.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
@@ -321,7 +322,7 @@ and slide 62's (1/n) Σ I(yᵢ ≠ ŷᵢ), and links to the evaluation tool.
 	<div aria-live="polite">
 		{#if lines}
 			<Callout {tone}>
-				{#each lines as l, i (i)}<span class="line">{l.text}</span>{/each}
+				{#each lines as l, i (i)}<span class="line"><RichText text={l.text} /></span>{/each}
 			</Callout>
 		{/if}
 	</div>
@@ -337,7 +338,9 @@ and slide 62's (1/n) Σ I(yᵢ ≠ ŷᵢ), and links to the evaluation tool.
 				<ul class="work">
 					{#each tallies as t (`${t.actual}-${t.predicted}`)}
 						<li>
-							{#if binary}<span class="mono">{cellName(drill.classes, t.actual, t.predicted)}</span>
+							{#if binary}<span class="mono"
+									><RichText text={cellName(drill.classes, t.actual, t.predicted)} /></span
+								>
 								(actual {drill.classes[t.actual]}, predicted {drill.classes[t.predicted]}):
 							{:else}
 								Actual {drill.classes[t.actual]}, predicted {drill.classes[t.predicted]}:
@@ -357,19 +360,19 @@ and slide 62's (1/n) Σ I(yᵢ ≠ ŷᵢ), and links to the evaluation tool.
 				<ul class="work">
 					<li>
 						Total number of predictions, every cell:
-						<span class="mono">{totals.total}</span>
+						<span class="mono"><RichText text={totals.total} /></span>
 					</li>
 					<li>
 						Correct predictions, the diagonal:
-						<span class="mono">{totals.correct}</span>
+						<span class="mono"><RichText text={totals.correct} /></span>
 					</li>
 					<li>
 						Records of actual {asked}, its row:
-						<span class="mono">{rowWork(drill)}</span>
+						<span class="mono"><RichText text={rowWork(drill)} /></span>
 					</li>
 					<li>
 						Records predicted as {asked}, its column:
-						<span class="mono">{columnWork(drill)}</span>
+						<span class="mono"><RichText text={columnWork(drill)} /></span>
 					</li>
 				</ul>
 				<MatrixTable
@@ -387,9 +390,9 @@ and slide 62's (1/n) Σ I(yᵢ ≠ ŷᵢ), and links to the evaluation tool.
 					: ' (the diagonal over the total)'}:
 				<CitationTag cite={{ deck: 'decision-trees', slide: 64 }} />
 			</p>
-			<p class="mono formula">Accuracy = {accuracyWork(drill)}</p>
+			<p class="mono formula">Accuracy = <RichText text={accuracyWork(drill)} /></p>
 			<p>Error rate = number of wrong predictions / total number of predictions:</p>
-			<p class="mono formula">Error rate = {errorWork(drill)}</p>
+			<p class="mono formula">Error rate = <RichText text={errorWork(drill)} /></p>
 			<p>
 				Accuracy + error rate = 1; the error rate is {percentText(drill.summary.errorRate)}.
 			</p>

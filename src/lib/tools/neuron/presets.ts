@@ -73,7 +73,7 @@ export const NEURON_PRESETS: readonly NeuronPreset[] = [
 		group: NEURON,
 		label: 'Carry an umbrella?',
 		description:
-			'x1 = cloudy, x2 = forecast says rain, x3 = walking far (1 or 0), weights 1, 3, 0.5 (slide notes). The notes give no bias; b = −2 is this tool’s choice: the rain forecast alone fires (3 − 2 = 1 > 0), cloudy and walking far does not (1 + 0.5 − 2 = −0.5).',
+			'x₁ = cloudy, x₂ = forecast says rain, x₃ = walking far (1 or 0), weights 1, 3, 0.5 (slide notes). The notes give no bias; b = −2 is this tool’s choice: the rain forecast alone fires (3 − 2 = 1 > 0), cloudy and walking far does not (1 + 0.5 − 2 = −0.5).',
 		cite: { deck: 'neural-nets', slide: 3 },
 		value: { x: [0, 1, 0], w: [1, 3, 0.5], b: -2, activation: 'sgn' }
 	},
@@ -81,9 +81,9 @@ export const NEURON_PRESETS: readonly NeuronPreset[] = [
 		id: 'and',
 		section: 'line',
 		group: LINE,
-		label: 'x1 and x2',
+		label: 'x₁ and x₂',
 		description:
-			'The line x1 + x2 = 1.5 (w = (1, 1), b = −1.5) puts (1, 1) on the +1 side and the other three points on the −1 side, like the slide’s line.',
+			'The line x₁ + x₂ = 1.5 (w = (1, 1), b = −1.5) puts (1, 1) on the +1 side and the other three points on the −1 side, like the slide’s line.',
 		cite: { deck: 'neural-nets', slide: 5 },
 		value: { table: '0001', lineW1: 1, lineW2: 1, lineB: -1.5 }
 	},
@@ -91,9 +91,9 @@ export const NEURON_PRESETS: readonly NeuronPreset[] = [
 		id: 'or',
 		section: 'line',
 		group: LINE,
-		label: 'x1 or x2',
+		label: 'x₁ or x₂',
 		description:
-			'The line x1 + x2 = 0.5 (w = (1, 1), b = −0.5) puts (0, 0) alone on the −1 side, like the slide’s line.',
+			'The line x₁ + x₂ = 0.5 (w = (1, 1), b = −0.5) puts (0, 0) alone on the −1 side, like the slide’s line.',
 		cite: { deck: 'neural-nets', slide: 5 },
 		value: { table: '0111', lineW1: 1, lineW2: 1, lineB: -0.5 }
 	},
@@ -101,7 +101,7 @@ export const NEURON_PRESETS: readonly NeuronPreset[] = [
 		id: 'xor',
 		section: 'line',
 		group: LINE,
-		label: 'x1 xor x2',
+		label: 'x₁ xor x₂',
 		description:
 			'The two 1s sit on opposite corners from the two 0s: the OR line shown here gets (1, 1) wrong, and no single straight line gets all four right.',
 		cite: { deck: 'neural-nets', slide: 5 },

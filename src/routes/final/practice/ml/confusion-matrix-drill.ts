@@ -1,6 +1,6 @@
 /**
  * Confusion-matrix practice (Decision Trees, slides 62–64): the actual class
- * y_i and the predicted class ŷ_i of a set of test records, or a confusion
+ * yᵢ and the predicted class ŷᵢ of a set of test records, or a confusion
  * matrix given as counts. The answers are
  *
  * 1. from records: the confusion matrix, rows the actual class and columns
@@ -8,9 +8,9 @@
  *    predictions, the number of correct predictions, and one class's row
  *    total (records of that actual class) and column total (records
  *    predicted as that class);
- * 2. accuracy = (f11 + f00) / (f11 + f10 + f01 + f00) and error rate =
- *    (f10 + f01) / (f11 + f10 + f01 + f00) (slide 64), the same as
- *    (1/n) Σ I(y_i ≠ ŷ_i) (slide 62). With three classes: the diagonal over
+ * 2. accuracy = (f₁₁ + f₀₀) / (f₁₁ + f₁₀ + f₀₁ + f₀₀) and error rate =
+ *    (f₁₀ + f₀₁) / (f₁₁ + f₁₀ + f₀₁ + f₀₀) (slide 64), the same as
+ *    (1/n) Σ I(yᵢ ≠ ŷᵢ) (slide 62). With three classes: the diagonal over
  *    the total, and the other cells over the total.
  *
  * The decks define accuracy and error rate (and MSE for regression), no other
@@ -27,6 +27,10 @@
  * - seeds 1 and 2 of the records problems with two classes are the trees M1
  *   and M2 on the test set of slide 76 (slides 75–78); later seeds are
  *   generated.
+ *
+ * The worked answers and cell names are in the inline markup of
+ * `rich-text.ts` (f_{11}), rendered with `RichText`; `plainText` gives them
+ * for attributes.
  */
 import type { Citation } from '$lib/lectures';
 import {
@@ -121,9 +125,12 @@ export function classTitle(classes: readonly string[], i: number): string {
 	return classes.length === 2 ? `${classLabel(classes, i)} (${classes[i]})` : classes[i];
 }
 
-/** f11, f10, f01, f00 for two classes (f_{actual, predicted}); "actual cat, predicted dog" for more. */
+/**
+ * f_{11}, f_{10}, f_{01}, f_{00} with two classes, in the inline markup (the digits: actual,
+ * predicted; 1 is the first class); "actual cat, predicted dog" with more.
+ */
 export function cellName(classes: readonly string[], a: number, p: number): string {
-	if (classes.length === 2) return `f${a === 0 ? 1 : 0}${p === 0 ? 1 : 0}`;
+	if (classes.length === 2) return `f_{${a === 0 ? 1 : 0}${p === 0 ? 1 : 0}}`;
 	return `actual ${classes[a]}, predicted ${classes[p]}`;
 }
 
@@ -285,8 +292,8 @@ export function cellsInOrder(k: number): [number, number][] {
 }
 
 /**
- * Accuracy written out as slide 64 does:
- * "(f11 + f00) / (f11 + f10 + f01 + f00) = (1 + 6) / (1 + 3 + 0 + 6) = 7/10 = 0.7".
+ * Accuracy written out as slide 64 does, in the inline markup:
+ * "(f_{11} + f_{00}) / (f_{11} + f_{10} + f_{01} + f_{00}) = (1 + 6) / (1 + 3 + 0 + 6) = 7/10 = 0.7".
  * With three classes: the diagonal over the total.
  */
 export function accuracyWork(drill: Pick<MatrixDrill, 'classes' | 'matrix' | 'summary'>): string {
@@ -295,18 +302,18 @@ export function accuracyWork(drill: Pick<MatrixDrill, 'classes' | 'matrix' | 'su
 	const diag = [...Array(k).keys()].map((i) => m[i][i]);
 	if (k === 2) {
 		const { f11, f10, f01, f00 } = binaryCounts(m);
-		return `(f11 + f00) / (f11 + f10 + f01 + f00) = (${plus([f11, f00])}) / (${plus([f11, f10, f01, f00])}) = ${ratioText(s.correct, s.total)}`;
+		return `(f_{11} + f_{00}) / (f_{11} + f_{10} + f_{01} + f_{00}) = (${plus([f11, f00])}) / (${plus([f11, f10, f01, f00])}) = ${ratioText(s.correct, s.total)}`;
 	}
 	return `(${plus(diag)}) / ${s.total} = ${ratioText(s.correct, s.total)}`;
 }
 
-/** Error rate written out as slide 64 does: "(f10 + f01) / (…) = (3 + 0) / 10 = 3/10 = 0.3". */
+/** Error rate written out as slide 64 does: "(f_{10} + f_{01}) / (…) = (3 + 0) / (…) = 3/10 = 0.3". */
 export function errorWork(drill: Pick<MatrixDrill, 'classes' | 'matrix' | 'summary'>): string {
 	const { classes, matrix: m, summary: s } = drill;
 	const k = classes.length;
 	if (k === 2) {
 		const { f11, f10, f01, f00 } = binaryCounts(m);
-		return `(f10 + f01) / (f11 + f10 + f01 + f00) = (${plus([f10, f01])}) / (${plus([f11, f10, f01, f00])}) = ${ratioText(s.wrong, s.total)}`;
+		return `(f_{10} + f_{01}) / (f_{11} + f_{10} + f_{01} + f_{00}) = (${plus([f10, f01])}) / (${plus([f11, f10, f01, f00])}) = ${ratioText(s.wrong, s.total)}`;
 	}
 	const off = cellsInOrder(k)
 		.filter(([a, p]) => a !== p)
@@ -333,7 +340,7 @@ export function cellTallies(drill: Pick<MatrixDrill, 'classes' | 'records'>): Ce
 	}));
 }
 
-/** The records whose prediction is wrong (1-based), and (1/n) Σ I(y_i ≠ ŷ_i). */
+/** The records whose prediction is wrong (1-based), and (1/n) Σ I(yᵢ ≠ ŷᵢ). */
 export function indicatorSum(drill: Pick<MatrixDrill, 'records'>): {
 	wrong: number[];
 	rate: number;
@@ -348,7 +355,7 @@ export function indicatorSum(drill: Pick<MatrixDrill, 'records'>): {
 	};
 }
 
-/** "f11 + f10 = 40 + 10 = 50": the asked class's row total, written out. */
+/** "f_{11} + f_{10} = 40 + 10 = 50": the asked class's row total, written out. */
 export function rowWork(drill: Pick<MatrixDrill, 'classes' | 'matrix' | 'asked'>): string {
 	const { classes, matrix: m, asked: a } = drill;
 	const k = classes.length;
@@ -372,7 +379,7 @@ export function columnWork(drill: Pick<MatrixDrill, 'classes' | 'matrix' | 'aske
 	return `${plus(values)} = ${total}`;
 }
 
-/** "f11 + f10 + f01 + f00 = …" (or every cell) and the diagonal, written out. */
+/** "f_{11} + f_{10} + f_{01} + f_{00} = …" (or every cell) and the diagonal, written out. */
 export function totalWork(drill: Pick<MatrixDrill, 'classes' | 'matrix' | 'summary'>): {
 	total: string;
 	correct: string;
@@ -384,8 +391,8 @@ export function totalWork(drill: Pick<MatrixDrill, 'classes' | 'matrix' | 'summa
 	if (k === 2) {
 		const { f11, f10, f01, f00 } = binaryCounts(m);
 		return {
-			total: `f11 + f10 + f01 + f00 = ${plus([f11, f10, f01, f00])} = ${s.total}`,
-			correct: `f11 + f00 = ${plus([f11, f00])} = ${s.correct}`
+			total: `f_{11} + f_{10} + f_{01} + f_{00} = ${plus([f11, f10, f01, f00])} = ${s.total}`,
+			correct: `f_{11} + f_{00} = ${plus([f11, f00])} = ${s.correct}`
 		};
 	}
 	return {

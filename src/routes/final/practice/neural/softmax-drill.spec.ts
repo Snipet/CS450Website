@@ -133,7 +133,7 @@ describe('gradeSoftmax', () => {
 		const lines = softmaxFeedback(d, g).map((l) => l.text);
 		const n = d.scores.length;
 		expect(lines).toEqual([
-			'e^z: right.',
+			'eᶻ: right.',
 			'Total: not answered.',
 			`Softmax: 1 of ${n} wrong (outlined in red).`,
 			'Loss: right.',

@@ -547,7 +547,7 @@ export const SHEET: readonly SheetSection[] = [
 						cite: uninformed(33)
 					},
 					{
-						text: 'The limit stops infinite descents, so it is never stuck on an infinite path, and memory stays linear: O(bℓ). It misses every goal deeper than ℓ, so it is not complete when ℓ < d, and like DFS it is not optimal. Time O(b^ℓ).'
+						text: 'The limit stops infinite descents, so it is never stuck on an infinite path, and memory stays linear: O(bℓ). It misses every goal deeper than ℓ, so it is not complete when ℓ < d, and like DFS it is not optimal. Time O(b^{ℓ}).'
 					},
 					{
 						text: 'The result is a solution, or failure, or a cutoff: no goal within the limit but some node was cut off at depth ℓ, so a deeper search might still succeed.'
@@ -611,7 +611,7 @@ export const SHEET: readonly SheetSection[] = [
 						cite: uninformed([42, 44])
 					},
 					{
-						text: 'Time and space: the number of nodes with path cost ≤ C*, O(b^(C*/ε)), which can be greater than O(bᵈ).',
+						text: 'Time and space: the number of nodes with path cost ≤ C*, O(b^{C*/ε}), which can be greater than O(bᵈ).',
 						cite: uninformed(44)
 					}
 				],
@@ -638,7 +638,7 @@ export const SHEET: readonly SheetSection[] = [
 					{
 						question: 'Can the complexity of UCS exceed the complexity of BFS?',
 						answer:
-							'Yes. O(b^(C*/ε)) can be greater than O(bᵈ): UCS can explore long paths of small steps before shorter paths of larger steps.',
+							'Yes. O(b^{C*/ε}) can be greater than O(bᵈ): UCS can explore long paths of small steps before shorter paths of larger steps.',
 						cite: uninformed(44)
 					}
 				],
@@ -748,7 +748,7 @@ export const SHEET: readonly SheetSection[] = [
 						cite: informed(4)
 					},
 					{
-						text: 'RBFS imitates best-first search (with f = g + h, as A*) in linear space. It descends recursively into the best child while that child’s f-value stays within f_limit, the f-value of the best alternative path available from any ancestor of the current node.'
+						text: 'RBFS imitates best-first search (with f = g + h, as A*) in linear space. It descends recursively into the best child while that child’s f-value stays within `f_limit`, the f-value of the best alternative path available from any ancestor of the current node.'
 					},
 					{
 						text: 'When the best child’s f-value exceeds the limit, the recursion unwinds to the alternative, and each node on the way back replaces its f-value with the best f-value of its children (the backed-up value). A forgotten subtree can then be regenerated later if it becomes the best again.'
@@ -836,7 +836,7 @@ export const SHEET: readonly SheetSection[] = [
 						cite: games([21, 22])
 					},
 					{
-						text: 'Pruning does not change the result. How much is pruned depends on move ordering (best moves first); with perfect ordering the time drops from O(bᵐ) to O(b^(m/2)), effectively doubling the search depth.',
+						text: 'Pruning does not change the result. How much is pruned depends on move ordering (best moves first); with perfect ordering the time drops from O(bᵐ) to O(b^{m/2}), effectively doubling the search depth.',
 						cite: games(23)
 					}
 				],
@@ -1110,7 +1110,7 @@ export const ALGORITHMS: readonly AlgorithmRow[] = [
 	{
 		name: 'RBFS',
 		frontier: 'Recursion stack (linear space)',
-		next: 'The best child by f, while it stays within f_limit; otherwise back up its f-value',
+		next: 'The best child by f, while it stays within `f_limit`; otherwise back up its f-value',
 		cite: informed(4)
 	},
 	{
@@ -1158,7 +1158,7 @@ export const PROS_CONS: readonly ProsCons[] = [
 	{
 		name: 'Uniform-cost',
 		pros: 'Complete (step costs ≥ ε) and optimal for any step costs.',
-		cons: 'Uses no information about the goal; O(b^(C*/ε)) can exceed O(bᵈ).'
+		cons: 'Uses no information about the goal; O(b^{C*/ε}) can exceed O(bᵈ).'
 	},
 	{
 		name: 'Greedy best-first',
@@ -1182,7 +1182,7 @@ export const PROS_CONS: readonly ProsCons[] = [
 	},
 	{
 		name: 'Alpha-beta',
-		pros: 'The same decision as minimax with less search; O(b^(m/2)) with perfect ordering.',
+		pros: 'The same decision as minimax with less search; O(b^{m/2}) with perfect ordering.',
 		cons: 'The savings depend on move ordering.'
 	}
 ];

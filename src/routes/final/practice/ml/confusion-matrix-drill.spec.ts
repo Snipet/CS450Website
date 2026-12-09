@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { plainText, richProblems } from '$lib/components/ui/rich-text';
 import { MAMMAL_TEST, accuracy, errorRate, parseRecords } from '$lib/theory/learning';
 import { completeEvaluationState, isSavedEvaluationState } from '$lib/tools/evaluation/state';
 import {
@@ -69,10 +70,10 @@ describe('the slide 76 test set (seeds 1 and 2)', () => {
 
 	it('writes accuracy and error rate as slide 64 does', () => {
 		expect(accuracyWork(m1)).toBe(
-			'(f11 + f00) / (f11 + f10 + f01 + f00) = (1 + 6) / (1 + 3 + 0 + 6) = 7/10 = 0.7'
+			'(f_{11} + f_{00}) / (f_{11} + f_{10} + f_{01} + f_{00}) = (1 + 6) / (1 + 3 + 0 + 6) = 7/10 = 0.7'
 		);
 		expect(errorWork(m1)).toBe(
-			'(f10 + f01) / (f11 + f10 + f01 + f00) = (3 + 0) / (1 + 3 + 0 + 6) = 3/10 = 0.3'
+			'(f_{10} + f_{01}) / (f_{11} + f_{10} + f_{01} + f_{00}) = (3 + 0) / (1 + 3 + 0 + 6) = 3/10 = 0.3'
 		);
 	});
 
@@ -89,10 +90,10 @@ describe('the slide 76 test set (seeds 1 and 2)', () => {
 	it('lists the records of each cell', () => {
 		const tallies = cellTallies(m1);
 		expect(tallies.map((t) => cellName(m1.classes, t.actual, t.predicted))).toEqual([
-			'f11',
-			'f10',
-			'f01',
-			'f00'
+			'f_{11}',
+			'f_{10}',
+			'f_{01}',
+			'f_{00}'
 		]);
 		expect(tallies.map((t) => t.records)).toEqual([[3], [1, 8, 9], [], [2, 4, 5, 6, 7, 10]]);
 	});
@@ -187,7 +188,8 @@ describe('worked answers', () => {
 		expect(classLabel(['Yes', 'No'], 1)).toBe('Class = 0');
 		expect(classTitle(['spam', 'ham'], 1)).toBe('Class = 0 (ham)');
 		expect(classTitle(['cat', 'dog', 'ship'], 2)).toBe('ship');
-		expect(cellName(['Yes', 'No'], 1, 0)).toBe('f01');
+		expect(cellName(['Yes', 'No'], 1, 0)).toBe('f_{01}');
+		expect(plainText(cellName(['Yes', 'No'], 1, 0))).toBe('f01');
 		expect(cellName(['cat', 'dog', 'ship'], 0, 2)).toBe('actual cat, predicted ship');
 	});
 
@@ -206,12 +208,12 @@ describe('worked answers', () => {
 		};
 		drill.summary = { ...drill.summary, total: 100, correct: 85, wrong: 15 };
 		expect(totalWork(drill)).toEqual({
-			total: 'f11 + f10 + f01 + f00 = 40 + 10 + 5 + 45 = 100',
-			correct: 'f11 + f00 = 40 + 45 = 85'
+			total: 'f_{11} + f_{10} + f_{01} + f_{00} = 40 + 10 + 5 + 45 = 100',
+			correct: 'f_{11} + f_{00} = 40 + 45 = 85'
 		});
-		expect(rowWork(d)).toBe('f11 + f10 = 40 + 10 = 50');
-		expect(columnWork(d)).toBe('f11 + f01 = 40 + 5 = 45');
-		expect(rowWork({ ...d, asked: 1 })).toBe('f01 + f00 = 5 + 45 = 50');
+		expect(rowWork(d)).toBe('f_{11} + f_{10} = 40 + 10 = 50');
+		expect(columnWork(d)).toBe('f_{11} + f_{01} = 40 + 5 = 45');
+		expect(rowWork({ ...d, asked: 1 })).toBe('f_{01} + f_{00} = 5 + 45 = 50');
 	});
 
 	it('writes three-class accuracy and error rate over the total', () => {
@@ -301,5 +303,30 @@ describe('grading', () => {
 		const g = gradeMatrix(d, { ...rightAnswer(d), total: 'x' });
 		expect(g.total).toEqual({ status: 'wrong', unreadable: true });
 		expect(matrixFeedback(d, g)[0].text).toContain('Total number of predictions: not a number');
+	});
+});
+
+describe('notation', () => {
+	it('prints every text in the inline markup, with no cell written flat', () => {
+		const texts: string[] = [];
+		for (const s of SETTINGS)
+			for (const seed of SEEDS.slice(0, 30)) {
+				const d = matrixDrill({ ...s, seed });
+				const k = d.classes.length;
+				for (let a = 0; a < k; a++)
+					for (let p = 0; p < k; p++) texts.push(cellName(d.classes, a, p));
+				const totals = totalWork(d);
+				texts.push(accuracyWork(d), errorWork(d), rowWork(d), columnWork(d));
+				texts.push(totals.total, totals.correct);
+				for (const answer of [rightAnswer(d), blankMatrixAnswer(d)])
+					texts.push(...matrixFeedback(d, gradeMatrix(d, answer)).map((l) => l.text));
+				const wrong = { ...rightAnswer(d), total: 'x', accuracy: '2', cells: [['x']] };
+				texts.push(...matrixFeedback(d, gradeMatrix(d, wrong)).map((l) => l.text));
+			}
+		expect(texts.some((t) => t.includes('f_{11}'))).toBe(true);
+		for (const t of texts) {
+			expect(richProblems(t), t).toEqual([]);
+			expect(t).not.toMatch(/\bf[01]{2}\b/);
+		}
 	});
 });

@@ -50,7 +50,7 @@ export const ATTENTION_PRESETS: readonly Preset<AttentionScenario>[] = [
 	{
 		id: 'scaled',
 		group: ONE,
-		label: 'Divided by √d_k',
+		label: 'Divided by √dₖ',
 		description:
 			'The same example with the scaling of the full formula: scores divided by √2 = 1.41 give weights 0.576, 0.140, 0.284 and output [0.86, 0.42]. Slide 18 leaves it out.',
 		cite: { deck: 'llm', slide: 64 },

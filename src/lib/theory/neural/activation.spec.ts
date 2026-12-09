@@ -74,4 +74,14 @@ describe('activation functions', () => {
 		expect(isActivationId('tanh')).toBe(false);
 		expect(ACTIVATIONS.relu.formula).toBe('ReLU(z) = max(0, z)');
 	});
+
+	it('writes the sigmoid exponent as a mark in the formula and in Unicode in the label', () => {
+		expect(ACTIVATIONS.sigmoid.formula).toBe('sigmoid(z) = 1 / (1 + e^{−z})');
+		expect(ACTIVATIONS.sigmoid.formulaLabel).toBe('sigmoid(z) = 1 / (1 + e⁻ᶻ)');
+		for (const id of ACTIVATION_IDS) {
+			const { formula, formulaLabel } = ACTIVATIONS[id];
+			expect(formulaLabel, id).not.toMatch(/[\^_{}]/);
+			if (id !== 'sigmoid') expect(formulaLabel, id).toBe(formula);
+		}
+	});
 });

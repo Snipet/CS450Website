@@ -52,7 +52,7 @@ export const NOTES: readonly NoteSection[] = [
 			'As the loop goes over n’s children, the MIN-value at n decreases. If it drops below α, MAX will never choose n, so n’s remaining children can be ignored.',
 			'Pruning does not affect the final result.',
 			'The amount of pruning depends on move ordering: search should start with the “best” moves (highest value for MAX, lowest value for MIN). For chess: captures first, then threats, then forward moves, then backward moves; “killer moves” from other branches of the tree can also be remembered.',
-			'With perfect ordering, the time to find the best move is reduced to O(b^(m/2)) from O(bᵐ): the depth of search is effectively doubled.'
+			'With perfect ordering, the time to find the best move is reduced to O(b^{m/2}) from O(bᵐ): the depth of search is effectively doubled.'
 		],
 		preset: { id: 'slide-alphabeta', label: 'Alpha-beta on the two-ply game' }
 	},
@@ -110,7 +110,7 @@ export const QUESTIONS: readonly Question[] = [
 		question: 'How much does the move ordering change?',
 		cite: { deck: 'adversarial', slide: 23 },
 		answer:
-			'Not the value: pruning does not affect the final result. Only the number of nodes: with the best moves first, alpha-beta evaluates b^⌈d/2⌉ + b^⌊d/2⌋ − 1 terminal nodes of a uniform tree (11 of 27 for b = 3, d = 3); with the worst moves first it can evaluate all bᵈ of them.',
+			'Not the value: pruning does not affect the final result. Only the number of nodes: with the best moves first, alpha-beta evaluates b^{⌈d/2⌉} + b^{⌊d/2⌋} − 1 terminal nodes of a uniform tree (11 of 27 for b = 3, d = 3); with the worst moves first it can evaluate all bᵈ of them.',
 		preset: { id: 'best-first', label: 'Best moves first' }
 	},
 	{

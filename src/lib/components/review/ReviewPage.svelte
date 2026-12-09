@@ -2,18 +2,26 @@
 @component
 A review page: the sheet's sections and items as topic cards, progress per
 exam part, a checklist saved in localStorage under `storageKey`, "Next
-unchecked topic", "Hide checked topics", and the topic navigation. The page
-supplies its sheet, its extra content and practice drills (snippets), and
-its own `<svelte:head>`.
+unchecked topic", "Hide checked topics", "Show all details" (opens every
+card's folded parts), and the topic navigation. The page supplies its sheet,
+its extra content and practice drills (snippets), and its own
+`<svelte:head>`.
 -->
+<script lang="ts" module>
+	/** Whether a review page has mounted since the document loaded (later mounts are client navigations). */
+	let mountedBefore = false;
+</script>
+
 <script lang="ts" generics="I extends ReviewItem">
 	import { onMount, tick, type Snippet } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Callout from '$lib/components/ui/Callout.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import Toggle from '$lib/components/ui/Toggle.svelte';
 	import { nextUnchecked, percent, progressOf } from './checklist';
 	import { Checklist } from './checklist.svelte';
+	import { setReviewView } from './Fold.svelte';
 	import TopicCard from './TopicCard.svelte';
 	import type { PointGroup, ReviewItem, ReviewSection } from './types';
 
@@ -31,6 +39,8 @@ its own `<svelte:head>`.
 		extra?: Snippet<[I]>;
 		practice?: Snippet<[I]>;
 		practiceTitle?: (item: I) => string;
+		/** Label of each card's questions fold. */
+		questionsLabel?: string;
 	}
 
 	let {
@@ -43,7 +53,8 @@ its own `<svelte:head>`.
 		intro,
 		extra,
 		practice,
-		practiceTitle
+		practiceTitle,
+		questionsLabel
 	}: Props = $props();
 
 	// The sheet is fixed for the page's lifetime.
@@ -51,7 +62,88 @@ its own `<svelte:head>`.
 	const order = sections.flatMap((s) => s.items.map((i) => i.id));
 	// svelte-ignore state_referenced_locally
 	const checklist = new Checklist(order, storageKey);
-	onMount(() => checklist.load());
+	// The stored settings open folds and hide cards after the page has been laid
+	// out and scrolled (to a #hash, or to the position of a reload), so the reader
+	// is put back once they apply: on the hash target, or on the card they were
+	// reading when the page was left (saved per tab).
+	// The key is fixed for the page's lifetime, like the checklist's.
+	// svelte-ignore state_referenced_locally
+	const anchorKey = `${storageKey}:anchor`;
+
+	function saveAnchor() {
+		const id = order.find((i) => {
+			const card = visible(i) ? document.getElementById(i) : null;
+			return card ? card.getBoundingClientRect().bottom > 100 : false;
+		});
+		const card = id ? document.getElementById(id) : null;
+		try {
+			if (card)
+				sessionStorage.setItem(
+					anchorKey,
+					JSON.stringify({ id, top: card.getBoundingClientRect().top })
+				);
+			else sessionStorage.removeItem(anchorKey);
+		} catch {
+			// Storage blocked: the browser's own restore is all there is.
+		}
+	}
+
+	function savedAnchor(): { id: string; top: number } | null {
+		try {
+			const value: unknown = JSON.parse(sessionStorage.getItem(anchorKey) ?? 'null');
+			if (typeof value !== 'object' || value === null) return null;
+			const { id, top } = value as Record<string, unknown>;
+			return typeof id === 'string' && typeof top === 'number' ? { id, top } : null;
+		} catch {
+			return null;
+		}
+	}
+
+	onMount(() => {
+		const firstLoad = !mountedBefore;
+		mountedBefore = true;
+		const navigation = performance.getEntriesByType('navigation')[0] as
+			PerformanceNavigationTiming | undefined;
+		const restored = navigation?.type === 'reload' || navigation?.type === 'back_forward';
+		const anchor = firstLoad && restored ? savedAnchor() : null;
+		const stop = checklist.load();
+		if (checklist.showDetails || checklist.hideChecked) {
+			tick().then(() =>
+				requestAnimationFrame(() => {
+					let id = location.hash.slice(1);
+					try {
+						id = decodeURIComponent(id);
+					} catch {
+						// A malformed escape: look the hash up as typed.
+					}
+					const target = id ? document.getElementById(id) : null;
+					if (target) target.scrollIntoView({ block: 'start' });
+					else if (anchor) {
+						const card = document.getElementById(anchor.id);
+						if (card) scrollBy(0, card.getBoundingClientRect().top - anchor.top);
+					}
+				})
+			);
+		}
+		addEventListener('pagehide', saveAnchor);
+		return () => {
+			stop();
+			removeEventListener('pagehide', saveAnchor);
+		};
+	});
+	// Every fold on the page opens and closes with this setting.
+	setReviewView({
+		get showDetails() {
+			return checklist.showDetails;
+		}
+	});
+
+	/** "2", or "1, 4" for a part made of two sections. */
+	const sectionNumbers = (ids: readonly string[]) =>
+		ids
+			.map((id) => sections.find((s) => s.id === id)?.number)
+			.filter((n) => n !== undefined)
+			.join(', ');
 
 	const sectionIds = (id: string) =>
 		sections.find((s) => s.id === id)?.items.map((i) => i.id) ?? [];
@@ -80,12 +172,74 @@ its own `<svelte:head>`.
 		document.getElementById(`${id}-title`)?.focus({ preventScroll: true });
 	}
 
+	/**
+	 * Checks an item off. When that hides its card, focus moves to the next card
+	 * still shown in the section, or to the section's "all checked" line, so
+	 * keyboard and screen-reader users keep their place.
+	 */
+	async function setChecked(id: string, value: boolean) {
+		const hides = value && checklist.hideChecked;
+		const section = sections.find((s) => s.items.some((i) => i.id === id));
+		const rest = section?.items.map((i) => i.id).filter((i) => i !== id && visible(i)) ?? [];
+		const next = rest.find((i) => order.indexOf(i) > order.indexOf(id)) ?? rest.at(-1);
+		checklist.set(id, value);
+		if (!hides || !section) return;
+		await tick();
+		const target = document.getElementById(next ? `${next}-title` : `${section.id}-done`);
+		target?.focus();
+	}
+
 	function jumpNext() {
 		const id = nextUnchecked(order, checklist.checked, lastJump);
 		if (id) jumpTo(id);
 	}
 
 	const visible = (id: string) => !(checklist.hideChecked && checklist.has(id));
+
+	/** The topic at the top of the window, marked in the topic list. */
+	let current = $state<string | null>(null);
+	let sideNav = $state<HTMLElement | null>(null);
+
+	// Watch the cards that are on the page (checked ones may be hidden).
+	$effect(() => {
+		const shown = order.filter((id) => visible(id));
+		const inView = new SvelteSet<string>();
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					if (e.isIntersecting) inView.add(e.target.id);
+					else inView.delete(e.target.id);
+				}
+				// The last card in the band: the one whose heading the reader has reached.
+				const hit = shown.findLast((id) => inView.has(id));
+				if (hit) current = hit;
+				else {
+					// Above every card (a jump to the top): nothing is being read.
+					const first = shown[0] ? document.getElementById(shown[0]) : null;
+					if (first && first.getBoundingClientRect().top > 100) current = null;
+				}
+			},
+			// A band under the header: the card crossing it is the one being read. A jump
+			// lands a card 72px down (the page's scroll padding), inside the band.
+			{ rootMargin: '-100px 0px -60% 0px' }
+		);
+		for (const id of shown) {
+			const card = document.getElementById(id);
+			if (card) observer.observe(card);
+		}
+		return () => observer.disconnect();
+	});
+
+	// Keep the marked entry in view inside the side list, without moving the page.
+	$effect(() => {
+		if (!current || !sideNav) return;
+		const link = sideNav.querySelector<HTMLElement>(`a[href="#${current}"]`);
+		if (!link) return;
+		const top = link.offsetTop;
+		const bottom = top + link.offsetHeight;
+		if (top < sideNav.scrollTop + 32 || bottom > sideNav.scrollTop + sideNav.clientHeight - 32)
+			sideNav.scrollTop = top - sideNav.clientHeight / 2;
+	});
 </script>
 
 {#snippet meter(done: number, total: number, label: string)}
@@ -118,7 +272,11 @@ its own `<svelte:head>`.
 				<ol class="toc-items">
 					{#each section.items as item (item.id)}
 						<li>
-							<a href="#{item.id}" class={{ done: checklist.has(item.id) }}>
+							<a
+								href="#{item.id}"
+								class={{ done: checklist.has(item.id), here: current === item.id }}
+								aria-current={current === item.id ? 'location' : undefined}
+							>
 								<span class="toc-dot" aria-hidden="true">
 									{#if checklist.has(item.id)}<Icon name="check" size={11} />{/if}
 								</span>
@@ -149,16 +307,24 @@ its own `<svelte:head>`.
 			</p>
 			{@render meter(overall.done, overall.total, 'All topics')}
 		</div>
-		<ul class="groups" aria-label={groupsLabel}>
-			{#each parts as g (g.label)}
-				<li>
-					<span class="group-label">{g.label}</span>
-					<span class="group-points">{g.weight}</span>
-					{@render meter(g.progress.done, g.progress.total, g.label)}
-					<span class="group-count">{g.progress.done}/{g.progress.total}</span>
-				</li>
-			{/each}
-		</ul>
+		<details class="parts">
+			<summary>
+				<Icon name="chevron-right" size={14} class="parts-chevron" />
+				Progress by part of the exam
+			</summary>
+			<ul class="groups" aria-label={groupsLabel}>
+				{#each parts as g (g.label)}
+					<li>
+						<span class="group-label"
+							><span class="group-num">{sectionNumbers(g.sections)}</span> {g.label}</span
+						>
+						<span class="group-points">{g.weight}</span>
+						{@render meter(g.progress.done, g.progress.total, g.label)}
+						<span class="group-count">{g.progress.done}/{g.progress.total}</span>
+					</li>
+				{/each}
+			</ul>
+		</details>
 		<div class="actions">
 			<Button
 				variant="primary"
@@ -173,6 +339,11 @@ its own `<svelte:head>`.
 				label="Hide checked topics"
 				checked={checklist.hideChecked}
 				onchange={(v) => checklist.setHideChecked(v)}
+			/>
+			<Toggle
+				label="Show all details"
+				checked={checklist.showDetails}
+				onchange={(v) => checklist.setShowDetails(v)}
 			/>
 			{#if confirmClear}
 				<span class="confirm" role="group" aria-label="Clear every check mark?">
@@ -214,7 +385,7 @@ its own `<svelte:head>`.
 
 	<div class="layout">
 		<aside class="toc-side">
-			<nav aria-label="Topics">
+			<nav aria-label="Topics" bind:this={sideNav}>
 				<p class="toc-title">Topics</p>
 				{@render toc()}
 			</nav>
@@ -236,14 +407,15 @@ its own `<svelte:head>`.
 							{item}
 							section={section.number}
 							checked={checklist.has(item.id)}
-							onchange={(v) => checklist.set(item.id, v)}
+							onchange={(v) => setChecked(item.id, v)}
 							{extra}
 							{practice}
 							{practiceTitle}
+							{questionsLabel}
 						/>
 					{/each}
 					{#if !shown.length}
-						<p class="all-done">
+						<p class="all-done" id="{section.id}-done" tabindex="-1">
 							<Icon name="check" size={16} />
 							All {p.total}
 							{p.total === 1 ? 'topic' : 'topics'} in this section are checked off.
@@ -277,9 +449,9 @@ its own `<svelte:head>`.
 
 	/* ---------- progress ---------- */
 	.overview {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-		gap: var(--space-4) var(--space-6);
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
 		padding: var(--space-4) var(--space-5);
 		border: 1px solid var(--border);
 		border-radius: var(--radius-lg);
@@ -289,8 +461,43 @@ its own `<svelte:head>`.
 	.overall {
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
 		gap: var(--space-2);
+		max-width: 32rem;
+	}
+	.parts summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 8px 4px 4px;
+		border-radius: var(--radius);
+		color: var(--text-2);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		cursor: pointer;
+		list-style: none;
+		user-select: none;
+	}
+	.parts summary::-webkit-details-marker {
+		display: none;
+	}
+	.parts summary:hover {
+		background: var(--surface-2);
+	}
+	.parts :global(.parts-chevron) {
+		color: var(--accent);
+		transition: transform var(--duration) var(--ease);
+	}
+	.parts[open] :global(.parts-chevron) {
+		transform: rotate(90deg);
+	}
+	.parts .groups {
+		padding: var(--space-2) 0 var(--space-1) var(--space-1);
+	}
+	.group-num {
+		flex: none;
+		min-width: 2.2em;
+		color: var(--text-3);
+		font-variant-numeric: tabular-nums;
 	}
 	.count {
 		margin: 0;
@@ -327,12 +534,13 @@ its own `<svelte:head>`.
 	}
 	.groups li {
 		display: grid;
-		grid-template-columns: minmax(0, 9rem) 6.5rem minmax(4rem, 1fr) 2.5rem;
+		grid-template-columns: minmax(0, 22rem) 5.5rem minmax(4rem, 12rem) 2.5rem;
 		align-items: center;
 		gap: var(--space-3);
 		font-size: var(--text-sm);
 	}
 	.group-label {
+		display: flex;
 		font-weight: 500;
 	}
 	.group-points,
@@ -344,7 +552,6 @@ its own `<svelte:head>`.
 		text-align: right;
 	}
 	.actions {
-		grid-column: 1 / -1;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -430,6 +637,7 @@ its own `<svelte:head>`.
 	.toc-text {
 		flex: 1;
 		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 	.toc-count {
 		color: var(--text-3);
@@ -453,6 +661,11 @@ its own `<svelte:head>`.
 	}
 	.toc-items a.done {
 		color: var(--text-3);
+	}
+	.toc-items a.here {
+		background: var(--accent-soft);
+		color: var(--text);
+		font-weight: 500;
 	}
 	.toc-items a.done .toc-dot {
 		border-color: var(--accept);
@@ -479,7 +692,6 @@ its own `<svelte:head>`.
 		gap: var(--space-1) var(--space-3);
 		padding-bottom: var(--space-2);
 		border-bottom: 1px solid var(--border);
-		scroll-margin-top: calc(56px + var(--space-4));
 	}
 	.section-head h2 {
 		margin: 0;
@@ -494,9 +706,6 @@ its own `<svelte:head>`.
 		margin-left: auto;
 		color: var(--text-3);
 		font-size: var(--text-sm);
-	}
-	.content :global(.topic) {
-		scroll-margin-top: calc(56px + var(--space-4));
 	}
 	.all-done {
 		display: flex;
@@ -514,11 +723,20 @@ its own `<svelte:head>`.
 		.toc-side {
 			display: block;
 		}
+		.toc-side {
+			/* The sticky list must not be the browser's scroll anchor: the cards are. */
+			overflow-anchor: none;
+		}
 		.toc-side nav {
 			position: sticky;
 			top: calc(56px + var(--space-5));
 			max-height: calc(100vh - 56px - var(--space-6));
+			/* Room for the scrollbar, so it never covers the counts. */
+			padding-right: var(--space-3);
+			overflow-x: hidden;
 			overflow-y: auto;
+			scrollbar-gutter: stable;
+			scrollbar-width: thin;
 		}
 		.toc-mobile {
 			display: none;
@@ -526,15 +744,14 @@ its own `<svelte:head>`.
 	}
 	@media (max-width: 760px) {
 		.overview {
-			grid-template-columns: minmax(0, 1fr);
 			padding: var(--space-4);
 		}
 		.groups li {
 			grid-template-columns: minmax(0, 1fr) auto 2.5rem;
 		}
+		/* The counts say it; bars on their own rows would double the list. */
 		.groups .meter {
-			grid-column: 1 / -1;
-			grid-row: 2;
+			display: none;
 		}
 	}
 </style>

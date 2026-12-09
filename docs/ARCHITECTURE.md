@@ -71,9 +71,9 @@ src/
                               graph-scene.ts, geometry.ts, legend.ts
       games/                  GameTree (§5.5) plus pure helpers: game-tree-scene.ts, summary.ts,
                               types.ts
-      review/                 review pages (§5.6): ReviewPage, TopicCard, TermList, ReviewTable,
-                              CodeBlock; types.ts (the sheet's shape), checklist.ts +
-                              checklist.svelte.ts (check-offs in localStorage)
+      review/                 review pages (§5.6): ReviewPage, TopicCard, Fold, TermList,
+                              ReviewTable, CodeBlock; types.ts (the sheet's shape), checklist.ts +
+                              checklist.svelte.ts (check-offs and view settings in localStorage)
     tools/
       types.ts                ToolMeta, Topic
       registry.ts             glob-imports catalog/*.ts: tools, topics, toolBySlug(), toolsForTopic()
@@ -92,11 +92,13 @@ src/
     midterm/                  midterm review: +page.svelte, sheet.ts (the review sheet's sections and
                               items: facts with citations, tool links, slide questions), practice/
                               (drill generators and graders on the engines), and the drill components
-    final/                    final review: +page.svelte, sheet.ts (as for the midterm, plus
-                              glossaries, tables and worked computations per item), FinalExtra.svelte,
-                              practice/<group>/ (each topic group's drills: generator + grader
-                              modules with specs, components, index.ts with their metadata) and
-                              practice/index.ts (DRILLS by id)
+    final/                    final review: +page.svelte, sheet.ts (point groups; assembles the
+                              sheet), sheet-types.ts, sections/<id>.ts (one section each: key
+                              points, details, glossaries, tables, worked examples, questions,
+                              tool links) with readability.spec.ts (the reading budget, §5.6),
+                              FinalExtra.svelte, practice/<group>/ (each topic group's drills:
+                              generator + grader modules with specs, components, index.ts with
+                              their metadata) and practice/index.ts (DRILLS by id)
     <slug>/+page.svelte       one route per tool
 static/                       _headers (Cloudflare Pages response headers), robots.txt
 docs/                         ARCHITECTURE.md (this file), DEPLOYMENT.md
@@ -413,7 +415,7 @@ Deck ids `csp` ("CSP 3" below is its slide 3) and `csp-pm` ("AC 3").
 
 | Term                    | Meaning / rendering                                                                                                                                                     | Source      |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| CSP                     | Variables Xᵢ with values from domains Dᵢ (AC: V₁ … Vₙ, D_Vᵢ); constraints on subsets of the variables are the goal test                                                 | CSP 3; AC 2 |
+| CSP                     | Variables Xᵢ with values from domains Dᵢ (AC: V₁ … Vₙ, `D_{V_{i}}`); constraints on subsets of the variables are the goal test                                          | CSP 3; AC 2 |
 | Solution                | A complete, consistent assignment; each constraint shows satisfied, violated, or not yet checked                                                                        | CSP 3, 5    |
 | Constraint graph        | A node per variable, an edge between variables sharing a constraint; the map, K₄ and tree at the slide positions                                                        | CSP 42–48   |
 | Constraint network      | Variable ovals with their domains, constraint rectangles, an arc from each variable to each of its constraints; scheduling at the slide 10 positions                    | AC 9–10     |
@@ -422,7 +424,7 @@ Deck ids `csp` ("CSP 3" below is its slide 3) and `csp-pm` ("AC 3").
 | Outcomes                | "One domain is empty ⟹ no solution" / "Each domain has a single value ⟹ unique solution" / "Some domains have more than one value ⟹ there may or may not be a solution" | AC 15       |
 | Heuristics              | Minimum remaining values (MRV); most constraining variable (degree heuristic), alone or as MRV's tie-breaker; least constraining value (LCV)                            | CSP 20–25   |
 | Inference               | Forward checking; maintaining arc consistency (MAC, the "Arc consistency" option)                                                                                       | CSP 26–40   |
-| Generate-and-test       | Test every assignment of D = D_V₁ × … × D_Vₙ (written D = D₁ × … × Dₙ)                                                                                                  | AC 4        |
+| Generate-and-test       | Test every assignment of `D = D_{V_{1}} × … × D_{V_{n}}` (written D = D₁ × … × Dₙ)                                                                                      | AC 4        |
 
 - Symbols: n variables, m values per domain (d on AC 4). The UI writes `dⁿ` (`4⁵ = 1,024`; a
   product `4 × 3 × 4 = 48` when sizes differ), `n! · mⁿ` paths and `mⁿ` leaves (CSP 13–14),
@@ -555,7 +557,7 @@ Defaults where the slides are silent:
 
 - **Printing**: the probability tool 3 decimals, zeros dropped (`0.059`; 3
   significant digits below 0.01); the others 3 significant digits; below 10⁻⁴
-  `6.64 × 10⁻⁵`; logs 3 decimals; given entries as typed.
+  `6.64 × 10⁻⁵`, from 10¹⁵ `1 × 10²²`; logs 3 decimals; given entries as typed.
 - **Tables**: domains in order of first appearance, rows row-major (first
   variable outermost); comparisons within an absolute 10⁻⁶; a chain-rule
   factor keeps the smallest parent set, ties to the first in the ordering.
@@ -608,12 +610,15 @@ Slide errors the tools surface:
 - **Data sets** (ML slide 24; Decision Trees slides 61, 82, 90–92):
   parameters on the training set, hyperparameters ("implementation choices")
   on the held out validation set, the test set once; scikit-learn names
-  (`max_depth`, `min_samples_leaf`, `cross_val_score`, `GridSearchCV`). The
-  slide 91 diagram: Round r holds out Fold r ("score"), the rest "train".
+  (`max_depth`, `min_samples_leaf`, `cross_val_score`, `GridSearchCV`), set
+  as code in sentences (`hyperMark`, `levelMark` give the marked-up name) and
+  literal in field labels, panel titles and subtitles, axis labels and
+  aria-labels. The slide 91 diagram: Round r holds out Fold r ("score"),
+  the rest "train".
 - **Error rate** (slides 62–65): `(1/n) Σᵢ₌₁ⁿ I(yᵢ ≠ ŷᵢ)`; the matrix has
   "Predicted Class" across, "Actual Class" down, `Class = 1`, `Class = 0`
-  and cells `f11 f10 / f01 f00` (actual, predicted); accuracy
-  `(f11 + f00) / (f11 + f10 + f01 + f00)`; more classes use their names
+  and cells `f₁₁ f₁₀ / f₀₁ f₀₀` (actual, predicted); accuracy
+  `(f₁₁ + f₀₀) / (f₁₁ + f₁₀ + f₀₁ + f₀₀)`; more classes use their names
   ("actual c, predicted d"). Regression: `MSE = (1/n) Σ (yᵢ − f̂(xᵢ))²`.
 - **Overfitting** (slides 66–79, 88): training vs. generalization (testing)
   errors (72); "← Underfitting" and "Overfitting →" either side of the
@@ -683,19 +688,23 @@ Slide errors the tools surface:
 Deck ids `decision-trees` ("DT 28" below is its slide 28) and `ensembles` ("EM 5"); the
 restaurant example is Machine Learning (`ml-intro`) slides 13–15.
 
-| Term          | Meaning / rendering                                                                                                                                                                                                                                                                                | Source               |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Node types    | Root (no incoming edge), internal node (one in, two or more out), leaf (one in, none out, a class); drawn as ovals with the attribute and boxes with the class, conditions on the edges, undecided nodes dashed `?`; D_t = the training records that reach node t                                  | DT 5, 14, 16         |
-| Impurity      | `Entropy(n) = −Σ p_i log₂ p_i`, `Gini(n) = 1 − Σ [p_i]²`, `MisclassificationError(n) = 1 − max p_i`; per branch `Entropy(Outlook = Sunny) = −(2/5) log₂(2/5) − (3/5) log₂(3/5) = 0.971`, `1 − (2/10)² − (8/10)² = 0.32`, `1 − max[1/6, 5/6] = 0.167`                                               | DT 28, 34–35         |
-| Gain          | `Δ = I(parent) − Σ (N(v_j)/N) I(v_j)`: "Weighted average = 5/10 × 0.48 + 5/10 × 0 = 0.24", then "Information gain" (entropy) or "Gain" (DT 50–57 write `Gini_GivesBirth = .32 − .24 = .08`); `GainRatio = Δ_info / Split_Info`, `Split_Info = −Σ P(v_i) log₂ P(v_i)` over the non-empty partitions | DT 31, 38, 43, 50–57 |
-| Splits        | Multiway (a branch per value); binary groupings `{Single, Divorced} and {Married}`; numeric `A <= v` / `A > v`, edges with the unit (`<= 97.5K`)                                                                                                                                                   | DT 22–24, 41         |
-| Rule          | One per root-to-leaf path, leaves left to right: `If 4 legged And Not Gives Birth Then No` (yes/no attributes by name, else `Outlook = Sunny`, groups `in {…}`)                                                                                                                                    | DT 59                |
-| Error rate    | `(1/n) Σ I(y_i ≠ ŷ_i)`; confusion matrix rows actual, columns predicted; with two classes the cells f11, f10, f01, f00 (first class = 1)                                                                                                                                                           | DT 62–63             |
-| e_ensemble    | `Σ_{i>n/2} C(n, i) εⁱ (1 − ε)ⁿ⁻ⁱ` for n independent base classifiers of error ε; identical ones err ε                                                                                                                                                                                              | EM 4–7               |
-| Stump         | "If x <= 0.35 then y = 1" / "If x > 0.35 then y = -1"; samples D₁ … D_t; vote rows Sum, Sign, True                                                                                                                                                                                                 | EM 19–23             |
-| AdaBoost      | `εᵢ = (1/N) [Σ ωⱼ I(Cᵢ(xⱼ) ≠ yⱼ)]`, `αᵢ = ½ ln((1 − εᵢ)/εᵢ)`; ωⱼ × e^(−α) if right, × e^(α) if wrong, over Zᵢ; rows True Y / Pred. Y; `C*(x)` = sign of `Σ αᵢ Cᵢ(x)`                                                                                                                               | EM 29–37             |
-| Random forest | d features, m drawn at each split (Forest-RI): `⌊√d⌋` (sqrt(d)), `⌊log₂ d + 1⌋`, or d (bagged trees); out-of-bag error; feature importance                                                                                                                                                         | EM 39–44             |
+| Term           | Meaning / rendering                                                                                                                                                                                                                                                                                              | Source               |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Node types     | Root (no incoming edge), internal node (one in, two or more out), leaf (one in, none out, a class); drawn as ovals with the attribute and boxes with the class, conditions on the edges, undecided nodes dashed `?`; `D_{t}` = the training records that reach node t                                            | DT 5, 14, 16         |
+| Impurity       | `Entropy(n) = −Σ p_{i} log₂ p_{i}`, `Gini(n) = 1 − Σ [p_{i}]²`, `MisclassificationError(n) = 1 − max p_{i}`; per branch `Entropy(Outlook = Sunny) = −(2/5) log₂(2/5) − (3/5) log₂(3/5) = 0.971`, `1 − (2/10)² − (8/10)² = 0.32`, `1 − max[1/6, 5/6] = 0.167`                                                     | DT 28, 34–35         |
+| Gain           | `Δ = I(parent) − Σ (N(v_{j})/N) I(v_{j})`: "Weighted average = 5/10 × 0.48 + 5/10 × 0 = 0.24", then "Information gain" (entropy) or "Gain" (DT 50–57 write `Gini_GivesBirth = .32 − .24 = .08`); `GainRatio = Δ_{info} / Split_{Info}`, `Split_{Info} = −Σ P(v_{i}) log₂ P(v_{i})` over the non-empty partitions | DT 31, 38, 43, 50–57 |
+| Splits         | Multiway (a branch per value); binary groupings `{Single, Divorced} and {Married}`; numeric `A <= v` / `A > v`, edges with the unit (`<= 97.5K`)                                                                                                                                                                 | DT 22–24, 41         |
+| Rule           | One per root-to-leaf path, leaves left to right: `If 4 legged And Not Gives Birth Then No` (yes/no attributes by name, else `Outlook = Sunny`, groups `in {…}`)                                                                                                                                                  | DT 59                |
+| Error rate     | `(1/n) Σ I(y_i ≠ ŷ_i)`; confusion matrix rows actual, columns predicted; with two classes the cells f11, f10, f01, f00 (first class = 1)                                                                                                                                                                         | DT 62–63             |
+| `e_{ensemble}` | `Σ_{i>n/2} C(n, i) εⁱ (1 − ε)ⁿ⁻ⁱ` for n independent base classifiers of error ε; identical ones err ε                                                                                                                                                                                                            | EM 4–7               |
+| Stump          | "If x <= 0.35 then y = 1" / "If x > 0.35 then y = -1"; samples `D_{1} … D_{t}`; vote rows Sum, Sign, True                                                                                                                                                                                                        | EM 19–23             |
+| AdaBoost       | `εᵢ = (1/N) [Σ ωⱼ I(Cᵢ(xⱼ) ≠ yⱼ)]`, `αᵢ = ½ ln((1 − εᵢ)/εᵢ)`; ωⱼ × `e^{−α}` if right, × `e^{α}` if wrong, over Zᵢ; rows True Y / Pred. Y; `C*(x)` = sign of `Σ αᵢ Cᵢ(x)`                                                                                                                                         | EM 29–37             |
+| Random forest  | d features, m drawn at each split (Forest-RI): `⌊√d⌋` (sqrt(d)), `⌊log₂ d + 1⌋`, or d (bagged trees); out-of-bag error; feature importance                                                                                                                                                                       | EM 39–44             |
 
+- Sub- and superscripts in the notes, presets and step sentences are written in the inline markup
+  of §5.4 (`p_{i}`, `Split_{Info}`, `e^{−αⱼ}`; `SPLIT_INFO` in `decision-tree/formulas.ts`) and
+  rendered by `RichText`; scikit-learn names (`n_estimators`, `oob_score_`) are set as code (literal
+  in field labels and panel subtitles). The preset menu renders the markup too.
 - Numbers: impurities and gains get 3 decimals unless fewer are exact (`formatMeasure`: `0.940`,
   `0.5`, `0.32`; gain tables offer 4); thresholds up to 4 (`97.5`, `77.5K`; DT 41 prints 97).
   Ensembles: up to 4 decimals (`2.7784`), 3 significant digits below 0.01 (`0.00088`), `∞`, labels
@@ -755,7 +764,7 @@ Defaults where the slides are silent:
   curve grows min(trees, 40) trees per m; Forest vs tree's other sets use seeds seed + 1000k.
   Caps: 30 trees (Grow), 100 (Trees and m), 50 (Forest vs tree), 200 in the engine.
 - **Drills** (`src/routes/final/practice/trees/`): `trees-id3` (seeded 6–10-example sets; entropy
-  and gains within 0.003), `trees-ensemble-vote` (votes, e_ensemble; sums within 0.01, rates 0.001).
+  and gains within 0.003), `trees-ensemble-vote` (votes, `e_{ensemble}`; sums within 0.01, rates 0.001).
 
 Slide errors and gaps the tools state:
 
@@ -764,7 +773,7 @@ Slide errors and gaps the tools state:
 - DT 52 prints .3168 and .0032 (from Gini .278 rounded); exactly, .3167 and .0033.
 - DT 75–78 label M1 and M2 Warm-blooded, Mammals, …; the tree text uses the table's values.
 - DT 42 (branch counts only) and DT 95 (a plot) are rebuilt as data, as their comments say.
-- EM 5 rounds e_ensemble = 0.0604 to 0.06; EM 30 plots ln((1 − ε)/ε), that is 2α.
+- EM 5 rounds `e_{ensemble}` = 0.0604 to 0.06; EM 30 plots ln((1 − ε)/ε), that is 2α.
 - EM 22 prints round 10 as "If x > 0.05 then y = -1"; D₁₀ is all y = 1, so the stump predicts 1.
 - EM 33 and 35 round the weights (0.01 for 0.0096; 0.029, 0.009 for 0.0285, 0.00088); those give α₂ = 2.7587, α₃ = 2.956.
 - EM 37 prints Sign −1 at x = 0.3, where Sum = 5.16; the sign is 1.
@@ -773,16 +782,16 @@ Slide errors and gaps the tools state:
 
 Deck id `neural-nets` (23 slides).
 
-- **Neuron** (slide 3): inputs `x1 … xn`, weights `w1 … wn`, bias `b`, `w·x = w1x1 + … + wnxn`,
+- **Neuron** (slide 3): inputs `x₁ … xₙ`, weights `w₁ … wₙ`, bias `b`, `w·x = w₁x₁ + … + wₙxₙ`,
   `Output = sgn(w·x + b)`, "Fire (+1) if the total is above 0, else (−1)"; the perceptron.
   Written as on slide 9 (`neuronFormula`), the bias a weight on the constant input 1, negative
   factors in parentheses: `sigmoid(1.0×3.7 + 0.0×3.7 + 1×(−1.5)) = sigmoid(2.2) = 0.90`.
-- **Activations** (slide 8): `sgn` ("Step (sgn)", ±1), `sigmoid(z) = 1 / (1 + e^−z)` (steepest
+- **Activations** (slide 8): `sgn` ("Step (sgn)", ±1), `sigmoid(z) = 1 / (1 + e^{−z})` (steepest
   slope 0.25), `ReLU(z) = max(0, z)`, and "none" (`linear`): one weighted sum, for the slide 9
   weights `1.57·x1 + 1.57·x2 + 14.65`. Vanishing gradient `0.25ⁿ`: `0.25¹⁰` = 1 in 1,048,576.
 - **One straight line** (slide 5): a truth table lists the outputs for (0, 0), (0, 1), (1, 0),
   (1, 1): AND `0001`, OR `0111`, XOR `0110`; unnamed ones in words (`expressionOf`: "x1 and not
-  x2"). Plots put x2 across and x1 up, filled dot = output 1, open dot = 0 (the slide 5 figure),
+  x2"). Plots put x₂ across and x₁ up, filled dot = output 1, open dot = 0 (the slide 5 figure),
   the sgn = +1 side shaded, each point marked right or wrong; lines read `x1 + x2 − 1.5 = 0`.
 - **Perceptron rule** (slide 6): Predict `y′ = sgn(w·x + b)` → Compare `y′` vs. `y` → Nudge
   `w ← w + α(y − y′)x`. "Epoch 1, example (1, 1) with label y = +1: w·x + b = 0, so y′ = −1.
@@ -793,10 +802,11 @@ Deck id `neural-nets` (23 slides).
 - **Forward pass** (slide 9): `XOR_NETWORK`, 2-2-1 sigmoid (H1 3.7, 3.7, −1.5; H2 2.9, 2.9, −4.5;
   O 4.5, −5.2, −2.0), stepped neuron by neuron: "… = sigmoid(1.17) = 0.76. Input (1, 0) → 0.76:
   above 0.5, “yes”." Above 0.5 is "yes" (notes); the four inputs give 0.22, 0.76, 0.76, 0.17.
-- **Softmax** (slides 11–12): one raw score (logit) `z` per class, `softmax(zᵢ) = e^zᵢ / Σⱼ e^zⱼ`,
-  "Step 1: exponentiate", "Step 2: divide by the total"; the slide 12 table (Class, Score z, e^z,
-  Softmax, a Total row; `z/T` when T ≠ 1): Cat 2.0, Dog 1.0, Truck −1.0 → 7.39, 2.72, 0.37,
-  10.48 → 0.705, 0.259, 0.035. Temperature T divides the scores first (notes): T < 1 sharper.
+- **Softmax** (slides 11–12): one raw score (logit) `z` per class,
+  `softmax(z_{i}) = e^{z_{i}} / Σ_{j} e^{z_{j}}`, "Step 1: exponentiate", "Step 2: divide by the
+  total"; the slide 12 table (Class, Score z, `e^{z}`, Softmax, a Total row; `z/T` and `e^{z/T}`
+  when T ≠ 1): Cat 2.0, Dog 1.0, Truck −1.0 → 7.39, 2.72, 0.37, 10.48 → 0.705, 0.259, 0.035.
+  Temperature T divides the scores first (notes): T < 1 sharper.
 - **Loss** (slide 13): `loss = −ln(probability given to the correct class)`, natural log:
   `−ln(0.705) = 0.35` (`lossText`), and the −ln p curve for p = 0.02 … 1.
 - **Gradient descent** (slide 14): `w ← w − α · gradient` on `loss = w²`; the chart's dots from
@@ -828,7 +838,9 @@ Defaults where the slides are silent:
   before the next layer; the full-precision toggle prints outputs and totals to four decimals.
 - **Formats**: true minus sign; sigmoid outputs 2 decimals; e^z and the total 2 (`9.54 × 10⁻⁷`
   below 0.001 or from 10⁶, up to 3 decimals from 0.001 to 0.005); probabilities 3 (bar labels 2,
-  as slide 12's chart); loss 2.
+  as slide 12's chart); loss 2. Exponents: the inline markup of §5.4 where `RichText` renders the
+  text (`ActivationInfo.formula`, the notes), Unicode where markup cannot go (`formulaLabel`
+  `e⁻ᶻ` in title attributes; `eᶻ` in a preset description, which the preset menu also lists).
 - **Softmax**: the largest score is subtracted first; the top class is the first on ties; 2–10
   classes, |z| ≤ 50, names ≤ 16 characters, T 0.1–10; `crossEntropy(0)` = ∞.
 - **Training** (`trainMlp`): two classes use one sigmoid output (P(class 1)), more a softmax;
@@ -890,10 +902,10 @@ Deck id `llm` (67 slides; 63–67 are backup slides after the sources).
   embedding + position vector ("dog bites man" / "man bites dog").
 - **Attention** (slides 15–18): Query / Key / Value; 1 Score (query · each key), 2 Softmax (scores
   → weights), 3 Mix (weighted sum of values), 4 Output (context-aware vector). Vectors `[2, 1]`,
-  dot products `1×2 + 1×1 = 3`; table Word | Key | Score = q·key | ÷ √d_k | e^score | Softmax
+  dot products `1×2 + 1×1 = 3`; table Word | Key | Score = q·key | ÷ √dₖ | `e^{score}` | Softmax
   weight | Value | Weight × value. Slide 18: q = [1, 1]; animal, street, tired → 3, 1, 2; 20.09,
   2.72, 7.39 (total 30.19); 0.665, 0.090, 0.245; output [0.91, 0.33].
-- **Matrix form** (slide 64): `Attention(Q, K, V) = softmax(Q Kᵀ / √d_k) V`, d_k the key length.
+- **Matrix form** (slide 64): `Attention(Q, K, V) = softmax(Q Kᵀ / √dₖ) V`, dₖ the key length.
   **Causal mask** (slide 20): row = token looking, column = token looked at; blocked → −∞ →
   weight 0; "The cat sat on the" allows 15 of 25 cells.
 - **Transformer** (slides 25–28, 66): Input vectors → Attention → Add & normalize → Feed-forward
@@ -926,7 +938,9 @@ Defaults where the slides are silent:
   p = 0.9, seed 1 (0–99,999), the slide 33 distribution, 100 draws, loss p = 0.4.
 - **Formats**: Unicode minus; model and slide probabilities 2 decimals, computed ones and
   attention weights 3, loss 2; attention scores up to 2, e^score 2 (`1.4 × 10⁶⁵` from 10,000),
-  the output 2 from the exact weights. Cross-entropy uses the natural log.
+  the output 2 from the exact weights. Cross-entropy uses the natural log. The attention step
+  sentences write exponents as marks of §5.4 (`e^{3} = 20.09`, `e^{−∞} = 0`; `RichText` with
+  `scripts`); `√dₖ` is Unicode in sentences, labels and the summary.
 - **BPE**: overlapping pair counts ("aa" 4 times, slide 10 notes), merges left to right without
   overlaps. Ties (`TieRule`): `older` (default) prefers the pair whose newer token was made first,
   then the leftmost; `first` the leftmost; `alphabetical` the merged text in code-point order.
@@ -934,7 +948,7 @@ Defaults where the slides are silent:
 - **BPE words**: split at whitespace, "·" opens a word after a space, no pair crosses words; ids:
   single characters in code-point order, then merges as made; unknown characters stay tokens
   without an id (warning). Defaults: aaabdaaabac, 3 merges, letters naming, tokenize "abaaabd".
-- **Attention**: √d_k off (slide 18); a masked score is −∞, weight 0. The matrix uses invented 2-D
+- **Attention**: √dₖ off (slide 18); a masked score is −∞, weight 0. The matrix uses invented 2-D
   q, k, v per token (entries −1 … 1 by 0.5, from an FNV-1a hash of its text; "The" ≠ "the"), or
   q = k = 0 for "all equal"; default row 3. GPT sizes leave out biases and norms (slide 66).
 - **Drills** (`final/practice/llm/`): `llm-decoding` (4–6 whole percentages; greedy, top-k, top-p
@@ -944,7 +958,7 @@ Defaults where the slides are silent:
 Slide errors and gaps the tools state:
 
 - Slide 18's [0.91, 0.33] comes from the exact weights; the printed 0.090 + 0.245 = 0.335 → 0.34.
-- Slide 18 leaves out the √d_k of slide 64 ("for simple arithmetic"); the toggle is off by default.
+- Slide 18 leaves out the √dₖ of slide 64 ("for simple arithmetic"); the toggle is off by default.
 - Slide 10's step 2 is a tie (Za and ab both twice); the slide merges ab without a rule.
 - Slide 25 draws the post-norm order; GPT-2 normalizes before each sub-layer (pre-norm).
 - Slide 66 rounds the total to 124 million; without biases and norms it is 124,318,464.
@@ -983,7 +997,9 @@ Deck id `rl` (66 slides): Part 1 MDPs (3–26), Part 2 RL (27–39), Part 3 RL f
   end (slide 44); `P(A beats B) = σ(r(A) − r(B))` (slide 46); `reward − β·KL` (slides 46, 65);
   `G − b`, `A ≈ r + γV(s′) − V(s)` (slide 37); `min(r·A, clip(r, 1−ε, 1+ε)·A)` with r = πnew(a|s) /
   πold(a|s) (slides 42, 65); GRPO `Âᵢ = (rᵢ − mean) / std` (slides 52, 66); DPO
-  `L = −log σ(β log[πθ(yw|x) / πref(yw|x)] − β log[πθ(yl|x) / πref(yl|x)])` (slide 66).
+  `L = −log σ(β log[πθ(yw|x) / πref(yw|x)] − β log[πθ(yl|x) / πref(yl|x)])` (slide 66). The page
+  sets the formulas’ scripts with `<sub>`/`<sup>` (`π_{θ}(y_{w}|x)`, `L^{CLIP}`, `r_{t} A_{t}`); field
+  labels and the chart axis keep the flat `log πθ(yw|x)` and `ratio πnew / πold`.
 - **Grid text** (`parseGridWorld` / `formatGridWorld`): a line per row from the top, squares
   separated by spaces: `.` (or `_`) open, `#` wall, `S` (or `s`) start, a number an exit with that
   value (`+1`, `-1`, `0.5`; `−` reads as minus); blank lines ignored; the 4×3 world is `. . . +1` /
@@ -1907,7 +1923,7 @@ the tree learner: a stump is `learnTree` with `maxDepth: 1` on `datasetOf(data)`
 ```ts
 // activation.ts — sgn, sigmoid, ReLU, none (slides 3, 8)
 type ActivationId = 'sgn' | 'sigmoid' | 'relu' | 'linear'; // 'linear': "none"
-const ACTIVATION_IDS, ACTIVATIONS; // ActivationInfo { id, name, label, formula, range, slopeText, cite }
+const ACTIVATION_IDS, ACTIVATIONS; // ActivationInfo { id, name, label, formula, formulaLabel, range, slopeText, cite }
 function isActivationId(v), sgn(z): 1 | -1, sigmoid(z) /* no overflow */, relu(z), activate(id, z): number;
 function slope(id, z), maxSlope(id) /* 0, 0.25, 1, 1 */, slopeProduct(id, layers) /* maxSlopeⁿ */: number;
 
@@ -2231,9 +2247,11 @@ tools and drills import only `$lib/theory/clustering`. `text.ts` imports the
 
 Every tool page renders inside `ToolPage` (`$lib/components/ui/ToolPage.svelte`,
 props `tool`, `actions?` snippet next to "Copy link", `shareable?`) with its
-`ToolMeta` from `$lib/tools/catalog/<slug>`, and keeps its user-editable state
-in the URL hash through `$lib/url-state` so the "Copy link" button reproduces
-the exact view:
+`ToolMeta` from `$lib/tools/catalog/<slug>` (its `summary` may use the inline
+markup of §5.4; the meta description gets `plainText`, and
+`tools/registry.spec.ts` checks every summary), and keeps its user-editable
+state in the URL hash through `$lib/url-state` so the "Copy link" button
+reproduces the exact view:
 
 ```ts
 let state = $state({ graph: '…', strategy: 'astar' }); // JSON-serializable
@@ -2431,6 +2449,24 @@ citations), `CitationTag`, `CopyLinkButton`, `ToolPage`, `Disclosure`
 `--tok-0…5`. `index.ts` exports the components, the stepper, the tone
 helpers and the shared types (`Preset`, `Tone`, `HighlightToken`, `Size`).
 
+`RichText` renders prose that carries the inline markup of `rich-text.ts`, so
+text in `.ts` modules stays plain strings: `**bold**`, `` `code` ``
+(identifiers such as `max_depth`, and formulas), `X_{ij}` subscripts and
+`e^{z}` superscripts. Marks nest only inward (bold may hold code, code may
+hold sub- and superscripts, those may hold each other). A bare `_` or `^` is
+shown as typed, so notation is never written raw in text that reaches the
+page: use the markup, Unicode sub- and superscripts where every character
+exists (`xᵢ`, `bᵈ`), or `<sub>`/`<sup>` in a template. Where markup cannot go
+(attributes, `<option>` labels, SVG text) use Unicode, words, or
+`plainText(text)`, which drops the marks. `richProblems(text)` lists marks
+left open and notation typed raw (with `{ code: true }`, for preformatted
+text, only sub- and superscripts); specs use it to keep text clean.
+`exponentMarkup(text)` turns the plain-text exponents of older strings
+(`b^(d/2)`, `b^⌈d/2⌉`) into the markup. Marks nested more than eight deep are
+read as text. `CitationTag` has a `quiet` form (small plain text that follows
+a sentence instead of a pill) and a `slideOnly` form ("slide 12", with the
+deck title kept for screen readers) for cards whose deck is named once.
+
 ### 5.5 Game trees (`$lib/components/games/`)
 
 - `GameTree.svelte` draws a `GameTree` per §3.9 from a per-step
@@ -2447,31 +2483,69 @@ helpers and the shared types (`Preset`, `Tone`, `HighlightToken`, `Size`).
 ### 5.6 Review pages (`$lib/components/review/`)
 
 The midterm and final review pages share one page component; each page
-supplies its sheet, its `<svelte:head>`, and snippets.
+supplies its sheet, its `<svelte:head>`, and snippets. A card shows little
+and opens on request: the key points and the links into the tools are always
+visible, and everything else sits in a `Fold`.
 
 - `types.ts`: a sheet is `ReviewSection<I>[]` (`id`, `number`, `title`,
   `items`); an item (`ReviewItem<P, E>`) has `id` (also the checklist key and
-  element id), `letter`, `title`, optional `short` (side navigation),
-  `facts: Fact[]` (text + optional citation), optional `extra: E` (the page
-  renders it), `examples: ToolExample[]` (`{ slug, state, label, note? }`,
-  typed by `LinkStates`), `questions?: SlideQuestion[]` (question, answer,
-  citation), `practice?: P`, and `note?`. `PointGroup` (`label`, `weight` as
-  the sheet gives it, `sections`) groups sections into parts of the exam;
-  `TableRow`/`Term` serve `ReviewTable`/`TermList`.
+  element id), `letter`, `title` (the sheet's own wording), optional `short`
+  (the card's heading and the navigation entry; the title is then shown under
+  it in small type), `facts: Fact[]` (the key points: text + optional
+  citation), `details?: Fact[]` (examples, numbers, secondary points),
+  optional `extra: E` (the page renders it), `examples: ToolExample[]`
+  (`{ slug, state, label, note? }`, typed by `LinkStates`),
+  `questions?: SlideQuestion[]` (question, answer, citation), `practice?: P`,
+  and `note?`. `PointGroup` (`label`, `weight` as the sheet gives it,
+  `sections`) groups sections into parts of the exam; `TableRow`/`Term` serve
+  `ReviewTable`/`TermList`. All of this text may use the inline markup (§5.4).
 - `ReviewPage.svelte` (generic over the item type): props `title`, `lede`,
-  `sections`, `groups`, `groupsLabel`, `storageKey`, and snippets `intro`,
-  `extra(item)`, `practice(item)` plus `practiceTitle(item)`. It renders the
-  progress per part, "Next unchecked topic", "Hide checked topics",
-  "Clear check marks" (confirmed with "Clear" or "Keep"),
-  the topic navigation (side column on wide screens, a disclosure on narrow
-  ones), and a `TopicCard` per item.
-- `TopicCard.svelte`: the item's facts, extra content, "In the tools" links
-  (dropped when `toolLink` returns `null`), questions with answers in
-  `Disclosure`s, and the practice disclosure (rendered when first opened).
+  `sections`, `groups`, `groupsLabel`, `storageKey`, `questionsLabel`, and
+  snippets `intro`, `extra(item)`, `practice(item)` plus
+  `practiceTitle(item)`. It renders the overall progress with the progress
+  per part in a disclosure, "Next unchecked topic", "Hide checked topics",
+  "Show all details" (opens every fold that follows it), "Clear check marks"
+  (confirmed with "Clear" or "Keep"), the topic navigation (side column on
+  wide screens, a disclosure on narrow ones), and a `TopicCard` per item.
+  Checking a topic off moves focus to the next card's heading (or to the
+  section's "all done" line). On reload or back/forward it scrolls back to
+  the card that was at the top (`sessionStorage`, `<key>:anchor`), since
+  folds opened from the stored settings change the page height.
+- `TopicCard.svelte`, top to bottom: heading, the sheet's wording, the
+  card's main lecture deck, and the check-off box; the key points; folds for
+  "More detail" and the page's extra content; "In the tools" links (dropped
+  when `toolLink` returns `null`); folds for the questions (each answer in a
+  `Disclosure`, rendered when opened) and the practice drill. Prose is capped
+  at 68 characters a line; citations use the quiet form, and the slide-only
+  form when they cite the card's main deck. `citations.ts` (pure, tested)
+  picks that deck (`mainDeck`, `cardDeck`) and the one citation a whole
+  table shares (`sharedCitation`), which the table then shows once.
+- `Fold.svelte`: a row with a label and, at its end, a count or kind ("8
+  terms", "table", "pseudocode"). Text content is rendered while the fold is
+  closed, so find-in-page reaches it; the practice fold renders when first
+  opened and does not follow "Show all details". The page's setting reaches
+  the folds through context (`setReviewView`).
+- `TermList`, `ReviewTable`, `CodeBlock`: glossaries, comparison tables
+  (rows become blocks when the table's own width is under 720px, a container
+  query), and preformatted text (scroll shadows mark hidden overflow);
+  `CodeBlock` with `scripts` reads sub- and superscripts only. The midterm's
+  extra content (environment types, strategy tables, glossary, Lisp forms)
+  sits in folds the same way.
 - `checklist.ts` (pure, tested) reads and writes `{ v: 1, checked,
-hideChecked }`, ignoring unknown ids; `checklist.svelte.ts` (`Checklist`)
+hideChecked, showDetails }`, ignoring unknown ids (`showDetails` is absent
+  in older data and reads as false); `checklist.svelte.ts` (`Checklist`)
   keeps it in `localStorage` under the page's key and follows `storage`
   events from other tabs.
+- The final sheet keeps a reading budget, checked per section by
+  `final/sections/readability.spec.ts` (`LIMITS`; lengths without markup):
+  2–6 key points per item, each opening with a bold lead of at most 40
+  characters and at most 190 characters long (section mean at most 150); at
+  most 8 details of at most 230; answers at most 280; glossary meanings at
+  most 190; table cells at most 150; a heading of at most 34; bold only for
+  leads; no raw `_` or `^`; section and topic titles in plain text. A
+  table's `caption` and a worked example's `label` are short names; remarks
+  on sources go in their `note`. Drill titles are plain text and their
+  descriptions pass `richProblems` (`final/practice/index.spec.ts`).
 - Drills grade answers with the engines (feedback in an `aria-live` callout)
   and keep no URL state. All but the midterm's `PropertiesQuiz` (one fixed
   strategy table; "Show answers" fills it in) draw a problem from a seed
@@ -2501,7 +2575,9 @@ hideChecked }`, ignoring unknown ids; `checklist.svelte.ts` (`Checklist`)
   `onMount`/`$effect`).
 - Browser storage: the only data the site stores is the theme
   (`cmsc450-theme`) and the review checklists (`cmsc450-midterm-checklist`,
-  `cmsc450-final-checklist`, each `{ v: 1, checked, hideChecked }`). All are
+  `cmsc450-final-checklist`, each `{ v: 1, checked, hideChecked,
+showDetails }`), plus, for the current tab only (`sessionStorage`), the
+  card at the top of each review page (`<checklist key>:anchor`). All are
   read in `onMount` (the theme also by the inline script in `app.html`, before
   first paint) and wrapped in `try`/`catch`; missing or corrupt data
   reads as the default.

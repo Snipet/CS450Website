@@ -148,7 +148,7 @@ probabilities at a temperature T with whether they are sharper or flatter.
 				{#each drill.names as name, i (name)}
 					<span class="cls"><span>{name}</span> <span class="mono">{scoreLabels[i]}</span></span>
 					<TextField
-						label="e^z for {name} (score {scoreLabels[i]})"
+						label="e to the power z for {name} (score {scoreLabels[i]})"
 						hideLabel
 						size="sm"
 						mono
@@ -170,7 +170,7 @@ probabilities at a temperature T with whether they are sharper or flatter.
 				{/each}
 				<span class="cls total">Total</span>
 				<TextField
-					label="Total of e^z"
+					label="Total of the e to the power z values"
 					hideLabel
 					size="sm"
 					mono

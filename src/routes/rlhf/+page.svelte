@@ -383,7 +383,9 @@
 						</li>
 						<li>Result: people preferred 1.3B InstructGPT over 175B GPT-3.</li>
 					</ul>
-					<p class="formula">maximize E[ rφ(x, y) ] − β · KL( πθ(·|x) ‖ πref(·|x) )</p>
+					<p class="formula">
+						maximize E[ r<sub>φ</sub>(x, y) ] − β · KL( π<sub>θ</sub>(·|x) ‖ π<sub>ref</sub>(·|x) )
+					</p>
 					<p class="cite-line"><CitationTag cite={{ deck: 'rl', slide: 65 }} /></p>
 				</section>
 			</div>
@@ -494,7 +496,8 @@
 			<div class="two">
 				<div>
 					<p class="formula">
-						ratio = πnew(a|s) / πold(a|s): how much more likely the action became
+						ratio = π<sub>new</sub>(a|s) / π<sub>old</sub>(a|s): how much more likely the action
+						became
 					</p>
 					<div class="fields">
 						<NumberField
@@ -537,7 +540,10 @@
 						<li>Bad action: lower it, but no credit past {formatNumber(1 - s.epsilon)}×.</li>
 						<li>Flat part = no gradient = stop pushing.</li>
 					</ul>
-					<p class="formula">LCLIP(θ) = E[ min( rt At , clip(rt, 1−ε, 1+ε) At ) ]</p>
+					<p class="formula">
+						L<sup>CLIP</sup>(θ) = E[ min( r<sub>t</sub> A<sub>t</sub> , clip(r<sub>t</sub>, 1−ε,
+						1+ε) A<sub>t</sub> ) ]
+					</p>
 				</div>
 				<LineChart
 					series={[
@@ -706,7 +712,8 @@
 						</li>
 					</ul>
 					<p class="formula">
-						L = −E log σ( β log [πθ(yw|x) / πref(yw|x)] − β log [πθ(yl|x) / πref(yl|x)] )
+						L = −E log σ( β log [π<sub>θ</sub>(y<sub>w</sub>|x) / π<sub>ref</sub>(y<sub>w</sub>|x)]
+						− β log [π<sub>θ</sub>(y<sub>l</sub>|x) / π<sub>ref</sub>(y<sub>l</sub>|x)] )
 					</p>
 					<div class="table-wrap">
 						<table class="plain">
@@ -772,11 +779,13 @@
 						/>
 					</div>
 					<p class="result">
-						Chosen yw: β × ({formatNumber(s.chosenPolicy)} − {inFormula(s.chosenRef)}) =
+						Chosen y<sub>w</sub>: β × ({formatNumber(s.chosenPolicy)} − {inFormula(s.chosenRef)}) =
 						<strong>{formatSigned(dpo.chosenReward)}</strong>
 					</p>
 					<p class="result">
-						Rejected yl: β × ({formatNumber(s.rejectedPolicy)} − {inFormula(s.rejectedRef)}) =
+						Rejected y<sub>l</sub>: β × ({formatNumber(s.rejectedPolicy)} − {inFormula(
+							s.rejectedRef
+						)}) =
 						<strong>{formatSigned(dpo.rejectedReward)}</strong>
 					</p>
 					<p class="result">
@@ -786,8 +795,8 @@
 						<strong>{formatNumber(dpo.loss, 3)}</strong>
 					</p>
 					<p class="hint">
-						Log-probabilities are of whole answers (natural log; example numbers). yw = preferred
-						(winning) answer, yl = rejected; β plays the KL role.
+						Log-probabilities are of whole answers (natural log; example numbers). y<sub>w</sub> =
+						preferred (winning) answer, y<sub>l</sub> = rejected; β plays the KL role.
 					</p>
 					<p class="cite-line"><CitationTag cite={{ deck: 'rl', slide: 66 }} /></p>
 				</section>

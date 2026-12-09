@@ -26,13 +26,13 @@ const sweep: ComplexitySweep = {
 describe('describeLevel', () => {
 	it('describes each regime', () => {
 		expect(describeLevel(sweep, 0)).toBe(
-			'max_depth = 0 (1 node): training error rate 0.4, validation error rate 0.42. Underfitting side: simpler than max_depth = 3, the level validation picks (validation error rate 0.2).'
+			'`max_depth` = 0 (1 node): training error rate 0.4, validation error rate 0.42. Underfitting side: simpler than `max_depth` = 3, the level validation picks (validation error rate 0.2).'
 		);
 		expect(describeLevel(sweep, 1)).toBe(
-			'max_depth = 3 (15 nodes): training error rate 0.1, validation error rate 0.2. The lowest validation error rate: validation picks max_depth = 3; its test error rate is 0.25.'
+			'`max_depth` = 3 (15 nodes): training error rate 0.1, validation error rate 0.2. The lowest validation error rate: validation picks `max_depth` = 3; its test error rate is 0.25.'
 		);
 		expect(describeLevel(sweep, 2)).toBe(
-			'max_depth = 8 (61 nodes): training error rate 0, validation error rate 0.3. Overfitting side: more complex than max_depth = 3, the level validation picks (validation error rate 0.2).'
+			'`max_depth` = 8 (61 nodes): training error rate 0, validation error rate 0.3. Overfitting side: more complex than `max_depth` = 3, the level validation picks (validation error rate 0.2).'
 		);
 		expect(describeLevel({ ...sweep, levels: [] }, 0)).toBe('No complexity levels.');
 	});

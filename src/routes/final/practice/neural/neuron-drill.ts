@@ -5,7 +5,7 @@
  *    sigmoid or ReLU. The answers are the total w·x + b and the output,
  *    computed with the engine's `neuronOutput`.
  * 2. One straight line (slide 5), one of two kinds:
- *    - `separable`: a Boolean function of x1 and x2 given by its truth table;
+ *    - `separable`: a Boolean function of x₁ and x₂ given by its truth table;
  *      is it linearly separable, and if so, which weights and bias make a sgn
  *      neuron compute it (graded by checking every input with `checkPoints`);
  *    - `function`: a sgn neuron's weights and bias; its output for each of the
@@ -19,6 +19,9 @@
  * - Inputs are 0/1 or halves, weights and biases have one decimal, so every
  *   total has at most two decimals. Part 2 uses halves only, which floating
  *   point adds exactly.
+ *
+ * Text for the page is in the inline markup of `rich-text.ts` (x_{1}, w_{1}),
+ * rendered with `RichText`; `plainText` gives it for attributes.
  */
 import {
 	BOOLEAN_INPUTS,
@@ -59,9 +62,9 @@ export const DRILL_ACTIVATIONS: readonly DrillActivation[] = ['sgn', 'sigmoid', 
 export const NUMBER_TOLERANCE = 0.005;
 
 export interface OutputProblem {
-	/** Inputs x1 … xn (n = 2 or 3). */
+	/** Inputs x₁ … xₙ (n = 2 or 3). */
 	x: number[];
-	/** Weights w1 … wn. */
+	/** Weights w₁ … wₙ. */
 	w: number[];
 	b: number;
 	activation: DrillActivation;
@@ -74,7 +77,7 @@ export const LINE_KINDS: readonly LineKind[] = ['separable', 'function'];
 
 export interface SeparableProblem {
 	kind: 'separable';
-	/** Outputs for (x1, x2) = (0, 0), (0, 1), (1, 0), (1, 1). */
+	/** Outputs for (x₁, x₂) = (0, 0), (0, 1), (1, 0), (1, 1). */
 	table: TruthTable;
 	separable: boolean;
 	/** The engine's widest-margin separating line, or null (XOR, XNOR). */
@@ -163,11 +166,14 @@ export const SEPARABLE_TABLES: readonly TruthTable[] = [
 	'1101'
 ];
 
-/** "x1 and x2 (AND)" for the named functions, "x1 and not x2" for the others. */
+/** The inputs x1 and x2 of the engine's expressions as subscripts: "x_{1} and x_{2}". */
+const subscripted = (expression: string) => expression.replace(/\bx([12])\b/g, 'x_{$1}');
+
+/** "x_{1} and x_{2} (AND)" for the named functions, "x_{1} and not x_{2}" for the others. */
 export function functionText(table: TruthTable): string {
 	const named = functionOf(table);
-	if (named) return `${named.expression} (${named.name})`;
-	return expressionOf(table);
+	if (named) return `${subscripted(named.expression)} (${named.name})`;
+	return subscripted(expressionOf(table));
 }
 
 function separableProblem(rand: Random): SeparableProblem {
@@ -196,7 +202,7 @@ export function functionProblem(rand: Random, target: FunctionChoice): FunctionP
 			w = [halves(rand, 0.5, 3), halves(rand, 0.5, 3)];
 			const hi = Math.max(...w);
 			const lo = Math.min(...w);
-			// AND: −(w1 + w2) < b ≤ −max(w1, w2); OR: −min(w1, w2) < b ≤ 0; otherwise anything near.
+			// AND: −(w₁ + w₂) < b ≤ −max(w₁, w₂); OR: −min(w₁, w₂) < b ≤ 0; otherwise anything near.
 			b =
 				target === 'and'
 					? halves(rand, -(w[0] + w[1]) + 0.5, -hi)
@@ -280,7 +286,7 @@ export function blankNeuronAnswer(): NeuronAnswer {
 
 export interface WeightsGrade {
 	status: PartStatus;
-	/** Some of w1, w2, b are blank or not numbers. */
+	/** Some of w₁, w₂, b are blank or not numbers. */
 	incomplete: boolean;
 	/** Inputs (truth-table indices) where sgn(w·x + b) does not give the function's output. */
 	wrongInputs: number[];
@@ -343,7 +349,7 @@ const listText = (items: string[]) =>
 		? items.join('')
 		: `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
-/** One feedback line per part, without giving the answers away. */
+/** One feedback line per part, without giving the answers away (in the inline markup). */
 export function neuronFeedback(drill: NeuronDrill, grade: NeuronGrade): FeedbackLine[] {
 	const lines = [numberLine('w·x + b', grade.total), numberLine('Output', grade.output)];
 	if (
@@ -357,11 +363,11 @@ export function neuronFeedback(drill: NeuronDrill, grade: NeuronGrade): Feedback
 		const w = grade.weights;
 		lines.push(
 			w.incomplete
-				? { status: 'wrong', text: 'Weights: write numbers for w1, w2 and b.' }
+				? { status: 'wrong', text: 'Weights: write numbers for w_{1}, w_{2} and b.' }
 				: line(
 						'Weights',
 						w.status,
-						`sgn(w1·x1 + w2·x2 + b) gets ${listText(w.wrongInputs.map(inputText))} wrong.`
+						`sgn(w_{1}·x_{1} + w_{2}·x_{2} + b) gets ${listText(w.wrongInputs.map(inputText))} wrong.`
 					)
 		);
 	}
@@ -435,9 +441,9 @@ export function functionRows(w: readonly number[], b: number): FunctionRow[] {
 	}));
 }
 
-/** "w1 = 1, w2 = 1, b = −1.5". */
+/** "w_{1} = 1, w_{2} = 1, b = −1.5". */
 export function weightsText(w: readonly number[], b: number): string {
-	return `w1 = ${formatNumber(w[0])}, w2 = ${formatNumber(w[1])}, b = ${formatNumber(b)}`;
+	return `w_{1} = ${formatNumber(w[0])}, w_{2} = ${formatNumber(w[1])}, b = ${formatNumber(b)}`;
 }
 
 /** The inputs with output 1 and those with output 0, as point lists: ["(0, 1) and (1, 0)", …]. */

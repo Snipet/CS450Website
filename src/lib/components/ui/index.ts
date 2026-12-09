@@ -13,6 +13,7 @@ export { default as NumberField } from './NumberField.svelte';
 export { default as Panel } from './Panel.svelte';
 export { default as PresetMenu } from './PresetMenu.svelte';
 export { default as ProblemStatus } from './ProblemStatus.svelte';
+export { default as RichText } from './RichText.svelte';
 export { default as SegmentedControl } from './SegmentedControl.svelte';
 export { default as Select } from './Select.svelte';
 export { default as StepControls } from './StepControls.svelte';
@@ -29,5 +30,13 @@ export {
 	DEFAULT_SPEED,
 	type StepCommand
 } from './stepper.svelte';
+export {
+	leadOf,
+	parseRich,
+	parseScripts,
+	plainText,
+	richProblems,
+	type RichNode
+} from './rich-text';
 export { toneColors, toneStyle, paletteIndex } from './tones';
 export type { HighlightToken, Preset, SemanticTone, Size, Tone } from './types';

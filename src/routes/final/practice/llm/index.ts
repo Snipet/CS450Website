@@ -23,5 +23,5 @@ export const ATTENTION_DRILL: DrillMeta = {
 	id: 'llm-attention',
 	title: 'Practice: attention for one query',
 	description:
-		'One query against 3–4 keys: the scores q·key (optionally divided by √d_k), the softmax weights, the output vector from the values, and the tokens the causal mask lets a token attend to.'
+		'One query against 3–4 keys: the scores q·key (optionally divided by √d_{k}), the softmax weights, the output vector from the values, and the tokens the causal mask lets a token attend to.'
 };

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { plainText, richProblems } from '$lib/components/ui/rich-text';
 import {
 	BOOLEAN_INPUTS,
 	booleanExamples,
@@ -148,12 +149,14 @@ describe('neuronDrill, part 2: one straight line', () => {
 		expect(ties.or).toBeGreaterThan(20);
 	});
 
-	it('names every function', () => {
-		expect(functionText('0001')).toBe('x1 and x2 (AND)');
-		expect(functionText('0110')).toBe('x1 xor x2 (XOR)');
-		expect(functionText('1000')).toBe('not (x1 or x2) (NOR)');
-		expect(functionText('0010')).toBe('x1 and not x2');
-		expect(functionText('1101')).toBe('x2 or not x1');
+	it('names every function, the inputs subscripted', () => {
+		expect(functionText('0001')).toBe('x_{1} and x_{2} (AND)');
+		expect(functionText('0110')).toBe('x_{1} xor x_{2} (XOR)');
+		expect(functionText('1000')).toBe('not (x_{1} or x_{2}) (NOR)');
+		expect(functionText('1001')).toBe('x_{1} = x_{2} (XNOR)');
+		expect(functionText('0010')).toBe('x_{1} and not x_{2}');
+		expect(functionText('1101')).toBe('x_{2} or not x_{1}');
+		expect(plainText(functionText('0001'))).toBe('x1 and x2 (AND)');
 		for (let i = 0; i < 16; i++)
 			expect(functionText(i.toString(2).padStart(4, '0'))).not.toMatch(/function/);
 	});
@@ -223,7 +226,9 @@ describe('grading', () => {
 		a.w2 = '1';
 		a.b = '−0.5';
 		const lines = neuronFeedback(d, gradeNeuron(d, a)).map((l) => l.text);
-		expect(lines[3]).toMatch(/^Weights: sgn\(w1·x1 \+ w2·x2 \+ b\) gets .* wrong\.$/);
+		expect(lines[3]).toMatch(
+			/^Weights: sgn\(w_\{1\}·x_\{1\} \+ w_\{2\}·x_\{2\} \+ b\) gets .* wrong\.$/
+		);
 		a.separable = true;
 		expect(neuronFeedback(d, gradeNeuron(d, a))[2].text).toBe('Linearly separable: wrong.');
 	});
@@ -253,11 +258,50 @@ describe('the worked solution', () => {
 		expect(rows.map((r) => r.output)).toEqual(['−1', '−1', '−1', '+1']);
 		expect(rows.map((r) => r.value).join('')).toBe('0001');
 		expect(rows[1].input).toBe('(0, 1)');
-		expect(weightsText([1, 1], -1.5)).toBe('w1 = 1, w2 = 1, b = −1.5');
+		expect(weightsText([1, 1], -1.5)).toBe('w_{1} = 1, w_{2} = 1, b = −1.5');
 		expect(pointsByOutput('0110')).toEqual({
 			ones: '(0, 1) and (1, 0)',
 			zeros: '(0, 0) and (1, 1)'
 		});
 		expect(pointsByOutput('0111').ones).toBe('(0, 1), (1, 0) and (1, 1)');
+	});
+});
+
+describe('notation', () => {
+	/** Everything the drill prints as prose or a formula for one drill and answer. */
+	function printed(d: NeuronDrill, a: NeuronAnswer): string[] {
+		const texts = neuronFeedback(d, gradeNeuron(d, a)).map((l) => l.text);
+		texts.push(...productTexts(d.output), totalWork(d.output));
+		if (d.line.kind === 'separable') {
+			texts.push(functionText(d.line.table));
+			const groups = pointsByOutput(d.line.table);
+			texts.push(groups.ones, groups.zeros);
+			if (d.line.line) {
+				texts.push(weightsText(d.line.line.w, d.line.line.b));
+				texts.push(...functionRows(d.line.line.w, d.line.line.b).map((r) => r.work));
+			}
+		} else {
+			texts.push(functionText(d.line.table), weightsText(d.line.w, d.line.b));
+			texts.push(...functionRows(d.line.w, d.line.b).map((r) => r.work));
+		}
+		return texts;
+	}
+
+	it('prints every text in the inline markup, with no input or weight written flat', () => {
+		const texts: string[] = [];
+		for (let i = 0; i < 16; i++) texts.push(functionText(i.toString(2).padStart(4, '0')));
+		for (const seed of SEEDS.slice(0, 40))
+			for (const kind of ['separable', 'function'] as const) {
+				const d = neuronDrill(seed, undefined, kind);
+				texts.push(...printed(d, rightAnswer(d)), ...printed(d, blankNeuronAnswer()));
+				const wrong = { ...blankNeuronAnswer(), total: 'x', w1: '1', w2: '1', b: '9' };
+				texts.push(...printed(d, wrong), ...printed(d, { ...wrong, b: '' }));
+			}
+		expect(texts.some((t) => t.includes('w_{1}'))).toBe(true);
+		expect(texts.some((t) => t.includes('x_{1}'))).toBe(true);
+		for (const t of texts) {
+			expect(richProblems(t), t).toEqual([]);
+			expect(t).not.toMatch(/\b[xw][12n]\b/);
+		}
 	});
 });

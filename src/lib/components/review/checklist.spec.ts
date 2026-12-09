@@ -13,9 +13,23 @@ const KNOWN = new Set(ORDER);
 
 describe('readChecklist / writeChecklist', () => {
 	it('round-trips, writing checked ids in sheet order', () => {
-		const text = writeChecklist({ checked: new Set(['c', 'a']), hideChecked: true }, ORDER);
-		expect(JSON.parse(text)).toEqual({ v: 1, checked: ['a', 'c'], hideChecked: true });
-		expect(readChecklist(text, KNOWN)).toEqual({ checked: new Set(['a', 'c']), hideChecked: true });
+		const data = { checked: new Set(['c', 'a']), hideChecked: true, showDetails: true };
+		const text = writeChecklist(data, ORDER);
+		expect(JSON.parse(text)).toEqual({
+			v: 1,
+			checked: ['a', 'c'],
+			hideChecked: true,
+			showDetails: true
+		});
+		expect(readChecklist(text, KNOWN)).toEqual({ ...data, checked: new Set(['a', 'c']) });
+	});
+
+	it('reads data stored before the details setting existed', () => {
+		expect(readChecklist('{"v":1,"checked":["b"],"hideChecked":true}', KNOWN)).toEqual({
+			checked: new Set(['b']),
+			hideChecked: true,
+			showDetails: false
+		});
 	});
 
 	it('reads missing, corrupt, and foreign data as an empty checklist', () => {
@@ -24,8 +38,17 @@ describe('readChecklist / writeChecklist', () => {
 	});
 
 	it('drops ids that are not on the sheet and values of the wrong type', () => {
-		const raw = JSON.stringify({ v: 1, checked: ['a', 'zz', 3, null, 'd'], hideChecked: 'yes' });
-		expect(readChecklist(raw, KNOWN)).toEqual({ checked: new Set(['a', 'd']), hideChecked: false });
+		const raw = JSON.stringify({
+			v: 1,
+			checked: ['a', 'zz', 3, null, 'd'],
+			hideChecked: 'yes',
+			showDetails: 1
+		});
+		expect(readChecklist(raw, KNOWN)).toEqual({
+			checked: new Set(['a', 'd']),
+			hideChecked: false,
+			showDetails: false
+		});
 		expect(readChecklist('{"v":1,"checked":"a"}', KNOWN).checked.size).toBe(0);
 	});
 });

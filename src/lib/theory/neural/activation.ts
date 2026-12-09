@@ -22,8 +22,10 @@ export interface ActivationInfo {
 	name: string;
 	/** Short label for menus. */
 	label: string;
-	/** Formula in plain text. */
+	/** Formula in the inline markup of the site's prose (`e^{−z}`), for `RichText`. */
 	formula: string;
+	/** The formula where markup cannot go (a title attribute): scripts in Unicode (e⁻ᶻ). */
+	formulaLabel: string;
 	/** Output range in words. */
 	range: string;
 	/** The slope in words (slide 8). */
@@ -37,6 +39,7 @@ export const ACTIVATIONS: Readonly<Record<ActivationId, ActivationInfo>> = {
 		name: 'sgn',
 		label: 'Step (sgn)',
 		formula: 'sgn(z) = +1 if z > 0, else −1',
+		formulaLabel: 'sgn(z) = +1 if z > 0, else −1',
 		range: '−1 or +1',
 		slopeText: 'Slope 0 everywhere, so nothing to learn from',
 		cite: { deck: 'neural-nets', slide: 3 }
@@ -45,7 +48,8 @@ export const ACTIVATIONS: Readonly<Record<ActivationId, ActivationInfo>> = {
 		id: 'sigmoid',
 		name: 'sigmoid',
 		label: 'Sigmoid',
-		formula: 'sigmoid(z) = 1 / (1 + e^−z)',
+		formula: 'sigmoid(z) = 1 / (1 + e^{−z})',
+		formulaLabel: 'sigmoid(z) = 1 / (1 + e⁻ᶻ)',
 		range: 'between 0 and 1',
 		slopeText: 'Smooth, but the slope fades: at most 0.25 (at z = 0), near 0 at both ends',
 		cite: { deck: 'neural-nets', slide: 8 }
@@ -55,6 +59,7 @@ export const ACTIVATIONS: Readonly<Record<ActivationId, ActivationInfo>> = {
 		name: 'ReLU',
 		label: 'ReLU',
 		formula: 'ReLU(z) = max(0, z)',
+		formulaLabel: 'ReLU(z) = max(0, z)',
 		range: '0 or more',
 		slopeText: 'Slope 1 for positive inputs, so the signal survives; 0 for negative inputs',
 		cite: { deck: 'neural-nets', slide: 8 }
@@ -64,6 +69,7 @@ export const ACTIVATIONS: Readonly<Record<ActivationId, ActivationInfo>> = {
 		name: 'none',
 		label: 'None (linear)',
 		formula: 'z (the weighted sum itself)',
+		formulaLabel: 'z (the weighted sum itself)',
 		range: 'any number',
 		slopeText: 'Slope 1 everywhere; stacked layers collapse into one weighted sum',
 		cite: { deck: 'neural-nets', slide: 8 }

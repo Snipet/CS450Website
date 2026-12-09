@@ -18,6 +18,10 @@ UI contracts, and the quality bar.
 - Colors come from the tokens in `src/app.css`; both light and dark themes must work.
 - Search traces follow the defaults in ARCHITECTURE §3.4 (alphabetical successors, goal
   test on expansion, FIFO ties); the golden tests pin the slide traces.
+- Text that reaches the page never writes notation raw (`D_B`, `e^z`): use the inline markup
+  rendered by `RichText` (`X_{i}`, `e^{z}`, `` `max_depth` ``; §5.4), Unicode sub- and
+  superscripts, or `<sub>`/`<sup>`. Review sheets keep the reading budget of §5.6 (short key
+  points with a bold lead; the rest in folds).
 - A tool keeps its view in the URL hash with `syncToHash` and a `validate` guard (§5.1);
   links between tools go through `toolLink` and the `LinkStates` in `links.ts` (§5.2).
 

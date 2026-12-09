@@ -17,6 +17,8 @@ each count out, and links to the evaluation tool.
 	import Select from '$lib/components/ui/Select.svelte';
 	import TextField from '$lib/components/ui/TextField.svelte';
 	import { toolLink } from '$lib/tools/links';
+	import RichText from '$lib/components/ui/RichText.svelte';
+	import { plainText } from '$lib/components/ui/rich-text';
 	import { formatNumber } from '$lib/theory/learning';
 	import FoldDiagram from './FoldDiagram.svelte';
 	import { feedbackTone } from './answers';
@@ -63,7 +65,7 @@ each count out, and links to the evaluation tool.
 	const wrongSteps = $derived(new Set(grade?.sets.wrong ?? []));
 	const sizes = $derived([...new Set(drill.ranges.map((r) => r.size))].sort((a, b) => b - a));
 	const gridText = $derived(
-		drill.grid.axes.map((a) => `${a.name} ∈ {${a.values.join(', ')}}`).join(' and ')
+		drill.grid.axes.map((a) => `\`${a.name}\` ∈ {${a.values.join(', ')}}`).join(' and ')
 	);
 
 	const averagedOptions = [
@@ -201,7 +203,8 @@ each count out, and links to the evaluation tool.
 			<p class="sub">
 				A grid search for a decision tree tries every {drill.grid.axes.length === 2
 					? 'combination'
-					: 'value'} of {gridText} and scores each one with this {drill.k}-fold cross-validation.
+					: 'value'} of <RichText text={gridText} /> and scores each one with this {drill.k}-fold
+				cross-validation.
 			</p>
 			<div class="pairs">
 				<span class="label" aria-hidden="true">
@@ -279,9 +282,9 @@ each count out, and links to the evaluation tool.
 			<ol class="steps">
 				{#each drill.steps as step, i (step.id)}
 					<li class={{ bad: wrongSteps.has(i) }}>
-						<span class="step-text">{step.text}</span>
+						<span class="step-text"><RichText text={step.text} /></span>
 						<Select
-							label="Step {i + 1}: {step.text}"
+							label="Step {i + 1}: {plainText(step.text)}"
 							hideLabel
 							size="sm"
 							options={setOptions}
@@ -341,7 +344,7 @@ each count out, and links to the evaluation tool.
 				on the fold it held out.
 			</p>
 			<p>
-				Grid search: {combinationsWork(drill.grid)}, each scored with {drill.k}-fold
+				Grid search: <RichText text={combinationsWork(drill.grid)} />, each scored with {drill.k}-fold
 				cross-validation: {drill.grid.combinations} × {drill.k} =
 				<strong>{drill.grid.models}</strong> models.
 				<CitationTag cite={{ deck: 'decision-trees', slide: 92 }} />
@@ -363,7 +366,7 @@ each count out, and links to the evaluation tool.
 			<ul class="work">
 				{#each drill.steps as step (step.id)}
 					<li>
-						{step.text} <strong>{DATA_SET_NAMES[step.set]}</strong>.
+						<RichText text={step.text} /> <strong>{DATA_SET_NAMES[step.set]}</strong>.
 						<CitationTag cite={step.cite} />
 					</li>
 				{/each}

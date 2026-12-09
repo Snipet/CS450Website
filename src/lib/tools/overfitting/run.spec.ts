@@ -5,6 +5,7 @@ import {
 	TREE_DEPTHS,
 	changeMask,
 	errorName,
+	levelMark,
 	levelName,
 	levelsFor,
 	modelAt,
@@ -72,6 +73,9 @@ describe('levels and sweeps', () => {
 		expect(levelName('tree')).toBe('max_depth');
 		expect(levelName('knn')).toBe('k');
 		expect(levelName('polynomial')).toBe('degree');
+		expect(levelMark('tree')).toBe('`max_depth`');
+		expect(levelMark('knn')).toBe('k');
+		expect(levelMark('polynomial')).toBe('degree');
 		expect(errorName('polynomial')).toBe('MSE');
 		expect(errorName('tree')).toBe('error rate');
 	});

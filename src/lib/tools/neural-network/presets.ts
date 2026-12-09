@@ -157,7 +157,7 @@ export const NETWORK_PRESETS: readonly NetworkPreset[] = [
 		group: SOFTMAX,
 		label: 'Cat, Dog, Truck',
 		description:
-			'Raw scores 2.0, 1.0, −1.0; e^z = 7.39, 2.72, 0.37 with total 10.48; softmax 0.705, 0.259, 0.035: about 70 % sure it is a cat. If Cat is right, the loss is −ln(0.705) = 0.35.',
+			'Raw scores 2.0, 1.0, −1.0; eᶻ = 7.39, 2.72, 0.37 with total 10.48; softmax 0.705, 0.259, 0.035: about 70 % sure it is a cat. If Cat is right, the loss is −ln(0.705) = 0.35.',
 		cite: { deck: 'neural-nets', slide: [11, 13] },
 		value: { ...CATS, temperature: 1, correct: 0 }
 	},

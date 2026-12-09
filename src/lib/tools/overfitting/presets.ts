@@ -71,7 +71,7 @@ export const OVERFITTING_PRESETS: readonly Preset<OverfittingScenario>[] = [
 		group: COMPLEXITY,
 		label: 'Tree depth',
 		description:
-			'Deeper trees have more nodes: the training error falls to 0 while the validation error falls, then rises. The validation minimum picks max_depth.',
+			'Deeper trees have more nodes: the training error falls to 0 while the validation error falls, then rises. The validation minimum picks `max_depth`.',
 		cite: { deck: 'decision-trees', slide: [72, 73] },
 		value: scenario({ family: 'tree' })
 	},

@@ -4,7 +4,7 @@ export const tool: ToolMeta = {
 	slug: 'rbfs',
 	title: 'Recursive best-first search',
 	summary:
-		'Runs recursive best-first search (RBFS) on a graph one step at a time: the recursion path with each call’s f_limit and the backed-up f values, the state space, the pseudocode line, and node counts next to A* on the same problem.',
+		'Runs recursive best-first search (RBFS) on a graph one step at a time: the recursion path with each call’s `f_limit` and the backed-up f values, the state space, the pseudocode line, and node counts next to A* on the same problem.',
 	topic: 'informed',
 	order: 15,
 	cites: [

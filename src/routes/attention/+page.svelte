@@ -10,6 +10,7 @@
 		Kbd,
 		Panel,
 		PresetMenu,
+		RichText,
 		SegmentedControl,
 		StepControls,
 		Stepper,
@@ -258,8 +259,8 @@
 						)} characters.
 					</p>
 					<Toggle
-						label="Divide the scores by √d_k"
-						description="As in the formula softmax(Q Kᵀ / √d_k) V; slide 18 leaves it out for simple arithmetic."
+						label="Divide the scores by √dₖ"
+						description="As in the formula softmax(Q Kᵀ / √dₖ) V; slide 18 leaves it out for simple arithmetic."
 						checked={scale}
 						onchange={(v) => change(() => (scale = v))}
 					/>
@@ -308,7 +309,7 @@
 		<section class="run" aria-label="Attention steps" bind:this={runArea}>
 			<div class="step-bar">
 				<StepControls {stepper} ariaLabel="Attention steps" speeds={[0.5, 1, 2, 4]}>
-					{#snippet label(i)}{describeStep(run, i)}{/snippet}
+					{#snippet label(i)}<RichText text={describeStep(run, i)} scripts />{/snippet}
 				</StepControls>
 			</div>
 			{#if textHasErrors}
@@ -390,8 +391,8 @@
 						<p class="hint">
 							Q, K, V have one row per token; Q Kᵀ is the n × n table of scores; softmax runs on
 							each row; in a GPT the scores above the diagonal are set to −∞ first. {scale
-								? 'Scores are divided by √d_k (the toggle above).'
-								: 'The toggle above switches the division by √d_k on.'}
+								? 'Scores are divided by √dₖ (the toggle above).'
+								: 'The toggle above switches the division by √dₖ on.'}
 							{scores === 'toy'
 								? 'Here each token has invented 2-D query, key and value vectors made from its text.'
 								: 'Here every score is 0, so each row averages the values it may see.'}

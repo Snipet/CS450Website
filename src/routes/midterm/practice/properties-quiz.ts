@@ -4,6 +4,7 @@
  * Informed Search, slide 42). The answer key is read from the engine's
  * STRATEGY_PROPERTIES, so the quiz and the table on the strategies page agree.
  */
+import { exponentMarkup } from '$lib/components/ui/rich-text';
 import { STRATEGY_PROPERTIES, type StrategyProperties } from '$lib/theory/search';
 
 export type Column = 'complete' | 'optimal' | 'time' | 'space';
@@ -78,7 +79,17 @@ export interface QuizRow {
 	text: Record<Column, string>;
 	/** The right choice per column. */
 	key: Record<Column, string>;
+	/** The qualifications, in the inline markup (`noteMarkup`). */
 	notes: string[];
+}
+
+/**
+ * A qualification of the engine table in the inline markup the quiz renders:
+ * the engine writes an exponent in plain text as `^(…)` (the UCS bound), which
+ * becomes a superscript, `^{…}`. Other text is returned as it is.
+ */
+export function noteMarkup(note: string): string {
+	return exponentMarkup(note);
 }
 
 export const QUIZ_ROWS: readonly QuizRow[] = STRATEGY_PROPERTIES.map((p) => {
@@ -91,7 +102,7 @@ export const QUIZ_ROWS: readonly QuizRow[] = STRATEGY_PROPERTIES.map((p) => {
 	const key = Object.fromEntries(
 		COLUMNS.map(({ id }) => [id, choiceFor(id, text[id]) ?? ''])
 	) as Record<Column, string>;
-	return { strategy: p.strategy, name: p.name, text, key, notes: p.notes };
+	return { strategy: p.strategy, name: p.name, text, key, notes: p.notes.map(noteMarkup) };
 });
 
 /** Answers by strategy and column ('' = not answered). */

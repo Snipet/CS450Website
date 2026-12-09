@@ -89,7 +89,7 @@ export const SET_STEPS: readonly SetStep[] = [
 	},
 	{
 		id: 'estimate',
-		text: 'Estimate the parameters of the prediction function f from the labeled examples {(x₁, y₁), …, (x_N, y_N)}.',
+		text: 'Estimate the parameters of the prediction function f from the labeled examples {(x₁, y₁), …, (x_{N}, y_{N})}.',
 		set: 'training',
 		cite: { deck: 'ml-intro', slide: 10 }
 	},
@@ -113,7 +113,7 @@ export const SET_STEPS: readonly SetStep[] = [
 	},
 	{
 		id: 'max-depth',
-		text: 'Pick the max_depth of a decision tree from a list of candidate values.',
+		text: 'Pick the `max_depth` of a decision tree from a list of candidate values.',
 		set: 'validation',
 		cite: { deck: 'decision-trees', slide: 90 }
 	},
@@ -343,12 +343,13 @@ export function averageWork(scores: readonly number[]): string {
 }
 
 /**
- * "3 values of max_depth × 3 values of min_samples_leaf = 9 combinations";
- * with one hyperparameter, "4 values of k".
+ * "3 values of `max_depth` × 3 values of `min_samples_leaf` = 9 combinations";
+ * with one hyperparameter, "4 values of `k`". The names are in the review
+ * markup (rich-text.ts), so their underscores show as typed.
  */
 export function combinationsWork(grid: Pick<GridQuestion, 'axes' | 'combinations'>): string {
 	const factors = grid.axes.map(
-		(a) => `${a.values.length} value${a.values.length === 1 ? '' : 's'} of ${a.name}`
+		(a) => `${a.values.length} value${a.values.length === 1 ? '' : 's'} of \`${a.name}\``
 	);
 	if (factors.length === 1) return factors[0];
 	return `${factors.join(' × ')} = ${grid.combinations} combination${grid.combinations === 1 ? '' : 's'}`;

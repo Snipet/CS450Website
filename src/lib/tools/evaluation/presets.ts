@@ -120,9 +120,9 @@ export const EVALUATION_PRESETS: readonly Preset<EvaluationScenario>[] = [
 	{
 		id: 'cycle-tree',
 		group: CYCLE,
-		label: 'Tune max_depth on a validation set',
+		label: 'Tune `max_depth` on a validation set',
 		description:
-			'Learn a tree on the training set for each max_depth, keep the depth with the best validation accuracy, then look at the test set once.',
+			'Learn a tree on the training set for each `max_depth`, keep the depth with the best validation accuracy, then look at the test set once.',
 		cite: { deck: 'ml-intro', slide: 24 },
 		value: scenario({ tab: 'cycle', model: 'tree' })
 	},
@@ -157,14 +157,14 @@ export const EVALUATION_PRESETS: readonly Preset<EvaluationScenario>[] = [
 		group: GRID,
 		label: 'Grid search (the slide’s example numbers)',
 		description:
-			'5-fold CV accuracy for max_depth 2, 4, 8 and min_samples_leaf 1, 5, 10: the best combination is max_depth = 8, min_samples_leaf = 5 (0.93).',
+			'5-fold CV accuracy for `max_depth` 2, 4, 8 and `min_samples_leaf` 1, 5, 10: the best combination is `max_depth` = 8, `min_samples_leaf` = 5 (0.93).',
 		cite: { deck: 'decision-trees', slide: 92 },
 		value: scenario({ tab: 'grid', gridSource: 'slide', depths: [2, 4, 8], leaves: [1, 5, 10] })
 	},
 	{
 		id: 'grid-tree',
 		group: GRID,
-		label: 'Grid search over max_depth and min_samples_leaf',
+		label: 'Grid search over `max_depth` and `min_samples_leaf`',
 		description:
 			'The same grid computed on generated data: every combination scored with 5-fold cross-validation, the best one scored once on the test set.',
 		cite: { deck: 'decision-trees', slide: 92 },
@@ -184,7 +184,7 @@ export const EVALUATION_PRESETS: readonly Preset<EvaluationScenario>[] = [
 		group: MATRIX,
 		label: 'M1 on the mammal test set',
 		description:
-			'f11 = 1, f10 = 3, f01 = 0, f00 = 6: accuracy 0.7 and error rate 0.3, the 30% test error of M1. Human, Dolphin and Spiny Anteater are misclassified.',
+			'f₁₁ = 1, f₁₀ = 3, f₀₁ = 0, f₀₀ = 6: accuracy 0.7 and error rate 0.3, the 30% test error of M1. Human, Dolphin and Spiny Anteater are misclassified.',
 		cite: { deck: 'decision-trees', slide: [62, 64] },
 		value: scenario({ tab: 'matrix', records: M1_RECORDS })
 	},
@@ -193,7 +193,7 @@ export const EVALUATION_PRESETS: readonly Preset<EvaluationScenario>[] = [
 		group: MATRIX,
 		label: 'M2 on the mammal test set',
 		description:
-			'f11 = 3, f10 = 1, f01 = 0, f00 = 6: accuracy 0.9 and error rate 0.1, the 10% test error of M2 (only Spiny Anteater is wrong).',
+			'f₁₁ = 3, f₁₀ = 1, f₀₁ = 0, f₀₀ = 6: accuracy 0.9 and error rate 0.1, the 10% test error of M2 (only Spiny Anteater is wrong).',
 		cite: { deck: 'decision-trees', slide: 78 },
 		value: scenario({ tab: 'matrix', records: M2_RECORDS })
 	},
@@ -209,9 +209,9 @@ export const EVALUATION_PRESETS: readonly Preset<EvaluationScenario>[] = [
 	{
 		id: 'counts',
 		group: MATRIX,
-		label: 'Counts f11, f10, f01, f00',
+		label: 'Counts f₁₁, f₁₀, f₀₁, f₀₀',
 		description:
-			'Type the four counts of a two-class matrix: accuracy = (f11 + f00) / (f11 + f10 + f01 + f00).',
+			'Type the four counts of a two-class matrix: accuracy = (f₁₁ + f₀₀) / (f₁₁ + f₁₀ + f₀₁ + f₀₀).',
 		cite: { deck: 'decision-trees', slide: 64 },
 		value: scenario({
 			tab: 'matrix',

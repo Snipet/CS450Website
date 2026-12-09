@@ -23,6 +23,7 @@ export interface Term {
 	cite?: Citation;
 }
 
+/** Review text may use the inline markup of rich-text.ts (bold lead, code, sub- and superscripts). */
 export interface Fact {
 	text: string;
 	cite?: Citation;
@@ -40,7 +41,10 @@ export interface ReviewItem<P = unknown, E extends string = string> {
 	title: string;
 	/** Short heading for the side navigation when the title is long. */
 	short?: string;
+	/** The key points, each opening with a bold lead (see rich-text.ts for the markup). */
 	facts: Fact[];
+	/** Examples, numbers, and secondary points, shown when the reader asks for more. */
+	details?: Fact[];
 	extra?: E;
 	examples: ToolExample[];
 	questions?: SlideQuestion[];

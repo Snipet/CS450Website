@@ -111,7 +111,7 @@ export const MINIMAX_PRESETS: readonly Preset<MinimaxScenario>[] = [
 		group: ALPHA_BETA,
 		label: 'Best moves first',
 		description:
-			'Each node’s children sorted by their minimax value, best first for the player to move (perfect ordering): 11 of 27 terminal nodes are evaluated, b^⌈d/2⌉ + b^⌊d/2⌋ − 1 for b = 3, d = 3.',
+			'Each node’s children sorted by their minimax value, best first for the player to move (perfect ordering): 11 of 27 terminal nodes are evaluated, b^{⌈d/2⌉} + b^{⌊d/2⌋} − 1 for b = 3, d = 3.',
 		cite: { deck: 'adversarial', slide: 23 },
 		value: scenario({ tree: ORDERING_TREE, algorithm: 'alphabeta', ordering: 'best-first' })
 	},
@@ -129,7 +129,7 @@ export const MINIMAX_PRESETS: readonly Preset<MinimaxScenario>[] = [
 		group: ALPHA_BETA,
 		label: 'Random tree, b = 3, d = 4',
 		description:
-			'81 terminal nodes with random utilities. Switch the move ordering to compare how many are evaluated: O(bᵐ) without pruning, O(b^(m/2)) with perfect ordering.',
+			'81 terminal nodes with random utilities. Switch the move ordering to compare how many are evaluated: O(bᵐ) without pruning, O(b^{m/2}) with perfect ordering.',
 		cite: { deck: 'adversarial', slide: 23 },
 		value: scenario({
 			tree: randomTreeText(RANDOM_SETTINGS),

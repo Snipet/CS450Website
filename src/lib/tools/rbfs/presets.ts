@@ -68,7 +68,7 @@ export const RBFS_PRESETS: readonly Preset<RbfsScenario>[] = [
 		id: 'romania',
 		label: 'Romania: Arad to Bucharest',
 		description:
-			'Straight-line distance to Bucharest, as in Russell & Norvig’s Figure 3.27: Rimnicu Vilcea is expanded with f_limit 415 and backs up 417, Fagaras backs up 450, then Rimnicu Vilcea is expanded again and Bucharest is reached through Pitesti (cost 418).',
+			'Straight-line distance to Bucharest, as in Russell & Norvig’s Figure 3.27: Rimnicu Vilcea is expanded with `f_limit` 415 and backs up 417, Fagaras backs up 450, then Rimnicu Vilcea is expanded again and Bucharest is reached through Pitesti (cost 418).',
 		cite: { deck: 'informed', slide: 6 },
 		value: scenario(ROMANIA_PROBLEM, 'square')
 	},

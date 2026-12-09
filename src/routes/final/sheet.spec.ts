@@ -8,7 +8,7 @@ const allItems = SHEET.flatMap((s) => s.items);
 
 function citations(): Citation[] {
 	return allItems.flatMap((i) => [
-		...i.facts.flatMap((f) => (f.cite ? [f.cite] : [])),
+		...[...i.facts, ...(i.details ?? [])].flatMap((f) => (f.cite ? [f.cite] : [])),
 		...(i.questions ?? []).map((q) => q.cite),
 		...(i.terms ?? []).flatMap((t) => (t.cite ? [t.cite] : [])),
 		...(i.table?.rows ?? []).flatMap((r) => (r.cite ? [r.cite] : []))

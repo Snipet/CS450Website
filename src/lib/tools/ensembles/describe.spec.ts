@@ -22,7 +22,7 @@ describe('step sentences', () => {
 
 	it('AdaBoost rounds and the weighted vote (slides 34–37)', () => {
 		expect(describeBoostingStep(boost, SLIDE_DATA, 0)).toBe(
-			'Round 1: D₁ is 10 instances drawn with replacement by weight. Stump learned: If x <= 0.75 then y = -1; If x > 0.75 then y = 1. It misclassifies x = 0.1, x = 0.2, and x = 0.3: ε₁ = 0.03, α₁ = 1.738. New weights: × e^1.738 if misclassified, × e^-1.738 if correct, divided by Z = 1.829.'
+			'Round 1: D₁ is 10 instances drawn with replacement by weight. Stump learned: If x <= 0.75 then y = -1; If x > 0.75 then y = 1. It misclassifies x = 0.1, x = 0.2, and x = 0.3: ε₁ = 0.03, α₁ = 1.738. New weights: × e^{1.738} if misclassified, × e^{-1.738} if correct, divided by Z = 1.829.'
 		);
 		expect(describeBoostingStep(boost, SLIDE_DATA, 3)).toBe(
 			'Each stump’s vote is weighted by its α; the prediction is the sign of Σ αᵢ Cᵢ(x): 10 of 10 correct (100%).'

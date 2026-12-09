@@ -6,6 +6,8 @@
 	"Properties of …" slides.
 -->
 <script lang="ts">
+	import RichText from '$lib/components/ui/RichText.svelte';
+	import { exponentMarkup } from '$lib/components/ui/rich-text';
 	import { SvelteSet } from 'svelte/reactivity';
 	import Button from '$lib/components/ui/Button.svelte';
 	import CitationTag from '$lib/components/ui/CitationTag.svelte';
@@ -92,7 +94,7 @@
 				<tr class="notes" id={notesId(p)} hidden={!expanded}>
 					<td colspan="5">
 						<ul>
-							{#each p.notes as note (note)}<li>{note}</li>{/each}
+							{#each p.notes as note (note)}<li><RichText text={exponentMarkup(note)} /></li>{/each}
 						</ul>
 						<div class="cites">
 							{#each p.cite as c (`${c.deck}-${c.slide}`)}<CitationTag cite={c} />{/each}

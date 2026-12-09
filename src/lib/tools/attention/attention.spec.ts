@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { plainText, richProblems } from '$lib/components/ui/rich-text';
 import { decks } from '$lib/lectures';
+import { tool } from '$lib/tools/catalog/attention';
 import { decode, encode } from '$lib/url-state';
+import * as content from './content';
 import {
 	BLOCK_PARTS,
 	GPT_STACK,
@@ -119,7 +122,7 @@ describe('describeStep', () => {
 			'Score for animal: q · key = 1×2 + 1×1 = 3.',
 			'Score for street: q · key = 1×0 + 1×1 = 1.',
 			'Score for tired: q · key = 1×1 + 1×1 = 2.',
-			'Softmax, step 1: exponentiate. e^3 = 20.09, e^1 = 2.72, e^2 = 7.39; total 30.19.',
+			'Softmax, step 1: exponentiate. e^{3} = 20.09, e^{1} = 2.72, e^{2} = 7.39; total 30.19.',
 			'Softmax, step 2: divide by the total. Weights: animal 0.665, street 0.090, tired 0.245 (they add up to 1).',
 			'Mix: 0.665 × [1, 0] = [0.665, 0] for animal; sum so far [0.665, 0].',
 			'Mix: 0.090 × [0, 1] = [0, 0.090] for street; sum so far [0.665, 0.090].',
@@ -131,18 +134,27 @@ describe('describeStep', () => {
 	it('scaling, masking, equal scores', () => {
 		const scaled = runAttention(SLIDE_18_INPUT, true)!;
 		expect(describeStep(scaled, 4)).toBe(
-			'Divide each score by √d_k = √2 = 1.41: animal 2.12, street 0.71, tired 1.41.'
+			'Divide each score by √dₖ = √2 = 1.41: animal 2.12, street 0.71, tired 1.41.'
 		);
 		const masked = runAttention(presetById('masked')!.value.input, false)!;
 		expect(describeStep(masked, 4)).toBe(
 			'The causal mask blocks tired (it comes after the query’s token): its score becomes −∞, so its weight will be 0.'
 		);
-		expect(describeStep(masked, 5)).toContain('e^−∞ = 0; total 22.80.');
+		expect(describeStep(masked, 5)).toContain('e^{−∞} = 0; total 22.80.');
 		const equal = runAttention(presetById('equal')!.value.input, false)!;
 		expect(describeStep(equal, 99)).toBe(
 			'Output: [0.67, 0.67]: all weights are equal, so the output is the plain average of the values.'
 		);
 		expect(dotTerms([1, -1], [-2, 0.5])).toBe('1×(−2) + −1×0.5');
+	});
+
+	it('writes exponents as marks and nothing raw', () => {
+		for (const p of ATTENTION_PRESETS) {
+			const run = runAttention(p.value.input, p.value.scale)!;
+			run.steps.forEach((_, i) =>
+				expect(richProblems(describeStep(run, i)), `${p.id}, step ${i}`).toEqual([])
+			);
+		}
 	});
 });
 
@@ -204,5 +216,25 @@ describe('content', () => {
 			const s = p.cite.slide;
 			if (Array.isArray(s)) expect(s[1] - s[0]).toBeLessThanOrEqual(5);
 		}
+	});
+
+	it('is plain text without raw notation (√dₖ in Unicode)', () => {
+		const strings = (v: unknown): string[] =>
+			typeof v === 'string'
+				? [v]
+				: v && typeof v === 'object'
+					? Object.values(v).flatMap(strings)
+					: [];
+		const texts = [
+			tool.summary,
+			...ATTENTION_PRESETS.flatMap((p) => [p.label, p.description ?? '']),
+			...strings(content)
+		];
+		for (const t of texts) {
+			expect(richProblems(t), t).toEqual([]);
+			expect(plainText(t), t).toBe(t);
+		}
+		for (const q of QUESTIONS)
+			if (q.preset) expect(presetById(q.preset.id)?.label).toBe(q.preset.label);
 	});
 });

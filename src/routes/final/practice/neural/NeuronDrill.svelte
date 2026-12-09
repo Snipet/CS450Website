@@ -8,6 +8,8 @@ weights (its output for each input, and whether it computes AND, OR, or
 neither). "Show answer" works out every part and links to the neuron tool.
 -->
 <script lang="ts">
+	import RichText from '$lib/components/ui/RichText.svelte';
+	import { plainText } from '$lib/components/ui/rich-text';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Callout from '$lib/components/ui/Callout.svelte';
 	import CitationTag from '$lib/components/ui/CitationTag.svelte';
@@ -75,8 +77,8 @@ neither). "Show answer" works out every part and links to the neuron tool.
 		{ value: '-1' as const, label: '−1' }
 	];
 	const functions = [
-		{ value: 'and' as const, label: 'x1 AND x2' },
-		{ value: 'or' as const, label: 'x1 OR x2' },
+		{ value: 'and' as const, label: 'x₁ AND x₂' },
+		{ value: 'or' as const, label: 'x₁ OR x₂' },
 		{ value: 'neither' as const, label: 'Neither' }
 	];
 
@@ -84,7 +86,7 @@ neither). "Show answer" works out every part and links to the neuron tool.
 		out.activation === 'sgn'
 			? 'sgn gives +1 if the total is above 0, else −1, so a total of exactly 0 gives −1.'
 			: out.activation === 'sigmoid'
-				? 'sigmoid(z) = 1 / (1 + e^−z); write the output with two decimals.'
+				? 'sigmoid(z) = 1 / (1 + e^{−z}); write the output with two decimals.'
 				: 'ReLU(z) = max(0, z).'
 	);
 
@@ -190,7 +192,7 @@ neither). "Show answer" works out every part and links to the neuron tool.
 				output?
 			</p>
 			<p class="rules">
-				{rule}
+				<RichText text={rule} />
 				{out.activation === 'sgn'
 					? 'The total counts within 0.005 of the exact value.'
 					: 'Each answer counts within 0.005 of the exact value.'}
@@ -201,14 +203,14 @@ neither). "Show answer" works out every part and links to the neuron tool.
 					<thead>
 						<tr>
 							<td></td>
-							<th scope="col">input xᵢ</th>
-							<th scope="col">weight wᵢ</th>
+							<th scope="col">input x<sub>i</sub></th>
+							<th scope="col">weight w<sub>i</sub></th>
 						</tr>
 					</thead>
 					<tbody>
 						{#each out.x as v, i (i)}
 							<tr>
-								<th scope="row">x{i + 1}</th>
+								<th scope="row">x<sub>{i + 1}</sub></th>
 								<td>{formatSlide(v)}</td>
 								<td>{formatSlide(out.w[i])}</td>
 							</tr>
@@ -251,19 +253,24 @@ neither). "Show answer" works out every part and links to the neuron tool.
 			<legend>2. One straight line</legend>
 			{#if part.kind === 'separable'}
 				<p class="prompt">
-					A Boolean function of x1 and x2 has this truth table. Can a single neuron compute it: is
-					it linearly separable? If it is, give weights and a bias for a sgn neuron that outputs +1
-					where the function is 1 and −1 where it is 0.
+					A Boolean function of x<sub>1</sub> and x<sub>2</sub> has this truth table. Can a single neuron
+					compute it: is it linearly separable? If it is, give weights and a bias for a sgn neuron that
+					outputs +1 where the function is 1 and −1 where it is 0.
 				</p>
 				<p class="rules">
-					The plot puts x2 across and x1 up, as on slide 5: a filled dot is output 1, an open dot
-					output 0. sgn gives +1 only for a total above 0. Any weights that give every output count.
+					The plot puts x<sub>2</sub> across and x<sub>1</sub> up, as on slide 5: a filled dot is output
+					1, an open dot output 0. sgn gives +1 only for a total above 0. Any weights that give every
+					output count.
 				</p>
 				<div class="pair">
 					<table class="truth">
 						<caption class="visually-hidden">Truth table of the function</caption>
 						<thead>
-							<tr><th scope="col">x1</th><th scope="col">x2</th><th scope="col">output</th></tr>
+							<tr>
+								<th scope="col">x<sub>1</sub></th>
+								<th scope="col">x<sub>2</sub></th>
+								<th scope="col">output</th>
+							</tr>
 						</thead>
 						<tbody>
 							{#each BOOLEAN_INPUTS as p, i (i)}
@@ -289,7 +296,7 @@ neither). "Show answer" works out every part and links to the neuron tool.
 				<div class="fields" role="group" aria-label="Weights and bias of a sgn neuron">
 					<div class="num short">
 						<TextField
-							label="w1"
+							label="w₁"
 							bind:value={w1}
 							size="sm"
 							mono
@@ -300,7 +307,7 @@ neither). "Show answer" works out every part and links to the neuron tool.
 					</div>
 					<div class="num short">
 						<TextField
-							label="w2"
+							label="w₂"
 							bind:value={w2}
 							size="sm"
 							mono
@@ -323,19 +330,19 @@ neither). "Show answer" works out every part and links to the neuron tool.
 				</div>
 			{:else}
 				<p class="prompt">
-					A sgn neuron with w1 = {formatSlide(part.w[0])}, w2 = {formatSlide(part.w[1])} and b = {formatSlide(
-						part.b
-					)}. What does it output for each input, and which function is it: x1 AND x2, x1 OR x2, or
-					neither?
+					A sgn neuron with w<sub>1</sub> = {formatSlide(part.w[0])}, w<sub>2</sub> = {formatSlide(
+						part.w[1]
+					)} and b = {formatSlide(part.b)}. What does it output for each input, and which function
+					is it: x<sub>1</sub> AND x<sub>2</sub>, x<sub>1</sub> OR x<sub>2</sub>, or neither?
 				</p>
 				<p class="rules">
-					sgn gives +1 if w1·x1 + w2·x2 + b is above 0, else −1 (a total of exactly 0 gives −1).
-					Output +1 stands for 1 (true), −1 for 0 (false).
+					sgn gives +1 if w<sub>1</sub>·x<sub>1</sub> + w<sub>2</sub>·x<sub>2</sub> + b is above 0, else
+					−1 (a total of exactly 0 gives −1). Output +1 stands for 1 (true), −1 for 0 (false).
 				</p>
 				<div class="outputs">
 					{#each BOOLEAN_INPUTS as p, i (i)}
 						<div class={['output-row', { wrong: wrongOutputs.has(i) }]}>
-							<span class="mono">x1 = {p[0]}, x2 = {p[1]}</span>
+							<span class="mono">x<sub>1</sub> = {p[0]}, x<sub>2</sub> = {p[1]}</span>
 							<SegmentedControl
 								label="Output for {inputText(i)}"
 								options={signs}
@@ -368,7 +375,7 @@ neither). "Show answer" works out every part and links to the neuron tool.
 	<div aria-live="polite">
 		{#if lines}
 			<Callout {tone}>
-				{#each lines as l, i (i)}<span class="line">{l.text}</span>{/each}
+				{#each lines as l, i (i)}<span class="line"><RichText text={l.text} /></span>{/each}
 			</Callout>
 		{/if}
 	</div>
@@ -417,10 +424,10 @@ neither). "Show answer" works out every part and links to the neuron tool.
 				{@const groups = pointsByOutput(part.table)}
 				{#if part.line}
 					<p>
-						<strong>Yes.</strong> The function is {functionText(part.table)}. One straight line
-						separates its 1s from its 0s; for example
-						<span class="mono">{weightsText(part.line.w, part.line.b)}</span>, the line halfway
-						between the two groups of points:
+						<strong>Yes.</strong> The function is <RichText text={functionText(part.table)} />. One
+						straight line separates its 1s from its 0s; for example
+						<span class="mono"><RichText text={weightsText(part.line.w, part.line.b)} /></span>, the
+						line halfway between the two groups of points:
 						<CitationTag cite={{ deck: 'neural-nets', slide: 5 }} />
 					</p>
 					<div class="pair">
@@ -452,15 +459,15 @@ neither). "Show answer" works out every part and links to the neuron tool.
 							w1={part.line.w[0]}
 							w2={part.line.w[1]}
 							b={part.line.b}
-							label="The line {weightsText(
-								part.line.w,
-								part.line.b
+							label="The line {plainText(
+								weightsText(part.line.w, part.line.b)
 							)} separates the inputs with output 1 ({groups.ones}) from those with output 0 ({groups.zeros})."
 						/>
 					</div>
 				{:else}
 					<p>
-						<strong>No.</strong> The function is {functionText(part.table)}. Its 1s at {groups.ones}
+						<strong>No.</strong> The function is <RichText text={functionText(part.table)} />. Its
+						1s at {groups.ones}
 						sit on opposite corners from its 0s at {groups.zeros}, and no single straight line
 						splits them, so no weights work. The fix is to combine neurons into layers: {part.table ===
 						'0110'
@@ -500,7 +507,9 @@ neither). "Show answer" works out every part and links to the neuron tool.
 						w1={part.w[0]}
 						w2={part.w[1]}
 						b={part.b}
-						label="The neuron's line {weightsText(part.w, part.b)}; the shaded side gives +1."
+						label="The neuron's line {plainText(
+							weightsText(part.w, part.b)
+						)}; the shaded side gives +1."
 					/>
 				</div>
 				<p>
@@ -510,10 +519,10 @@ neither). "Show answer" works out every part and links to the neuron tool.
 					{/if}
 					The outputs for (0, 0), (0, 1), (1, 0), (1, 1) are {part.table.split('').join(', ')}:
 					{#if part.answer === 'neither'}
-						the neuron computes {functionText(part.table)}, which is neither AND (0, 0, 0, 1) nor OR
-						(0, 1, 1, 1).
+						the neuron computes <RichText text={functionText(part.table)} />, which is neither AND
+						(0, 0, 0, 1) nor OR (0, 1, 1, 1).
 					{:else}
-						the neuron computes {functionText(part.table)}.
+						the neuron computes <RichText text={functionText(part.table)} />.
 					{/if}
 					<CitationTag cite={{ deck: 'neural-nets', slide: 5 }} />
 				</p>

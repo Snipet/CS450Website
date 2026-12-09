@@ -1,6 +1,7 @@
 /**
  * One sentence per step of the overfitting tool: a complexity level, a stage
  * of the bias-variance comparison, or a mammal record classified by M1 and M2.
+ * The level sentences use the inline markup (rich-text.ts) for `max_depth`.
  */
 import {
 	classifyMammal,
@@ -11,7 +12,7 @@ import {
 	type MammalTree,
 	type ModelFamily
 } from '$lib/theory/learning';
-import { errorName, levelName, regimeAt, type BiasVarianceRun } from './run';
+import { errorName, levelMark, regimeAt, type BiasVarianceRun } from './run';
 
 const num = (v: number) => formatNumber(v, 3);
 
@@ -26,7 +27,7 @@ export function describeLevel(sweep: ComplexitySweep, i: number): string {
 	const levels = sweep.levels;
 	const l = levels[Math.max(0, Math.min(i, levels.length - 1))];
 	if (!l) return 'No complexity levels.';
-	const name = levelName(sweep.family);
+	const name = levelMark(sweep.family);
 	const err = errorName(sweep.family);
 	const head = `${name} = ${l.value} (${sizeText(sweep.family, l.size)}): training ${err} ${num(l.trainError)}, validation ${err} ${num(l.validationError)}.`;
 	const regime = regimeAt(sweep, Math.max(0, Math.min(i, levels.length - 1)));

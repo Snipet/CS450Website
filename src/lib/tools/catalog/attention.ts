@@ -4,7 +4,7 @@ export const tool: ToolMeta = {
 	slug: 'attention',
 	title: 'Attention and the transformer block',
 	summary:
-		'Computes attention for one query step by step (scores, softmax, weighted sum, with or without √d_k), draws the causal mask and the masked attention matrix of a sentence, and lays out the transformer block, the full GPT stack, and the stages from completer to assistant.',
+		'Computes attention for one query step by step (scores, softmax, weighted sum, with or without √dₖ), draws the causal mask and the masked attention matrix of a sentence, and lays out the transformer block, the full GPT stack, and the stages from completer to assistant.',
 	topic: 'llm',
 	order: 30,
 	cites: [

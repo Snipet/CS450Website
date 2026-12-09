@@ -46,7 +46,7 @@ export const NOTES: readonly NoteSection[] = [
 			'XOR is “one or the other but not both”: its two 1s sit on opposite corners from its two 0s.',
 			'Fix: combine neurons into layers (the XOR network of slide 9).'
 		],
-		preset: { id: 'xor', label: 'x1 xor x2' }
+		preset: { id: 'xor', label: 'x₁ xor x₂' }
 	},
 	{
 		id: 'rule',
@@ -84,11 +84,11 @@ export interface Question {
 export const QUESTIONS: readonly Question[] = [
 	{
 		id: 'xor-line',
-		question: 'Which single straight line separates the 1s of x1 xor x2 from its 0s?',
+		question: 'Which single straight line separates the 1s of x₁ xor x₂ from its 0s?',
 		answer:
 			'None. Any line that puts (0, 1) and (1, 0) on one side also puts (0, 0) or (1, 1) there. A single neuron draws one straight line, so it cannot compute XOR; two layers can (slide 9).',
 		cite: { deck: 'neural-nets', slide: 5 },
-		preset: { id: 'xor', label: 'x1 xor x2' }
+		preset: { id: 'xor', label: 'x₁ xor x₂' }
 	},
 	{
 		id: 'why-rule',

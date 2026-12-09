@@ -9,6 +9,7 @@ weight update of slide 35), then the weighted vote of slide 37.
 		Callout,
 		CitationTag,
 		Panel,
+		RichText,
 		SegmentedControl,
 		StepControls,
 		type Stepper
@@ -123,7 +124,7 @@ weight update of slide 35), then the weighted vote of slide 37.
 
 	<div class="step-bar">
 		<StepControls {stepper} ariaLabel="AdaBoost steps" noun="Step">
-			{#snippet label(i)}{describeBoostingStep(result, data, i)}{/snippet}
+			{#snippet label(i)}<RichText text={describeBoostingStep(result, data, i)} />{/snippet}
 		</StepControls>
 	</div>
 
@@ -228,7 +229,7 @@ weight update of slide 35), then the weighted vote of slide 37.
 					</div>
 				</Panel>
 				{#if round.factors && round.unnormalized && round.next && round.z !== null}
-					<Panel title="Updating weights" subtitle="× e^α if wrong, × e^-α if right; ÷ Z" level={3}>
+					<Panel title="Updating weights" subtitle="× eᵅ if wrong, × e⁻ᵅ if right; ÷ Z" level={3}>
 						<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 						<div class="table-scroll" tabindex="0" role="region" aria-label="Weight update">
 							<table class="data-table">
@@ -245,7 +246,7 @@ weight update of slide 35), then the weighted vote of slide 37.
 										<th scope="row">Update</th>
 										{#each round.wrong as isWrong, j (j)}
 											<td class={['num', 'expr', { wrong: isWrong }]}
-												>× e^{isWrong ? '' : '-'}{num(round.alpha)}</td
+												><RichText text={`× e^{${isWrong ? '' : '-'}${num(round.alpha)}}`} /></td
 											>
 										{/each}
 									</tr>

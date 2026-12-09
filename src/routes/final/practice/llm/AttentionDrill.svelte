@@ -82,11 +82,11 @@ the mask, and links to the attention tool.
 		const max = Math.max(...result.weights);
 		return words.filter((_, i) => max - result.weights[i] < 1e-12).map((w) => `“${w.word}”`);
 	});
-	const scoreLabel = $derived(scale ? 'Score ÷ √d_k' : 'Score = q·key');
+	const scoreLabel = $derived(scale ? 'Score ÷ √dₖ' : 'Score = q·key');
 
 	const scaleOptions = [
 		{ value: false, label: 'q·key' },
-		{ value: true, label: 'q·key ÷ √d_k' }
+		{ value: true, label: 'q·key ÷ √dₖ' }
 	];
 
 	const inputHref = $derived(toolLink('attention', { input: attentionText(drill), scale }));
@@ -153,13 +153,13 @@ the mask, and links to the attention tool.
 		In “{drill.sentence}”, the query for “{drill.query}” is
 		<span class="mono">q = {vector(drill.input.query)}</span> (the vectors are made up, as on slide
 		18). Compare it with the keys of the earlier words below: what are the scores{scale
-			? ' divided by √d_k'
+			? ' divided by √dₖ'
 			: ''}, the softmax weights, and the output (the weighted sum of the values)?
 	</p>
 	<p class="rules">
 		Score = q·key{scale
-			? `, divided by √d_k = √${result.dk} ≈ ${fixed(result.divisor, 3)} (d_k is the length of each key)`
-			: ' (not divided by √d_k, as on slide 18)'}; weight = e<sup>score</sup> / Σ e<sup>score</sup>;
+			? `, divided by √dₖ = √${result.dk} ≈ ${fixed(result.divisor, 3)} (dₖ is the length of each key)`
+			: ' (not divided by √dₖ, as on slide 18)'}; weight = e<sup>score</sup> / Σ e<sup>score</sup>;
 		output = Σ weight × value. Scores and the output within 0.01 count, weights within 0.005.
 	</p>
 

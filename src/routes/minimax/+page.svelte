@@ -1,4 +1,5 @@
 <script lang="ts">
+	import RichText from '$lib/components/ui/RichText.svelte';
 	import { tick } from 'svelte';
 	import {
 		Button,
@@ -308,7 +309,7 @@
 					<div class="preset-note">
 						<p>
 							<strong>{preset.label}.</strong>
-							{preset.description}
+							<RichText text={preset.description ?? ''} />
 						</p>
 						{#if preset.cite}<CitationTag cite={preset.cite} />{/if}
 					</div>
@@ -532,7 +533,7 @@
 						<CitationTag cite={note.cite} />
 						<ul>
 							{#each note.points as point, i (i)}
-								<li>{point}</li>
+								<li><RichText text={point} /></li>
 							{/each}
 						</ul>
 						{#if note.preset}
@@ -551,10 +552,10 @@
 			<div class="questions">
 				{#each QUESTIONS as q (q.id)}
 					<div class="question">
-						<p class="q">{q.question}</p>
+						<p class="q"><RichText text={q.question} /></p>
 						<CitationTag cite={q.cite} />
 						<Disclosure openSummary="Hide answer">
-							<p>{q.answer}</p>
+							<p><RichText text={q.answer} /></p>
 							{#if q.preset}
 								{@const p = q.preset}
 								<Button size="sm" onclick={() => openPreset(p.id)}>

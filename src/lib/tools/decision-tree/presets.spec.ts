@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { richProblems } from '$lib/components/ui/rich-text';
 import { decks } from '$lib/lectures';
 import { hasErrors as hasErrorsIn } from '$lib/theory/diagnostics';
 import {
@@ -90,6 +91,13 @@ describe('presets', () => {
 		for (const p of DECISION_TREE_PRESETS) {
 			const d = parseDataset(p.value.data).data!;
 			expect(p.value.record.length, p.id).toBe(d.attributes.length);
+		}
+	});
+
+	it('write notation in the inline markup', () => {
+		for (const p of DECISION_TREE_PRESETS) {
+			expect(richProblems(p.label), p.id).toEqual([]);
+			expect(richProblems(p.description ?? ''), p.id).toEqual([]);
 		}
 	});
 });

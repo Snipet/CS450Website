@@ -6,6 +6,8 @@
 	import type { ToolMeta } from '$lib/tools/types';
 	import CitationTag from './CitationTag.svelte';
 	import CopyLinkButton from './CopyLinkButton.svelte';
+	import RichText from './RichText.svelte';
+	import { plainText } from './rich-text';
 
 	interface Props {
 		tool: ToolMeta;
@@ -23,7 +25,7 @@
 
 <svelte:head>
 	<title>{tool.title} · {site.shortName}</title>
-	<meta name="description" content={tool.summary} />
+	<meta name="description" content={plainText(tool.summary)} />
 </svelte:head>
 
 <article class="tool-page">
@@ -33,7 +35,7 @@
 				<a class="topic" href={resolve(`/#${tool.topic}`)}>{topic.title}</a>
 			{/if}
 			<h1>{tool.title}</h1>
-			<p class="summary">{tool.summary}</p>
+			<p class="summary"><RichText text={tool.summary} /></p>
 			{#if tool.cites.length}
 				<ul class="cites" aria-label="Lecture references">
 					{#each tool.cites as cite, i (i)}

@@ -190,7 +190,8 @@ export const SCIENTIFIC_BELOW = 1e-4;
 
 /**
  * `digits` significant digits, trailing zeros dropped: 0.0776, 0.111, 0.008.
- * Tiny values in scientific notation ("6.64 × 10⁻⁵"); ∞ and NaN as "∞", "—".
+ * Tiny and huge values in scientific notation ("6.64 × 10⁻⁵", "1 × 10²²"); ∞ and NaN
+ * as "∞", "—".
  */
 export function formatSignificant(x: number, digits = 3): string {
 	if (Number.isNaN(x)) return '—';
@@ -199,11 +200,9 @@ export function formatSignificant(x: number, digits = 3): string {
 	const neg = x < 0;
 	const a = Math.abs(x);
 	let out: string;
-	if (a < SCIENTIFIC_BELOW) {
+	if (a < SCIENTIFIC_BELOW || a >= 1e15) {
 		const [m, e] = a.toExponential(digits - 1).split('e');
 		out = `${trimZeros(m)} × 10${superscript(Number(e))}`;
-	} else if (a >= 1e15) {
-		out = a.toExponential(digits - 1);
 	} else {
 		out = trimZeros(a.toPrecision(digits));
 		if (out.includes('e')) out = trimZeros(Number(out).toString());

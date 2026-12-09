@@ -38,13 +38,13 @@ describe('cycle steps', () => {
 			'Split the 200 examples (shuffled): 120 training, 40 validation, 40 test.'
 		);
 		expect(describeCycleStep(run, 'tree', 1)).toMatch(
-			/^max_depth = 1: learn the parameters on the 120 training examples \(training accuracy [\d.]+\); validation accuracy [\d.]+ \(\d+ of 40\)\.$/
+			/^`max_depth` = 1: learn the parameters on the 120 training examples \(training accuracy [\d.]+\); validation accuracy [\d.]+ \(\d+ of 40\)\.$/
 		);
 		expect(describeCycleStep(run, 'tree', 3)).toMatch(
-			/^Keep max_depth = \d+, the best validation accuracy/
+			/^Keep `max_depth` = \d+, the best validation accuracy/
 		);
 		expect(describeCycleStep(run, 'tree', 4)).toMatch(
-			/^Evaluate max_depth = \d+ once on the test set: accuracy/
+			/^Evaluate `max_depth` = \d+ once on the test set: accuracy/
 		);
 	});
 	it('gives accuracy and error rate to 3 decimals, so they add up to 1', () => {
@@ -66,7 +66,7 @@ describe('cycle steps', () => {
 			[1, 4]
 		);
 		expect(describeCycleStep(noTest, 'tree', 4)).toMatch(
-			/^The test set is empty \(a test share of 0%\): max_depth = \d+ cannot be evaluated on it\.$/
+			/^The test set is empty \(a test share of 0%\): `max_depth` = \d+ cannot be evaluated on it\.$/
 		);
 	});
 	it('says when there are no candidates', () => {
@@ -101,10 +101,10 @@ describe('grid steps', () => {
 		const g = slideGrid();
 		expect(gridStepCount(g)).toBe(10);
 		expect(describeGridStep(g, 0, 5)).toBe(
-			'Try max_depth = 2, min_samples_leaf = 1: 5-fold CV accuracy (example numbers) 0.84.'
+			'Try `max_depth` = 2, `min_samples_leaf` = 1: 5-fold CV accuracy (example numbers) 0.84.'
 		);
 		expect(describeGridStep(g, 9, 5)).toBe(
-			'Keep the best combination: max_depth = 8, min_samples_leaf = 5 (0.93).'
+			'Keep the best combination: `max_depth` = 8, `min_samples_leaf` = 5 (0.93).'
 		);
 	});
 	it('says when there is no test set to look at', () => {
@@ -128,19 +128,19 @@ describe('tally steps', () => {
 		expect(tallyStepCount(runMatrix(data))).toBe(11);
 		expect(describeTallyStep(data, 0)).toBe('Start with every count at 0.');
 		expect(describeTallyStep(data, 1)).toBe(
-			'Human: actual Yes, predicted No: wrong (I = 1), f10 + 1.'
+			'Human: actual Yes, predicted No: wrong (I = 1), f₁₀ + 1.'
 		);
 		expect(describeTallyStep(data, 2)).toBe(
-			'Pigeon: actual No, predicted No: right (I = 0), f00 + 1.'
+			'Pigeon: actual No, predicted No: right (I = 0), f₀₀ + 1.'
 		);
 	});
 	it('names cells', () => {
-		expect(cellName(['Yes', 'No'], 0, 0)).toBe('f11');
-		expect(cellName(['Yes', 'No'], 1, 0)).toBe('f01');
+		expect(cellName(['Yes', 'No'], 0, 0)).toBe('f₁₁');
+		expect(cellName(['Yes', 'No'], 1, 0)).toBe('f₀₁');
 		expect(cellName(['a', 'b', 'c'], 2, 1)).toBe('the actual c, predicted b cell');
 		const unnamed = parseRecords('a b').data!;
 		expect(describeTallyStep(unnamed, 1)).toBe(
-			'Record 1: actual a, predicted b: wrong (I = 1), f10 + 1.'
+			'Record 1: actual a, predicted b: wrong (I = 1), f₁₀ + 1.'
 		);
 	});
 });

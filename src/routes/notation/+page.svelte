@@ -708,7 +708,7 @@
 				</div>
 				<p class="note-line">
 					In plain text, such as the properties table below, the UCS bound is written
-					<span class="f">O(b^(C*/ε))</span>.
+					<code>O(b^(C*/ε))</code>.
 				</p>
 			</section>
 

@@ -137,6 +137,11 @@ export function levelName(family: ModelFamily): string {
 	return family === 'tree' ? 'max_depth' : family === 'knn' ? 'k' : 'degree';
 }
 
+/** The name in the inline markup (rich-text.ts): the identifier `max_depth` as code. */
+export function levelMark(family: ModelFamily): string {
+	return family === 'tree' ? '`max_depth`' : levelName(family);
+}
+
 /** The error measure: error rate for classifiers, MSE for regression (slide 65). */
 export function errorName(family: ModelFamily): string {
 	return family === 'polynomial' ? 'MSE' : 'error rate';

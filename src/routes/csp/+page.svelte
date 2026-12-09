@@ -9,6 +9,7 @@
 		NumberField,
 		Panel,
 		PresetMenu,
+		RichText,
 		SegmentedControl,
 		Select,
 		TextField,
@@ -714,7 +715,7 @@
 				{#each DEFINITIONS as d (d.id)}
 					<div class="def">
 						<dt>{d.term}</dt>
-						<dd>{d.text} <CitationTag cite={d.cite} /></dd>
+						<dd><RichText text={d.text} /> <CitationTag cite={d.cite} /></dd>
 					</div>
 				{/each}
 			</dl>
@@ -724,10 +725,10 @@
 			<div class="questions">
 				{#each QUESTIONS as q (q.id)}
 					<div class="question">
-						<p class="q">{q.question}</p>
+						<p class="q"><RichText text={q.question} /></p>
 						<CitationTag cite={q.cite} />
 						<Disclosure openSummary="Hide answer">
-							<p>{q.answer}</p>
+							<p><RichText text={q.answer} /></p>
 							{#if q.preset}
 								{@const p = q.preset}
 								<Button

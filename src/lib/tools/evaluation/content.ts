@@ -1,6 +1,7 @@
 /**
  * Statements and questions from the Machine Learning and Decision Trees decks
- * shown by the evaluation tool, each with the slide it comes from.
+ * shown by the evaluation tool, each with the slide it comes from. The text
+ * uses the inline markup (rich-text.ts): identifiers in backticks.
  */
 import type { Citation } from '$lib/lectures';
 import type { EvaluationTab } from './presets';
@@ -26,7 +27,7 @@ export const NOTES: Readonly<Record<EvaluationTab, readonly NoteSection[]>> = {
 				'Very important: do not peek at the test set!',
 				'Generalization: want a classifier that does well on never before seen data. Overfitting: good performance on the training/validation set, poor performance on the test set.'
 			],
-			preset: { id: 'cycle-tree', label: 'Tune max_depth on a validation set' }
+			preset: { id: 'cycle-tree', label: 'Tune `max_depth` on a validation set' }
 		},
 		{
 			id: 'train-test',
@@ -57,7 +58,7 @@ export const NOTES: Readonly<Record<EvaluationTab, readonly NoteSection[]>> = {
 				'Split the training set into k folds.',
 				'Each round, hold out one fold: train on the other k − 1 folds and score on the held-out fold.',
 				'Average the k scores.',
-				'cross_val_score(model, X, y, cv=5)'
+				'`cross_val_score(model, X, y, cv=5)`'
 			],
 			preset: { id: 'kfold-5', label: '5-fold cross-validation' }
 		},
@@ -79,7 +80,7 @@ export const NOTES: Readonly<Record<EvaluationTab, readonly NoteSection[]>> = {
 			points: [
 				'Choose candidate values for each hyperparameter.',
 				'Try every combination; score each with cross-validation.',
-				'Keep the best combination. GridSearchCV does all of this.',
+				'Keep the best combination. `GridSearchCV` does all of this.',
 				'Look at the test set once, at the very end.'
 			],
 			preset: { id: 'grid-slide', label: 'Grid search (the slide’s example numbers)' }
@@ -89,7 +90,7 @@ export const NOTES: Readonly<Record<EvaluationTab, readonly NoteSection[]>> = {
 			title: 'Hyperparameters',
 			cite: { deck: 'decision-trees', slide: 82 },
 			points: [
-				'Hyperparameters are set before training: max_depth (the most levels the tree may have), min_samples_leaf (the fewest training examples a leaf may hold).',
+				'Hyperparameters are set before training: `max_depth` (the most levels the tree may have), `min_samples_leaf` (the fewest training examples a leaf may hold).',
 				'For k-nearest neighbors, k is a hyperparameter.'
 			]
 		}
@@ -111,11 +112,11 @@ export const NOTES: Readonly<Record<EvaluationTab, readonly NoteSection[]>> = {
 			cite: { deck: 'decision-trees', slide: [63, 64] },
 			points: [
 				'A tabulation of counts of test records correctly and incorrectly predicted by the model.',
-				'Accuracy = number of correct predictions / total number of predictions = (f11 + f00) / (f11 + f10 + f01 + f00).',
-				'Error rate = number of wrong predictions / total number of predictions = (f10 + f01) / (f11 + f10 + f01 + f00).',
+				'Accuracy = number of correct predictions / total number of predictions = (f₁₁ + f₀₀) / (f₁₁ + f₁₀ + f₀₁ + f₀₀).',
+				'Error rate = number of wrong predictions / total number of predictions = (f₁₀ + f₀₁) / (f₁₁ + f₁₀ + f₀₁ + f₀₀).',
 				'Most classification tasks seek models that attain the highest accuracy when applied to the test set.'
 			],
-			preset: { id: 'counts', label: 'Counts f11, f10, f01, f00' }
+			preset: { id: 'counts', label: 'Counts f₁₁, f₁₀, f₀₁, f₀₀' }
 		},
 		{
 			id: 'mse',
@@ -145,7 +146,7 @@ export const QUESTIONS: readonly Question[] = [
 		cite: { deck: 'ml-intro', slide: 24 },
 		answer:
 			'Parameters are learned on the training set, hyperparameters are tuned on the held-out validation set, and performance is evaluated on the test set, which is not used for anything else.',
-		preset: { id: 'cycle-tree', label: 'Tune max_depth on a validation set' }
+		preset: { id: 'cycle-tree', label: 'Tune `max_depth` on a validation set' }
 	},
 	{
 		id: 'big-deal',
@@ -156,7 +157,7 @@ export const QUESTIONS: readonly Question[] = [
 	},
 	{
 		id: 'optimistic',
-		question: 'Why not pick max_depth with the test set?',
+		question: 'Why not pick `max_depth` with the test set?',
 		cite: { deck: 'decision-trees', slide: 90 },
 		answer:
 			'Tuning on the test set makes its score an optimistic estimate: the depth was chosen because it did well on exactly those examples. Choose with a validation set or cross-validation, and look at the test set once, at the very end.'
@@ -171,10 +172,10 @@ export const QUESTIONS: readonly Question[] = [
 	},
 	{
 		id: 'alpha',
-		question: 'Like max_depth, α is a hyperparameter: how do we choose it?',
+		question: 'Like `max_depth`, α is a hyperparameter: how do we choose it?',
 		cite: { deck: 'decision-trees', slide: 87 },
 		answer:
 			'The same way: not with the test set. Try candidate values, score each with k-fold cross-validation, and keep the best (grid search, slides 90–92).',
-		preset: { id: 'grid-tree', label: 'Grid search over max_depth and min_samples_leaf' }
+		preset: { id: 'grid-tree', label: 'Grid search over `max_depth` and `min_samples_leaf`' }
 	}
 ];

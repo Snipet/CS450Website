@@ -9,6 +9,7 @@ the qualifications from the per-strategy slides.
 	import Callout from '$lib/components/ui/Callout.svelte';
 	import Disclosure from '$lib/components/ui/Disclosure.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
+	import RichText from '$lib/components/ui/RichText.svelte';
 	import Select from '$lib/components/ui/Select.svelte';
 	import {
 		CHOICES,
@@ -111,7 +112,7 @@ the qualifications from the per-strategy slides.
 					<dt>{row.name}</dt>
 					<dd>
 						<ul>
-							{#each row.notes as note, i (i)}<li>{note}</li>{/each}
+							{#each row.notes as note, i (i)}<li><RichText text={note} /></li>{/each}
 						</ul>
 					</dd>
 				{/each}

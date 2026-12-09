@@ -4,6 +4,8 @@
 	import CitationTag from './CitationTag.svelte';
 	import Icon from './Icon.svelte';
 	import IconButton from './IconButton.svelte';
+	import { plainText } from './rich-text';
+	import RichText from './RichText.svelte';
 	import type { Preset, Size } from './types';
 
 	interface Props {
@@ -127,7 +129,7 @@
 		const startAt = typed.length === 1 ? active + 1 : active;
 		for (let k = 0; k < n; k++) {
 			const i = (startAt + k) % n;
-			if (flat[i].label.toLowerCase().startsWith(typed.toLowerCase())) {
+			if (plainText(flat[i].label).toLowerCase().startsWith(typed.toLowerCase())) {
 				active = i;
 				reveal();
 				return;
@@ -270,12 +272,16 @@
 								onpointermove={() => (active = index)}
 							>
 								<div class="option-main">
-									<span class={['option-label', { mono: monoLabels }]}>{preset.label}</span>
+									<span class={['option-label', { mono: monoLabels }]}
+										><RichText text={preset.label} /></span
+									>
 									{#if preset.id === selected}
 										<span class="current"><Icon name="check" size={15} label="Current" /></span>
 									{/if}
 								</div>
-								{#if preset.description}<div class="option-desc">{preset.description}</div>{/if}
+								{#if preset.description}<div class="option-desc">
+										<RichText text={preset.description} />
+									</div>{/if}
 								{#if preset.cite}<div class="option-cite">
 										<CitationTag cite={preset.cite} />
 									</div>{/if}

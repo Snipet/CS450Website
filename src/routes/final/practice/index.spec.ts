@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { plainText, richProblems } from '$lib/components/ui/rich-text';
 import { DRILL_IDS, DRILL_LIST, DRILLS, practiceTitle, type DrillId } from '.';
 
 describe('DRILLS', () => {
@@ -16,13 +17,22 @@ describe('DRILLS', () => {
 			expect(d.description.length, d.id).toBeGreaterThan(20);
 			expect(typeof (await d.load()).default, d.id).toBe('function');
 		}
+		// Compiling 17 drill components takes seconds on a busy machine.
+	}, 30_000);
+
+	it('writes titles in plain text and descriptions in the markup', () => {
+		for (const d of DRILL_LIST) {
+			for (const name of [d.title, d.short])
+				if (name) expect(plainText(name), `${d.id}: “${name}”`).toBe(name);
+			expect(richProblems(d.description), `${d.id}: “${d.description}”`).toEqual([]);
+			// The drills subscript inputs, weights and matrix cells; their descriptions match.
+			expect(d.description, d.id).not.toMatch(/\b(f[01]{2}|[xw]\d)\b/);
+		}
 	});
 
-	it('titles one drill by its own title and several drills together', () => {
+	it('titles one drill by its own title and several drills by their short names', () => {
 		expect(practiceTitle(['bayes-rule'])).toBe(DRILLS['bayes-rule'].title);
 		const both: DrillId[] = ['clustering-k-means', 'clustering-linkage'];
-		expect(practiceTitle(both)).toBe(
-			`Practice: ${DRILLS['clustering-k-means'].title.slice(10)}; ${DRILLS['clustering-linkage'].title.slice(10)}`
-		);
+		expect(practiceTitle(both)).toBe('Practice: k-means and the next merge');
 	});
 });

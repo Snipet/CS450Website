@@ -1,11 +1,15 @@
 <!--
 @component
-A small table for a review item: the first column holds row headers. On
-narrow screens each row becomes a block and every other cell is prefixed
-with its column name.
+A small table for a review item: the first column holds row headers. When
+the table's box is narrow each row becomes a block and every other cell is
+prefixed with its column name. A citation every row shares is shown once,
+under the table.
 -->
 <script lang="ts">
 	import CitationTag from '$lib/components/ui/CitationTag.svelte';
+	import RichText from '$lib/components/ui/RichText.svelte';
+	import type { DeckId } from '$lib/lectures';
+	import { sharedCitation } from './citations';
 	import type { TableRow } from './types';
 
 	interface Props {
@@ -15,9 +19,14 @@ with its column name.
 		caption?: string;
 		/** Monospace cells (code, formulas). */
 		mono?: boolean;
+		/** The card's main deck: citations to it show only the slides. */
+		mainDeck?: DeckId | null;
 	}
 
-	let { columns, rows, caption, mono = false }: Props = $props();
+	let { columns, rows, caption, mono = false, mainDeck = null }: Props = $props();
+
+	/** One citation for the whole table when every row cites the same slides. */
+	const shared = $derived(sharedCitation(rows.map((r) => r.cite)));
 </script>
 
 <div class="table-wrap">
@@ -25,17 +34,23 @@ with its column name.
 		{#if caption}<caption class="visually-hidden">{caption}</caption>{/if}
 		<thead>
 			<tr>
-				{#each columns as c (c)}<th scope="col">{c}</th>{/each}
+				{#each columns as c (c)}<th scope="col"><RichText text={c} /></th>{/each}
 			</tr>
 		</thead>
 		<tbody>
 			{#each rows as row, r (r)}
 				<tr>
-					<th scope="row">{row.cells[0]}</th>
+					<th scope="row"><RichText text={row.cells[0]} /></th>
 					{#each row.cells.slice(1) as cell, i (i)}
 						<td>
-							<span class="cell-label">{columns[i + 1]}:</span>{cell}
-							{#if row.cite && i === row.cells.length - 2}<CitationTag cite={row.cite} />{/if}
+							<span class="cell-label"><RichText text={columns[i + 1]} />:</span><RichText
+								text={cell}
+							/>
+							{#if row.cite && !shared && i === row.cells.length - 2}<CitationTag
+									cite={row.cite}
+									quiet
+									slideOnly={row.cite.deck === mainDeck}
+								/>{/if}
 						</td>
 					{/each}
 				</tr>
@@ -43,11 +58,23 @@ with its column name.
 		</tbody>
 	</table>
 </div>
+{#if shared}
+	<p class="table-cite">
+		<CitationTag cite={shared} quiet slideOnly={shared.deck === mainDeck} />
+	</p>
+{/if}
 
 <style>
 	.table-wrap {
+		/* Holds the citations' visually hidden text, which would otherwise widen the page. */
+		position: relative;
 		max-width: 100%;
 		overflow-x: auto;
+		container: review-table / inline-size;
+	}
+	.table-cite {
+		margin: var(--space-2) 0 0;
+		color: var(--text-3);
 	}
 	table {
 		width: 100%;
@@ -81,7 +108,8 @@ with its column name.
 	.cell-label {
 		display: none;
 	}
-	@media (max-width: 640px) {
+	/* Rows become blocks whenever the table's box is narrow, not only on narrow screens. */
+	@container review-table (max-width: 720px) {
 		thead {
 			display: none;
 		}

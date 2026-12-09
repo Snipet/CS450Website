@@ -186,7 +186,7 @@ describe('gradeAttention', () => {
 		const scaled = attentionDrill(5, true);
 		expect(
 			attentionFeedback(scaled, gradeAttention(scaled, blankAttentionAnswer(scaled)))[0].text
-		).toBe('Scores ÷ √d_k: not answered.');
+		).toBe('Scores ÷ √dₖ: not answered.');
 	});
 
 	it('finds wrong parts', () => {

@@ -70,11 +70,11 @@ describe('slide 91: 5-fold cross-validation', () => {
 			{ name: 'min_samples_leaf', values: [1, 5, 10] }
 		];
 		expect(combinationsWork({ axes, combinations: combinations(axes).length })).toBe(
-			'3 values of max_depth × 3 values of min_samples_leaf = 9 combinations'
+			'3 values of `max_depth` × 3 values of `min_samples_leaf` = 9 combinations'
 		);
 		const k = [{ name: 'k', values: [1, 3, 5, 9] }];
 		expect(combinationsWork({ axes: k, combinations: combinations(k).length })).toBe(
-			'4 values of k'
+			'4 values of `k`'
 		);
 	});
 });

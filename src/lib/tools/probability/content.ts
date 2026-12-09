@@ -60,7 +60,7 @@ export const NOTES: readonly Note[] = [
 		points: [
 			'P(A | B) = P(A ∧ B) / P(B) = P(A, B) / P(B).',
 			'A conditional distribution is a distribution over the values of one variable given fixed values of other variables.',
-			'To get P(X | Y = y) at once, select the entries matching Y = y and renormalize them to sum to one: P(x, y) / Σₓ′ P(x′, y) = P(x, y) / P(y).'
+			'To get P(X | Y = y) at once, select the entries matching Y = y and renormalize them to sum to one: P(x, y) / Σ_{x′} P(x′, y) = P(x, y) / P(y).'
 		]
 	},
 	{
@@ -158,7 +158,7 @@ export const QUESTIONS: readonly Question[] = [
 		id: 'why-normalize',
 		question: 'Why does the normalization trick work?',
 		answer:
-			'P(x, y) / Σₓ′ P(x′, y) = P(x, y) / P(y) by marginalization: the sum of the selected entries is P(y).',
+			'P(x, y) / Σ_{x′} P(x′, y) = P(x, y) / P(y) by marginalization: the sum of the selected entries is P(y).',
 		cite: { deck: 'probability', slide: 23 },
 		preset: { id: 'normalization', label: 'Normalization trick: P(Toothache | Cavity = false)' }
 	},

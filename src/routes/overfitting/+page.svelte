@@ -9,6 +9,7 @@
 		NumberField,
 		Panel,
 		PresetMenu,
+		RichText,
 		SegmentedControl,
 		Select,
 		StepControls,
@@ -65,6 +66,7 @@
 		UNIT,
 		changeMask,
 		errorName,
+		levelMark,
 		levelName,
 		modelAt,
 		runBiasVariance,
@@ -347,7 +349,10 @@
 			{#snippet children(id)}
 				{#if preset && preset.value.tab === id}
 					<div class="preset-note">
-						<p><strong>{preset.label}.</strong> {preset.description}</p>
+						<p>
+							<strong><RichText text={preset.label} />.</strong>
+							<RichText text={preset.description ?? ''} />
+						</p>
 						{#if preset.cite}<CitationTag cite={preset.cite} />{/if}
 					</div>
 				{/if}
@@ -356,7 +361,7 @@
 					<div class="stack" tabindex="-1" {@attach stepperKeys(levelStepper)}>
 						<div class="step-bar">
 							<StepControls stepper={levelStepper} ariaLabel="Complexity levels" noun="Level">
-								{#snippet label(i)}{describeLevel(sweep, i)}{/snippet}
+								{#snippet label(i)}<RichText text={describeLevel(sweep, i)} />{/snippet}
 							</StepControls>
 						</div>
 						<div class="views">
@@ -371,7 +376,8 @@
 										onpick={(i) => levelStepper.set(i)}
 									/>
 									<p class="result">
-										Validation picks {levelName(family)} = {bestLevel?.value}: validation {err}
+										Validation picks <RichText text={levelMark(family)} /> = {bestLevel?.value}:
+										validation {err}
 										{fmt(bestLevel?.validationError ?? 0)}, test {err}
 										<strong>{fmt(bestLevel?.testError ?? 0)}</strong>
 										(the test set is used once, for the level picked).
@@ -382,7 +388,7 @@
 											<table class="data">
 												<thead>
 													<tr>
-														<th scope="col">{levelName(family)}</th>
+														<th scope="col"><RichText text={levelMark(family)} /></th>
 														<th scope="col" class="num">Size</th>
 														<th scope="col" class="num">Training</th>
 														<th scope="col" class="num">Validation</th>
@@ -432,11 +438,14 @@
 										{/if}
 									</div>
 									<p class="hint">
-										{family === 'tree'
-											? 'Shaded: the class the model predicts there. Trees split on x ≤ v with Gini impurity; min_samples_leaf 1.'
-											: family === 'knn'
+										{#if family === 'tree'}
+											Shaded: the class the model predicts there. Trees split on x ≤ v with Gini
+											impurity; <code>min_samples_leaf</code> 1.
+										{:else}
+											{family === 'knn'
 												? 'Shaded: the class the model predicts there. Each training point is its own nearest neighbor, so 1-NN fits every training point.'
 												: 'Least-squares fit; the data follow y = sin(2πx) + ε.'}
+										{/if}
 									</p>
 								</Panel>
 								<Panel title="Data">
@@ -529,8 +538,9 @@
 							<p class="links">
 								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- toolLink resolves the path -->
 								<a href={gridLink}
-									><Icon name="arrow-right" size={14} /> max_depth and min_samples_leaf chosen by grid
-									search with cross-validation (Evaluating classifiers)</a
+									><Icon name="arrow-right" size={14} />
+									<code>max_depth</code> and <code>min_samples_leaf</code> chosen by grid search with
+									cross-validation (Evaluating classifiers)</a
 								>
 							</p>
 						{/if}

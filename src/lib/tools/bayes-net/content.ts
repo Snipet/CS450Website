@@ -81,7 +81,7 @@ export const NOTES: readonly Note[] = [
 		cite: { deck: 'bayes-nets', slide: 1 },
 		points: [
 			'Query variables X, evidence variables E = e, unobserved variables Y.',
-			'P(X | E = e) = P(X, e) / P(e) ∝ Σ_y P(X, e, y): every term is a full assignment, a product of CPT entries.'
+			'P(X | E = e) = P(X, e) / P(e) ∝ Σ_{y} P(X, e, y): every term is a full assignment, a product of CPT entries.'
 		]
 	}
 ];

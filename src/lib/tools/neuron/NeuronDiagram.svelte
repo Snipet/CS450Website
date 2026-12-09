@@ -7,6 +7,7 @@ output arrow with its value.
 <script lang="ts">
 	import { ACTIVATIONS, formatSlide, type ActivationId } from '$lib/theory/neural';
 	import { outputText, totalText } from './describe';
+	import { sub } from './view';
 
 	interface Props {
 		x: readonly number[];
@@ -97,13 +98,13 @@ output arrow with its value.
 			marker-end="url(#{arrowId})"
 		/>
 		<text class="weight" x={e.lx} y={e.ly} text-anchor="middle"
-			>w{e.i + 1} = {formatSlide(e.weight)}</text
+			>w{sub(e.i + 1)} = {formatSlide(e.weight)}</text
 		>
 		<circle class="input" cx={IN_X} cy={e.y} r={R_IN} />
 		<text class="value" x={IN_X} y={e.y} text-anchor="middle" dominant-baseline="central"
 			>{formatSlide(x[e.i] ?? 0, 2)}</text
 		>
-		<text class="name" x={IN_X} y={e.y - R_IN - 5} text-anchor="middle">x{e.i + 1}</text>
+		<text class="name" x={IN_X} y={e.y - R_IN - 5} text-anchor="middle">x{sub(e.i + 1)}</text>
 	{/each}
 	<circle class="neuron" cx={N_X} {cy} r={R_N} />
 	<text class="neuron-text" x={N_X} y={cy - 9} text-anchor="middle" dominant-baseline="central"
