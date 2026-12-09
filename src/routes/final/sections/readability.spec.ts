@@ -67,11 +67,14 @@ function texts(item: FinalItem): [string, string][] {
 describe.each(files)('readability of %s', (file) => {
 	const load = async () => (await modules[file]()).section;
 
-	it('names every topic with a short heading', async () => {
-		for (const item of (await load()).items) {
+	it('names every topic with a short heading, in plain text', async () => {
+		const section = await load();
+		expect(plainText(section.title), section.id).toBe(section.title);
+		for (const item of section.items) {
 			const heading = item.short ?? item.title;
 			expect(heading.length, `${item.id}: “${heading}”`).toBeLessThanOrEqual(LIMITS.heading);
-			expect(plainText(heading), item.id).toBe(heading);
+			for (const name of [item.title, item.short])
+				if (name) expect(plainText(name), `${item.id}: “${name}”`).toBe(name);
 		}
 	});
 

@@ -2457,9 +2457,13 @@ page: use the markup, Unicode sub- and superscripts where every character
 exists (`xᵢ`, `bᵈ`), or `<sub>`/`<sup>` in a template. Where markup cannot go
 (attributes, `<option>` labels, SVG text) use Unicode, words, or
 `plainText(text)`, which drops the marks. `richProblems(text)` lists marks
-left open and notation typed raw; specs use it to keep text clean.
-`CitationTag` has a `quiet` form: small plain text that follows a sentence
-instead of a pill.
+left open and notation typed raw (with `{ code: true }`, for preformatted
+text, only sub- and superscripts); specs use it to keep text clean.
+`exponentMarkup(text)` turns the plain-text exponents of older strings
+(`b^(d/2)`, `b^⌈d/2⌉`) into the markup. Marks nested more than eight deep are
+read as text. `CitationTag` has a `quiet` form (small plain text that follows
+a sentence instead of a pill) and a `slideOnly` form ("slide 12", with the
+deck title kept for screen readers) for cards whose deck is named once.
 
 ### 5.5 Game trees (`$lib/components/games/`)
 
@@ -2496,24 +2500,35 @@ visible, and everything else sits in a `Fold`.
 - `ReviewPage.svelte` (generic over the item type): props `title`, `lede`,
   `sections`, `groups`, `groupsLabel`, `storageKey`, `questionsLabel`, and
   snippets `intro`, `extra(item)`, `practice(item)` plus
-  `practiceTitle(item)`. It renders the progress per part, "Next unchecked
-  topic", "Hide checked topics", "Show all details" (opens every fold that
-  follows it), "Clear check marks" (confirmed with "Clear" or "Keep"), the
-  topic navigation (side column on wide screens, a disclosure on narrow
-  ones), and a `TopicCard` per item.
-- `TopicCard.svelte`, top to bottom: heading and check-off box; the key
-  points; folds for "More detail" and the page's extra content; "In the
-  tools" links (dropped when `toolLink` returns `null`); folds for the
-  questions (each answer in a `Disclosure`) and the practice drill. Prose is
-  capped at 68 characters a line; citations use the quiet form.
+  `practiceTitle(item)`. It renders the overall progress with the progress
+  per part in a disclosure, "Next unchecked topic", "Hide checked topics",
+  "Show all details" (opens every fold that follows it), "Clear check marks"
+  (confirmed with "Clear" or "Keep"), the topic navigation (side column on
+  wide screens, a disclosure on narrow ones), and a `TopicCard` per item.
+  Checking a topic off moves focus to the next card's heading (or to the
+  section's "all done" line). On reload or back/forward it scrolls back to
+  the card that was at the top (`sessionStorage`, `<key>:anchor`), since
+  folds opened from the stored settings change the page height.
+- `TopicCard.svelte`, top to bottom: heading, the sheet's wording, the
+  card's main lecture deck, and the check-off box; the key points; folds for
+  "More detail" and the page's extra content; "In the tools" links (dropped
+  when `toolLink` returns `null`); folds for the questions (each answer in a
+  `Disclosure`, rendered when opened) and the practice drill. Prose is capped
+  at 68 characters a line; citations use the quiet form, and the slide-only
+  form when they cite the card's main deck. `citations.ts` (pure, tested)
+  picks that deck (`mainDeck`, `cardDeck`) and the one citation a whole
+  table shares (`sharedCitation`), which the table then shows once.
 - `Fold.svelte`: a row with a label and, at its end, a count or kind ("8
   terms", "table", "pseudocode"). Text content is rendered while the fold is
   closed, so find-in-page reaches it; the practice fold renders when first
   opened and does not follow "Show all details". The page's setting reaches
   the folds through context (`setReviewView`).
 - `TermList`, `ReviewTable`, `CodeBlock`: glossaries, comparison tables
-  (rows become blocks on narrow screens), and preformatted text; `CodeBlock`
-  with `scripts` reads sub- and superscripts only.
+  (rows become blocks when the table's own width is under 720px, a container
+  query), and preformatted text (scroll shadows mark hidden overflow);
+  `CodeBlock` with `scripts` reads sub- and superscripts only. The midterm's
+  extra content (environment types, strategy tables, glossary, Lisp forms)
+  sits in folds the same way.
 - `checklist.ts` (pure, tested) reads and writes `{ v: 1, checked,
 hideChecked, showDetails }`, ignoring unknown ids (`showDetails` is absent
   in older data and reads as false); `checklist.svelte.ts` (`Checklist`)
@@ -2525,8 +2540,10 @@ hideChecked, showDetails }`, ignoring unknown ids (`showDetails` is absent
   characters and at most 190 characters long (section mean at most 150); at
   most 8 details of at most 230; answers at most 280; glossary meanings at
   most 190; table cells at most 150; a heading of at most 34; bold only for
-  leads; no raw `_` or `^`. A table's `caption` and a worked example's
-  `label` are short names; remarks on sources go in their `note`.
+  leads; no raw `_` or `^`; section and topic titles in plain text. A
+  table's `caption` and a worked example's `label` are short names; remarks
+  on sources go in their `note`. Drill titles are plain text and their
+  descriptions pass `richProblems` (`final/practice/index.spec.ts`).
 - Drills grade answers with the engines (feedback in an `aria-live` callout)
   and keep no URL state. All but the midterm's `PropertiesQuiz` (one fixed
   strategy table; "Show answers" fills it in) draw a problem from a seed
@@ -2557,7 +2574,8 @@ hideChecked, showDetails }`, ignoring unknown ids (`showDetails` is absent
 - Browser storage: the only data the site stores is the theme
   (`cmsc450-theme`) and the review checklists (`cmsc450-midterm-checklist`,
   `cmsc450-final-checklist`, each `{ v: 1, checked, hideChecked,
-showDetails }`). All are
+showDetails }`), plus, for the current tab only (`sessionStorage`), the
+  card at the top of each review page (`<checklist key>:anchor`). All are
   read in `onMount` (the theme also by the inline script in `app.html`, before
   first paint) and wrapped in `try`/`catch`; missing or corrupt data
   reads as the default.

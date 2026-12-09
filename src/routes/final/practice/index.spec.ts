@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { plainText, richProblems } from '$lib/components/ui/rich-text';
 import { DRILL_IDS, DRILL_LIST, DRILLS, practiceTitle, type DrillId } from '.';
 
 describe('DRILLS', () => {
@@ -18,6 +19,14 @@ describe('DRILLS', () => {
 		}
 		// Compiling 17 drill components takes seconds on a busy machine.
 	}, 30_000);
+
+	it('writes titles in plain text and descriptions in the markup', () => {
+		for (const d of DRILL_LIST) {
+			for (const name of [d.title, d.short])
+				if (name) expect(plainText(name), `${d.id}: “${name}”`).toBe(name);
+			expect(richProblems(d.description), `${d.id}: “${d.description}”`).toEqual([]);
+		}
+	});
 
 	it('titles one drill by its own title and several drills by their short names', () => {
 		expect(practiceTitle(['bayes-rule'])).toBe(DRILLS['bayes-rule'].title);
