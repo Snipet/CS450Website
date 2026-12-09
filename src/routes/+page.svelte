@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import CourseMap from '$lib/components/layout/CourseMap.svelte';
 	import CitationTag from '$lib/components/ui/CitationTag.svelte';
+	import RichText from '$lib/components/ui/RichText.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import { site, toolHref } from '$lib/site';
 	import { topics, toolsForTopic } from '$lib/tools/registry';
@@ -41,7 +42,7 @@
 								{tool.title}
 								<Icon name="arrow-right" size={18} class="card-arrow" />
 							</span>
-							<span class="card-summary">{tool.summary}</span>
+							<span class="card-summary"><RichText text={tool.summary} /></span>
 							{#if tool.cites.length}
 								<span class="card-cites">
 									{#each tool.cites as cite, i (i)}<CitationTag {cite} />{/each}

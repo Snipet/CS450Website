@@ -2247,9 +2247,11 @@ tools and drills import only `$lib/theory/clustering`. `text.ts` imports the
 
 Every tool page renders inside `ToolPage` (`$lib/components/ui/ToolPage.svelte`,
 props `tool`, `actions?` snippet next to "Copy link", `shareable?`) with its
-`ToolMeta` from `$lib/tools/catalog/<slug>`, and keeps its user-editable state
-in the URL hash through `$lib/url-state` so the "Copy link" button reproduces
-the exact view:
+`ToolMeta` from `$lib/tools/catalog/<slug>` (its `summary` may use the inline
+markup of §5.4; the meta description gets `plainText`, and
+`tools/registry.spec.ts` checks every summary), and keeps its user-editable
+state in the URL hash through `$lib/url-state` so the "Copy link" button
+reproduces the exact view:
 
 ```ts
 let state = $state({ graph: '…', strategy: 'astar' }); // JSON-serializable
