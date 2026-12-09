@@ -42,7 +42,8 @@
 		position: sticky;
 		top: 0;
 		z-index: 50;
-		background: color-mix(in srgb, var(--bg) 88%, transparent);
+		/* Nearly opaque: text scrolling under the header must not show through. */
+		background: color-mix(in srgb, var(--bg) 97%, transparent);
 		backdrop-filter: saturate(1.4) blur(10px);
 		-webkit-backdrop-filter: saturate(1.4) blur(10px);
 		border-bottom: 1px solid var(--border);

@@ -9,6 +9,7 @@
 		NumberField,
 		Panel,
 		PresetMenu,
+		RichText,
 		SegmentedControl,
 		Select,
 		StepControls,
@@ -17,6 +18,7 @@
 		TextField,
 		Toggle,
 		ToolPage,
+		plainText,
 		stepperKeys,
 		type Preset
 	} from '$lib/components/ui';
@@ -33,6 +35,7 @@
 	import { NOTES, QUESTIONS } from '$lib/tools/evaluation/content';
 	import {
 		acc,
+		comboText,
 		cycleStepCount,
 		cvStepCount,
 		describeCvStep,
@@ -54,6 +57,7 @@
 	import {
 		dataPool,
 		holdoutBySeed,
+		hyperMark,
 		hyperName,
 		matrixAt,
 		runCv,
@@ -220,6 +224,12 @@
 
 	const presetId = $derived(matchPreset(scenario)?.id ?? null);
 	const preset = $derived(presetId ? presetById(presetId) : null);
+	// The menu lists plain text: its labels and descriptions hold no markup.
+	const menuPresets = EVALUATION_PRESETS.map((p) => ({
+		...p,
+		label: plainText(p.label),
+		description: p.description && plainText(p.description)
+	}));
 
 	function load(s: EvaluationState) {
 		for (const st of steppers) st.pause();
@@ -366,6 +376,8 @@
 		return { train: false, validation: false, test: true };
 	});
 	const binaryTerms = $derived(shownClasses.length === 2);
+	/** The hyperparameter the cycle varies, in the inline markup. */
+	const hyper = $derived(hyperMark(hyperName(model)));
 	const depthLink = toolLink('overfitting', { preset: 'tree-depth' });
 	const mammalLink = toolLink('overfitting', { preset: 'mammals-test' });
 </script>
@@ -480,7 +492,7 @@
 <ToolPage {tool}>
 	{#snippet actions()}
 		<PresetMenu
-			presets={EVALUATION_PRESETS}
+			presets={menuPresets}
 			selected={presetId}
 			onselect={loadPreset}
 			align="end"
@@ -497,7 +509,10 @@
 			{#snippet children(id)}
 				{#if preset && preset.value.tab === id}
 					<div class="preset-note">
-						<p><strong>{preset.label}.</strong> {preset.description}</p>
+						<p>
+							<strong><RichText text={preset.label} />.</strong>
+							<RichText text={preset.description ?? ''} />
+						</p>
 						{#if preset.cite}<CitationTag cite={preset.cite} />{/if}
 					</div>
 				{/if}
@@ -506,7 +521,7 @@
 					<div class="stack" tabindex="-1" {@attach stepperKeys(cycleStepper)}>
 						<div class="step-bar">
 							<StepControls stepper={cycleStepper} ariaLabel="Experimentation cycle steps">
-								{#snippet label(i)}{describeCycleStep(cycle, model, i)}{/snippet}
+								{#snippet label(i)}<RichText text={describeCycleStep(cycle, model, i)} />{/snippet}
 							</StepControls>
 						</div>
 						<div class="views">
@@ -527,7 +542,7 @@
 										<table class="data">
 											<thead>
 												<tr>
-													<th scope="col">{hyperName(model)}</th>
+													<th scope="col"><RichText text={hyper} /></th>
 													<th scope="col" class="num">Training</th>
 													<th scope="col" class="num">Validation</th>
 												</tr>
@@ -554,11 +569,12 @@
 									{#if cycleStep >= cycle.candidates.length + 2 && cycle.candidates.length && !cycle.test.total}
 										<p class="hint">
 											The test set is empty (a test share of 0%): give it a share to evaluate the
-											chosen {hyperName(model)} once.
+											chosen <RichText text={hyper} /> once.
 										</p>
 									{:else if cycleStep >= cycle.candidates.length + 2 && cycle.candidates.length}
 										<p class="result">
-											Test accuracy of {hyperName(model)} = {cycle.candidates[cycle.best].value}:
+											Test accuracy of <RichText text={hyper} /> = {cycle.candidates[cycle.best]
+												.value}:
 											<strong>{acc(cycle.test.accuracy)}</strong>
 											({cycle.test.correct} of {cycle.test.total}); error rate {acc(
 												(cycle.test.total - cycle.test.correct) / cycle.test.total
@@ -611,7 +627,7 @@
 									<thead>
 										<tr>
 											<th scope="col">Split seed</th>
-											<th scope="col">Chosen {hyperName(model)}</th>
+											<th scope="col">Chosen <RichText text={hyper} /></th>
 											<th scope="col" class="num">Its validation accuracy</th>
 										</tr>
 									</thead>
@@ -721,7 +737,8 @@
 							<p class="links">
 								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- toolLink resolves the path -->
 								<a href={depthLink}
-									><Icon name="arrow-right" size={14} /> Training and validation error at every max_depth
+									><Icon name="arrow-right" size={14} /> Training and validation error at every
+									<code>max_depth</code>
 									(Overfitting and underfitting)</a
 								>
 							</p>
@@ -731,11 +748,9 @@
 					<div class="stack" tabindex="-1" {@attach stepperKeys(gridStepper)}>
 						<div class="step-bar">
 							<StepControls stepper={gridStepper} ariaLabel="Grid search steps">
-								{#snippet label(i)}{describeGridStep(
-										grid,
-										i,
-										gridSource === 'slide' ? 5 : folds
-									)}{/snippet}
+								{#snippet label(i)}<RichText
+										text={describeGridStep(grid, i, gridSource === 'slide' ? 5 : folds)}
+									/>{/snippet}
 							</StepControls>
 						</div>
 						<div class="views">
@@ -764,9 +779,7 @@
 									/>
 									{#if gridStep >= grid.cells.length && grid.cells.length}
 										<p class="result">
-											Best: {grid.axes
-												.map((a, j) => `${a.name} = ${grid.cells[grid.best].values[j]}`)
-												.join(', ')}
+											Best: <RichText text={comboText(grid, grid.cells[grid.best].values)} />
 											({formatNumber(grid.cells[grid.best].score, grid.test ? 3 : 2)}).
 											{#if grid.test && !grid.test.total}
 												The test set is empty (a test share of 0%): nothing to score once.
@@ -827,16 +840,17 @@
 											/>
 										</div>
 										<p class="hint">
-											Whole numbers separated by commas: at most 8 max_depth values and 4
-											min_samples_leaf values.
+											Whole numbers separated by commas: at most 8 <code>max_depth</code> values and
+											4
+											<code>min_samples_leaf</code> values.
 										</p>
 									</Panel>
 									{@render dataPanel(true)}
 								{:else}
 									<Panel title="The slide’s grid">
 										<p class="hint">
-											Rows max_depth 2, 4, 8; columns min_samples_leaf 1, 5, 10; 5-fold CV accuracy.
-											The slide marks these as example numbers.
+											Rows <code>max_depth</code> 2, 4, 8; columns <code>min_samples_leaf</code> 1, 5,
+											10; 5-fold CV accuracy. The slide marks these as example numbers.
 										</p>
 									</Panel>
 								{/if}
@@ -972,13 +986,13 @@
 								<h3 id="note-{note.id}">{note.title}</h3>
 								<CitationTag cite={note.cite} />
 								<ul>
-									{#each note.points as point, i (i)}<li>{point}</li>{/each}
+									{#each note.points as point, i (i)}<li><RichText text={point} /></li>{/each}
 								</ul>
 								{#if note.preset}
 									{@const p = note.preset}
 									<Button size="sm" variant="ghost" onclick={() => openPreset(p.id)}>
 										{#snippet icon()}<Icon name="play" />{/snippet}
-										Load “{p.label}”
+										Load “<RichText text={p.label} />”
 									</Button>
 								{/if}
 							</section>
@@ -992,15 +1006,15 @@
 			<div class="questions">
 				{#each QUESTIONS as q (q.id)}
 					<div class="question">
-						<p class="q">{q.question}</p>
+						<p class="q"><RichText text={q.question} /></p>
 						<CitationTag cite={q.cite} />
 						<Disclosure openSummary="Hide answer">
-							<p>{q.answer}</p>
+							<p><RichText text={q.answer} /></p>
 							{#if q.preset}
 								{@const p = q.preset}
 								<Button size="sm" onclick={() => openPreset(p.id)}>
 									{#snippet icon()}<Icon name="play" />{/snippet}
-									Load “{p.label}”
+									Load “<RichText text={p.label} />”
 								</Button>
 							{/if}
 						</Disclosure>

@@ -6,6 +6,7 @@ with its column name.
 -->
 <script lang="ts">
 	import CitationTag from '$lib/components/ui/CitationTag.svelte';
+	import RichText from '$lib/components/ui/RichText.svelte';
 	import type { TableRow } from './types';
 
 	interface Props {
@@ -25,17 +26,19 @@ with its column name.
 		{#if caption}<caption class="visually-hidden">{caption}</caption>{/if}
 		<thead>
 			<tr>
-				{#each columns as c (c)}<th scope="col">{c}</th>{/each}
+				{#each columns as c (c)}<th scope="col"><RichText text={c} /></th>{/each}
 			</tr>
 		</thead>
 		<tbody>
 			{#each rows as row, r (r)}
 				<tr>
-					<th scope="row">{row.cells[0]}</th>
+					<th scope="row"><RichText text={row.cells[0]} /></th>
 					{#each row.cells.slice(1) as cell, i (i)}
 						<td>
-							<span class="cell-label">{columns[i + 1]}:</span>{cell}
-							{#if row.cite && i === row.cells.length - 2}<CitationTag cite={row.cite} />{/if}
+							<span class="cell-label"><RichText text={columns[i + 1]} />:</span><RichText
+								text={cell}
+							/>
+							{#if row.cite && i === row.cells.length - 2}<CitationTag cite={row.cite} quiet />{/if}
 						</td>
 					{/each}
 				</tr>

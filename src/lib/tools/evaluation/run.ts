@@ -85,6 +85,9 @@ export function score(
 /** The hyperparameter the cycle and the one-row grid vary: max_depth or k. */
 export const hyperName = (model: ModelKind): string => (model === 'tree' ? 'max_depth' : 'k');
 
+/** A hyperparameter's name in the inline markup (rich-text.ts): an identifier as code, k as it is. */
+export const hyperMark = (name: string): string => (name === 'k' ? name : `\`${name}\``);
+
 const withValue = (model: ModelKind, params: ModelParams, v: number): ModelParams =>
 	model === 'tree' ? { ...params, depth: v } : { ...params, neighbors: v };
 

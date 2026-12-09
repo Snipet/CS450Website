@@ -1,9 +1,17 @@
 /**
  * One sentence per step of the evaluation tool's traces: the experimentation
  * cycle, k-fold cross-validation, grid search, and tallying a confusion matrix.
+ * The sentences use the inline markup (rich-text.ts) for hyperparameter names.
  */
 import { formatNumber, type CrossValidation, type RecordSet } from '$lib/theory/learning';
-import { hyperName, type CycleRun, type GridRun, type MatrixRun, type ModelKind } from './run';
+import {
+	hyperMark,
+	hyperName,
+	type CycleRun,
+	type GridRun,
+	type MatrixRun,
+	type ModelKind
+} from './run';
 
 /**
  * Accuracies and error rates from counts, to 3 decimals: 33 of 40 shows as
@@ -23,7 +31,7 @@ export function describeCycleStep(
 ): string {
 	const m = run.candidates.length;
 	const n = run.split.train.length + run.split.validation.length + run.split.test.length;
-	const name = hyperName(model);
+	const name = hyperMark(hyperName(model));
 	if (i <= 0)
 		return `Split the ${n} examples${shuffled ? ' (shuffled)' : ''}: ${run.split.train.length} training, ${run.split.validation.length} validation, ${run.split.test.length} test.`;
 	if (i <= m) {
@@ -61,8 +69,9 @@ export function describeCvStep(cv: CrossValidation, i: number, shuffled = true):
 /** Steps of grid search: one per combination, then keep the best. */
 export const gridStepCount = (run: GridRun): number => run.cells.length + 1;
 
-const comboText = (run: GridRun, values: readonly number[]) =>
-	run.axes.map((a, j) => `${a.name} = ${values[j]}`).join(', ');
+/** "`max_depth` = 8, `min_samples_leaf` = 5": a combination, in the inline markup. */
+export const comboText = (run: GridRun, values: readonly number[]) =>
+	run.axes.map((a, j) => `${hyperMark(a.name)} = ${values[j]}`).join(', ');
 
 export function describeGridStep(run: GridRun, i: number, folds: number): string {
 	const c = run.cells.length;

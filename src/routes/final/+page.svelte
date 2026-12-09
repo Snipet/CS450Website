@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import ReviewPage from '$lib/components/review/ReviewPage.svelte';
+	import RichText from '$lib/components/ui/RichText.svelte';
 	import { pageTitle } from '$lib/site';
 	import FinalExtra from './FinalExtra.svelte';
 	import { DRILLS, practiceTitle } from './practice';
@@ -25,12 +26,13 @@
 
 <ReviewPage
 	title="Final review"
-	lede="The final review sheet’s topics in order. Each topic lists the facts from the lecture slides, links that open the tools on the slide examples, questions with answers, and practice problems graded by the same engines the tools use. Check off a topic when you are done with it; the check marks are saved in this browser."
+	lede="The final review sheet, topic by topic. Each card shows the key points from the slides. More detail, glossaries, tables, questions, and practice problems open when you ask for them. Check marks are saved in this browser."
 	sections={SHEET}
 	groups={POINT_GROUPS}
 	groupsLabel="Share of the exam (100 points)"
 	storageKey="cmsc450-final-checklist"
 	practiceTitle={titleOf}
+	questionsLabel="Questions"
 >
 	{#snippet intro()}
 		<section class="kinds" aria-labelledby="kinds-title">
@@ -54,7 +56,7 @@
 		{#each ids as id (id)}
 			{@const drill = DRILLS[id]}
 			{#if ids.length > 1}<h4 class="drill-title">{headingOf(drill.title)}</h4>{/if}
-			<p class="drill-what">{drill.description}</p>
+			<p class="drill-what"><RichText text={drill.description} /></p>
 			{#await drill.load()}
 				<p class="drill-what" role="status">Loading the problem…</p>
 			{:then { default: Drill }}

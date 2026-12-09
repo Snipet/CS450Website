@@ -293,7 +293,7 @@ export function gradeAttention(drill: AttentionDrill, answer: AttentionAnswer): 
 export function attentionFeedback(drill: AttentionDrill, g: AttentionGrade): FeedbackLine[] {
 	const n = drill.input.words.length;
 	return [
-		fieldsText(drill.scale ? 'Scores ÷ √d_k' : 'Scores', g.scores, n),
+		fieldsText(drill.scale ? 'Scores ÷ √dₖ' : 'Scores', g.scores, n),
 		fieldsText('Softmax weights', g.weights, n, { sumsToOne: true }),
 		fieldsText('Output vector', g.output, drill.result.output.length),
 		{ status: g.mask.status, text: `Causal mask: ${verdict(g.mask.status)}` }

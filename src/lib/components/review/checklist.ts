@@ -1,23 +1,28 @@
 /**
  * A review page's checklist as stored in this browser's localStorage: which
- * review items are checked off, and whether checked items are hidden.
- * Reading never throws: missing, corrupt, or old data reads as an empty
- * checklist, and ids that are not on the sheet are dropped.
+ * review items are checked off, whether checked items are hidden, and whether
+ * every card's details are shown. Reading never throws: missing, corrupt, or
+ * old data reads as an empty checklist, and ids that are not on the sheet are
+ * dropped.
  */
 
 export interface ChecklistData {
 	checked: Set<string>;
 	hideChecked: boolean;
+	/** Open every card's folded parts (more detail, glossary, table, questions). */
+	showDetails: boolean;
 }
 
 interface Stored {
 	v: 1;
 	checked: string[];
 	hideChecked: boolean;
+	/** Absent in data stored before the setting existed; reads as false. */
+	showDetails?: boolean;
 }
 
 export function emptyChecklist(): ChecklistData {
-	return { checked: new Set(), hideChecked: false };
+	return { checked: new Set(), hideChecked: false, showDetails: false };
 }
 
 /** Parses stored text, keeping only ids in `known`. */
@@ -38,7 +43,11 @@ export function readChecklist(
 	const checked = Array.isArray(v.checked)
 		? v.checked.filter((id): id is string => typeof id === 'string' && known.has(id))
 		: [];
-	return { checked: new Set(checked), hideChecked: v.hideChecked === true };
+	return {
+		checked: new Set(checked),
+		hideChecked: v.hideChecked === true,
+		showDetails: v.showDetails === true
+	};
 }
 
 /** The text to store, with checked ids in sheet order. */
@@ -46,7 +55,8 @@ export function writeChecklist(data: ChecklistData, order: readonly string[]): s
 	const stored: Stored = {
 		v: 1,
 		checked: order.filter((id) => data.checked.has(id)),
-		hideChecked: data.hideChecked
+		hideChecked: data.hideChecked,
+		showDetails: data.showDetails
 	};
 	return JSON.stringify(stored);
 }

@@ -21,7 +21,7 @@ export const DEFINITIONS: readonly Definition[] = [
 	{
 		id: 'variables',
 		term: 'Variables and domains',
-		text: 'A set of variables V₁, V₂, …, Vₙ; each variable Vᵢ has an associated domain D_Vᵢ of possible values.',
+		text: 'A set of variables V₁, V₂, …, Vₙ; each variable Vᵢ has an associated domain D_{V_{i}} of possible values.',
 		cite: { deck: 'csp-pm', slide: 2 }
 	},
 	{
@@ -81,7 +81,7 @@ export const DEFINITIONS: readonly Definition[] = [
 	{
 		id: 'generate-test',
 		term: 'Generate-and-test',
-		text: 'Generate the assignment space D = D_V₁ × D_V₂ × … × D_Vₙ and test each assignment with the constraints.',
+		text: 'Generate the assignment space D = D_{V_{1}} × D_{V_{2}} × … × D_{V_{n}} and test each assignment with the constraints.',
 		cite: { deck: 'csp-pm', slide: 4 }
 	},
 	{
@@ -121,7 +121,7 @@ export const QUESTIONS: readonly Question[] = [
 		question: 'Is the scheduling example domain consistent?',
 		cite: { deck: 'csp-pm', slide: [7, 8] },
 		answer:
-			'No: D_B = {1, 2, 3, 4} isn’t domain consistent as B = 3 violates the constraint B ≠ 3. (Likewise C = 2 violates C ≠ 2.) Removing those values gives the domains of the slide 10 network.',
+			'No: D_{B} = {1, 2, 3, 4} isn’t domain consistent as B = 3 violates the constraint B ≠ 3. (Likewise C = 2 violates C ≠ 2.) Removing those values gives the domains of the slide 10 network.',
 		preset: { id: 'scheduling', label: 'Scheduling activities' }
 	}
 ];

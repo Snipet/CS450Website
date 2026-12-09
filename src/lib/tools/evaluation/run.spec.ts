@@ -4,6 +4,7 @@ import { M1_RECORDS, M2_RECORDS } from './presets';
 import {
 	dataPool,
 	holdoutBySeed,
+	hyperMark,
 	hyperName,
 	matrixAt,
 	runCv,
@@ -41,6 +42,9 @@ describe('train and score', () => {
 	it('names the hyperparameter', () => {
 		expect(hyperName('tree')).toBe('max_depth');
 		expect(hyperName('knn')).toBe('k');
+		expect(hyperMark('max_depth')).toBe('`max_depth`');
+		expect(hyperMark('min_samples_leaf')).toBe('`min_samples_leaf`');
+		expect(hyperMark('k')).toBe('k');
 	});
 });
 

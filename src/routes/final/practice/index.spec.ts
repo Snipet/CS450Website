@@ -16,7 +16,8 @@ describe('DRILLS', () => {
 			expect(d.description.length, d.id).toBeGreaterThan(20);
 			expect(typeof (await d.load()).default, d.id).toBe('function');
 		}
-	});
+		// Compiling 17 drill components takes seconds on a busy machine.
+	}, 30_000);
 
 	it('titles one drill by its own title and several drills together', () => {
 		expect(practiceTitle(['bayes-rule'])).toBe(DRILLS['bayes-rule'].title);

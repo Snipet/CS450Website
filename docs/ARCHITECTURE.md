@@ -71,9 +71,9 @@ src/
                               graph-scene.ts, geometry.ts, legend.ts
       games/                  GameTree (§5.5) plus pure helpers: game-tree-scene.ts, summary.ts,
                               types.ts
-      review/                 review pages (§5.6): ReviewPage, TopicCard, TermList, ReviewTable,
-                              CodeBlock; types.ts (the sheet's shape), checklist.ts +
-                              checklist.svelte.ts (check-offs in localStorage)
+      review/                 review pages (§5.6): ReviewPage, TopicCard, Fold, TermList,
+                              ReviewTable, CodeBlock; types.ts (the sheet's shape), checklist.ts +
+                              checklist.svelte.ts (check-offs and view settings in localStorage)
     tools/
       types.ts                ToolMeta, Topic
       registry.ts             glob-imports catalog/*.ts: tools, topics, toolBySlug(), toolsForTopic()
@@ -92,11 +92,13 @@ src/
     midterm/                  midterm review: +page.svelte, sheet.ts (the review sheet's sections and
                               items: facts with citations, tool links, slide questions), practice/
                               (drill generators and graders on the engines), and the drill components
-    final/                    final review: +page.svelte, sheet.ts (as for the midterm, plus
-                              glossaries, tables and worked computations per item), FinalExtra.svelte,
-                              practice/<group>/ (each topic group's drills: generator + grader
-                              modules with specs, components, index.ts with their metadata) and
-                              practice/index.ts (DRILLS by id)
+    final/                    final review: +page.svelte, sheet.ts (point groups; assembles the
+                              sheet), sheet-types.ts, sections/<id>.ts (one section each: key
+                              points, details, glossaries, tables, worked examples, questions,
+                              tool links) with readability.spec.ts (the reading budget, §5.6),
+                              FinalExtra.svelte, practice/<group>/ (each topic group's drills:
+                              generator + grader modules with specs, components, index.ts with
+                              their metadata) and practice/index.ts (DRILLS by id)
     <slug>/+page.svelte       one route per tool
 static/                       _headers (Cloudflare Pages response headers), robots.txt
 docs/                         ARCHITECTURE.md (this file), DEPLOYMENT.md
@@ -2431,6 +2433,20 @@ citations), `CitationTag`, `CopyLinkButton`, `ToolPage`, `Disclosure`
 `--tok-0…5`. `index.ts` exports the components, the stepper, the tone
 helpers and the shared types (`Preset`, `Tone`, `HighlightToken`, `Size`).
 
+`RichText` renders prose that carries the inline markup of `rich-text.ts`, so
+text in `.ts` modules stays plain strings: `**bold**`, `` `code` ``
+(identifiers such as `max_depth`, and formulas), `X_{ij}` subscripts and
+`e^{z}` superscripts. Marks nest only inward (bold may hold code, code may
+hold sub- and superscripts, those may hold each other). A bare `_` or `^` is
+shown as typed, so notation is never written raw in text that reaches the
+page: use the markup, Unicode sub- and superscripts where every character
+exists (`xᵢ`, `bᵈ`), or `<sub>`/`<sup>` in a template. Where markup cannot go
+(attributes, `<option>` labels, SVG text) use Unicode, words, or
+`plainText(text)`, which drops the marks. `richProblems(text)` lists marks
+left open and notation typed raw; specs use it to keep text clean.
+`CitationTag` has a `quiet` form: small plain text that follows a sentence
+instead of a pill.
+
 ### 5.5 Game trees (`$lib/components/games/`)
 
 - `GameTree.svelte` draws a `GameTree` per §3.9 from a per-step
@@ -2447,31 +2463,56 @@ helpers and the shared types (`Preset`, `Tone`, `HighlightToken`, `Size`).
 ### 5.6 Review pages (`$lib/components/review/`)
 
 The midterm and final review pages share one page component; each page
-supplies its sheet, its `<svelte:head>`, and snippets.
+supplies its sheet, its `<svelte:head>`, and snippets. A card shows little
+and opens on request: the key points and the links into the tools are always
+visible, and everything else sits in a `Fold`.
 
 - `types.ts`: a sheet is `ReviewSection<I>[]` (`id`, `number`, `title`,
   `items`); an item (`ReviewItem<P, E>`) has `id` (also the checklist key and
-  element id), `letter`, `title`, optional `short` (side navigation),
-  `facts: Fact[]` (text + optional citation), optional `extra: E` (the page
-  renders it), `examples: ToolExample[]` (`{ slug, state, label, note? }`,
-  typed by `LinkStates`), `questions?: SlideQuestion[]` (question, answer,
-  citation), `practice?: P`, and `note?`. `PointGroup` (`label`, `weight` as
-  the sheet gives it, `sections`) groups sections into parts of the exam;
-  `TableRow`/`Term` serve `ReviewTable`/`TermList`.
+  element id), `letter`, `title` (the sheet's own wording), optional `short`
+  (the card's heading and the navigation entry; the title is then shown under
+  it in small type), `facts: Fact[]` (the key points: text + optional
+  citation), `details?: Fact[]` (examples, numbers, secondary points),
+  optional `extra: E` (the page renders it), `examples: ToolExample[]`
+  (`{ slug, state, label, note? }`, typed by `LinkStates`),
+  `questions?: SlideQuestion[]` (question, answer, citation), `practice?: P`,
+  and `note?`. `PointGroup` (`label`, `weight` as the sheet gives it,
+  `sections`) groups sections into parts of the exam; `TableRow`/`Term` serve
+  `ReviewTable`/`TermList`. All of this text may use the inline markup (§5.4).
 - `ReviewPage.svelte` (generic over the item type): props `title`, `lede`,
-  `sections`, `groups`, `groupsLabel`, `storageKey`, and snippets `intro`,
-  `extra(item)`, `practice(item)` plus `practiceTitle(item)`. It renders the
-  progress per part, "Next unchecked topic", "Hide checked topics",
-  "Clear check marks" (confirmed with "Clear" or "Keep"),
-  the topic navigation (side column on wide screens, a disclosure on narrow
+  `sections`, `groups`, `groupsLabel`, `storageKey`, `questionsLabel`, and
+  snippets `intro`, `extra(item)`, `practice(item)` plus
+  `practiceTitle(item)`. It renders the progress per part, "Next unchecked
+  topic", "Hide checked topics", "Show all details" (opens every fold that
+  follows it), "Clear check marks" (confirmed with "Clear" or "Keep"), the
+  topic navigation (side column on wide screens, a disclosure on narrow
   ones), and a `TopicCard` per item.
-- `TopicCard.svelte`: the item's facts, extra content, "In the tools" links
-  (dropped when `toolLink` returns `null`), questions with answers in
-  `Disclosure`s, and the practice disclosure (rendered when first opened).
+- `TopicCard.svelte`, top to bottom: heading and check-off box; the key
+  points; folds for "More detail" and the page's extra content; "In the
+  tools" links (dropped when `toolLink` returns `null`); folds for the
+  questions (each answer in a `Disclosure`) and the practice drill. Prose is
+  capped at 68 characters a line; citations use the quiet form.
+- `Fold.svelte`: a row with a label and, at its end, a count or kind ("8
+  terms", "table", "pseudocode"). Text content is rendered while the fold is
+  closed, so find-in-page reaches it; the practice fold renders when first
+  opened and does not follow "Show all details". The page's setting reaches
+  the folds through context (`setReviewView`).
+- `TermList`, `ReviewTable`, `CodeBlock`: glossaries, comparison tables
+  (rows become blocks on narrow screens), and preformatted text; `CodeBlock`
+  with `scripts` reads sub- and superscripts only.
 - `checklist.ts` (pure, tested) reads and writes `{ v: 1, checked,
-hideChecked }`, ignoring unknown ids; `checklist.svelte.ts` (`Checklist`)
+hideChecked, showDetails }`, ignoring unknown ids (`showDetails` is absent
+  in older data and reads as false); `checklist.svelte.ts` (`Checklist`)
   keeps it in `localStorage` under the page's key and follows `storage`
   events from other tabs.
+- The final sheet keeps a reading budget, checked per section by
+  `final/sections/readability.spec.ts` (`LIMITS`; lengths without markup):
+  2–6 key points per item, each opening with a bold lead of at most 40
+  characters and at most 190 characters long (section mean at most 150); at
+  most 8 details of at most 230; answers at most 280; glossary meanings at
+  most 190; table cells at most 150; a heading of at most 34; bold only for
+  leads; no raw `_` or `^`. A table's `caption` and a worked example's
+  `label` are short names; remarks on sources go in their `note`.
 - Drills grade answers with the engines (feedback in an `aria-live` callout)
   and keep no URL state. All but the midterm's `PropertiesQuiz` (one fixed
   strategy table; "Show answers" fills it in) draw a problem from a seed
@@ -2501,7 +2542,8 @@ hideChecked }`, ignoring unknown ids; `checklist.svelte.ts` (`Checklist`)
   `onMount`/`$effect`).
 - Browser storage: the only data the site stores is the theme
   (`cmsc450-theme`) and the review checklists (`cmsc450-midterm-checklist`,
-  `cmsc450-final-checklist`, each `{ v: 1, checked, hideChecked }`). All are
+  `cmsc450-final-checklist`, each `{ v: 1, checked, hideChecked,
+showDetails }`). All are
   read in `onMount` (the theme also by the inline script in `app.html`, before
   first paint) and wrapped in `try`/`catch`; missing or corrupt data
   reads as the default.

@@ -2,18 +2,21 @@
 @component
 A review page: the sheet's sections and items as topic cards, progress per
 exam part, a checklist saved in localStorage under `storageKey`, "Next
-unchecked topic", "Hide checked topics", and the topic navigation. The page
-supplies its sheet, its extra content and practice drills (snippets), and
-its own `<svelte:head>`.
+unchecked topic", "Hide checked topics", "Show all details" (opens every
+card's folded parts), and the topic navigation. The page supplies its sheet,
+its extra content and practice drills (snippets), and its own
+`<svelte:head>`.
 -->
 <script lang="ts" generics="I extends ReviewItem">
 	import { onMount, tick, type Snippet } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Callout from '$lib/components/ui/Callout.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import Toggle from '$lib/components/ui/Toggle.svelte';
 	import { nextUnchecked, percent, progressOf } from './checklist';
 	import { Checklist } from './checklist.svelte';
+	import { setReviewView } from './Fold.svelte';
 	import TopicCard from './TopicCard.svelte';
 	import type { PointGroup, ReviewItem, ReviewSection } from './types';
 
@@ -31,6 +34,8 @@ its own `<svelte:head>`.
 		extra?: Snippet<[I]>;
 		practice?: Snippet<[I]>;
 		practiceTitle?: (item: I) => string;
+		/** Label of each card's questions fold. */
+		questionsLabel?: string;
 	}
 
 	let {
@@ -43,7 +48,8 @@ its own `<svelte:head>`.
 		intro,
 		extra,
 		practice,
-		practiceTitle
+		practiceTitle,
+		questionsLabel
 	}: Props = $props();
 
 	// The sheet is fixed for the page's lifetime.
@@ -52,6 +58,12 @@ its own `<svelte:head>`.
 	// svelte-ignore state_referenced_locally
 	const checklist = new Checklist(order, storageKey);
 	onMount(() => checklist.load());
+	// Every fold on the page opens and closes with this setting.
+	setReviewView({
+		get showDetails() {
+			return checklist.showDetails;
+		}
+	});
 
 	const sectionIds = (id: string) =>
 		sections.find((s) => s.id === id)?.items.map((i) => i.id) ?? [];
@@ -86,6 +98,44 @@ its own `<svelte:head>`.
 	}
 
 	const visible = (id: string) => !(checklist.hideChecked && checklist.has(id));
+
+	/** The topic at the top of the window, marked in the topic list. */
+	let current = $state<string | null>(null);
+	let sideNav = $state<HTMLElement | null>(null);
+
+	// Watch the cards that are on the page (checked ones may be hidden).
+	$effect(() => {
+		const shown = order.filter((id) => visible(id));
+		const inView = new SvelteSet<string>();
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const e of entries) {
+					if (e.isIntersecting) inView.add(e.target.id);
+					else inView.delete(e.target.id);
+				}
+				current = shown.find((id) => inView.has(id)) ?? current;
+			},
+			// A band under the header: the card crossing it is the one being read. A jump
+			// lands a card 72px down (the page's scroll padding), inside the band.
+			{ rootMargin: '-100px 0px -60% 0px' }
+		);
+		for (const id of shown) {
+			const card = document.getElementById(id);
+			if (card) observer.observe(card);
+		}
+		return () => observer.disconnect();
+	});
+
+	// Keep the marked entry in view inside the side list, without moving the page.
+	$effect(() => {
+		if (!current || !sideNav) return;
+		const link = sideNav.querySelector<HTMLElement>(`a[href="#${current}"]`);
+		if (!link) return;
+		const top = link.offsetTop;
+		const bottom = top + link.offsetHeight;
+		if (top < sideNav.scrollTop + 32 || bottom > sideNav.scrollTop + sideNav.clientHeight - 32)
+			sideNav.scrollTop = top - sideNav.clientHeight / 2;
+	});
 </script>
 
 {#snippet meter(done: number, total: number, label: string)}
@@ -118,7 +168,11 @@ its own `<svelte:head>`.
 				<ol class="toc-items">
 					{#each section.items as item (item.id)}
 						<li>
-							<a href="#{item.id}" class={{ done: checklist.has(item.id) }}>
+							<a
+								href="#{item.id}"
+								class={{ done: checklist.has(item.id), here: current === item.id }}
+								aria-current={current === item.id ? 'location' : undefined}
+							>
 								<span class="toc-dot" aria-hidden="true">
 									{#if checklist.has(item.id)}<Icon name="check" size={11} />{/if}
 								</span>
@@ -174,6 +228,11 @@ its own `<svelte:head>`.
 				checked={checklist.hideChecked}
 				onchange={(v) => checklist.setHideChecked(v)}
 			/>
+			<Toggle
+				label="Show all details"
+				checked={checklist.showDetails}
+				onchange={(v) => checklist.setShowDetails(v)}
+			/>
 			{#if confirmClear}
 				<span class="confirm" role="group" aria-label="Clear every check mark?">
 					<span>Clear all {overall.done} check marks?</span>
@@ -214,7 +273,7 @@ its own `<svelte:head>`.
 
 	<div class="layout">
 		<aside class="toc-side">
-			<nav aria-label="Topics">
+			<nav aria-label="Topics" bind:this={sideNav}>
 				<p class="toc-title">Topics</p>
 				{@render toc()}
 			</nav>
@@ -240,6 +299,7 @@ its own `<svelte:head>`.
 							{extra}
 							{practice}
 							{practiceTitle}
+							{questionsLabel}
 						/>
 					{/each}
 					{#if !shown.length}
@@ -430,6 +490,7 @@ its own `<svelte:head>`.
 	.toc-text {
 		flex: 1;
 		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 	.toc-count {
 		color: var(--text-3);
@@ -453,6 +514,11 @@ its own `<svelte:head>`.
 	}
 	.toc-items a.done {
 		color: var(--text-3);
+	}
+	.toc-items a.here {
+		background: var(--accent-soft);
+		color: var(--text);
+		font-weight: 500;
 	}
 	.toc-items a.done .toc-dot {
 		border-color: var(--accept);
@@ -479,7 +545,6 @@ its own `<svelte:head>`.
 		gap: var(--space-1) var(--space-3);
 		padding-bottom: var(--space-2);
 		border-bottom: 1px solid var(--border);
-		scroll-margin-top: calc(56px + var(--space-4));
 	}
 	.section-head h2 {
 		margin: 0;
@@ -494,9 +559,6 @@ its own `<svelte:head>`.
 		margin-left: auto;
 		color: var(--text-3);
 		font-size: var(--text-sm);
-	}
-	.content :global(.topic) {
-		scroll-margin-top: calc(56px + var(--space-4));
 	}
 	.all-done {
 		display: flex;
@@ -518,7 +580,12 @@ its own `<svelte:head>`.
 			position: sticky;
 			top: calc(56px + var(--space-5));
 			max-height: calc(100vh - 56px - var(--space-6));
+			/* Room for the scrollbar, so it never covers the counts. */
+			padding-right: var(--space-3);
+			overflow-x: hidden;
 			overflow-y: auto;
+			scrollbar-gutter: stable;
+			scrollbar-width: thin;
 		}
 		.toc-mobile {
 			display: none;

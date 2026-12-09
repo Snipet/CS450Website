@@ -8,6 +8,7 @@ weights (its output for each input, and whether it computes AND, OR, or
 neither). "Show answer" works out every part and links to the neuron tool.
 -->
 <script lang="ts">
+	import RichText from '$lib/components/ui/RichText.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Callout from '$lib/components/ui/Callout.svelte';
 	import CitationTag from '$lib/components/ui/CitationTag.svelte';
@@ -84,7 +85,7 @@ neither). "Show answer" works out every part and links to the neuron tool.
 		out.activation === 'sgn'
 			? 'sgn gives +1 if the total is above 0, else −1, so a total of exactly 0 gives −1.'
 			: out.activation === 'sigmoid'
-				? 'sigmoid(z) = 1 / (1 + e^−z); write the output with two decimals.'
+				? 'sigmoid(z) = 1 / (1 + e^{−z}); write the output with two decimals.'
 				: 'ReLU(z) = max(0, z).'
 	);
 
@@ -190,7 +191,7 @@ neither). "Show answer" works out every part and links to the neuron tool.
 				output?
 			</p>
 			<p class="rules">
-				{rule}
+				<RichText text={rule} />
 				{out.activation === 'sgn'
 					? 'The total counts within 0.005 of the exact value.'
 					: 'Each answer counts within 0.005 of the exact value.'}

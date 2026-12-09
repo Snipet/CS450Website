@@ -120,9 +120,9 @@ export const EVALUATION_PRESETS: readonly Preset<EvaluationScenario>[] = [
 	{
 		id: 'cycle-tree',
 		group: CYCLE,
-		label: 'Tune max_depth on a validation set',
+		label: 'Tune `max_depth` on a validation set',
 		description:
-			'Learn a tree on the training set for each max_depth, keep the depth with the best validation accuracy, then look at the test set once.',
+			'Learn a tree on the training set for each `max_depth`, keep the depth with the best validation accuracy, then look at the test set once.',
 		cite: { deck: 'ml-intro', slide: 24 },
 		value: scenario({ tab: 'cycle', model: 'tree' })
 	},
@@ -157,14 +157,14 @@ export const EVALUATION_PRESETS: readonly Preset<EvaluationScenario>[] = [
 		group: GRID,
 		label: 'Grid search (the slide’s example numbers)',
 		description:
-			'5-fold CV accuracy for max_depth 2, 4, 8 and min_samples_leaf 1, 5, 10: the best combination is max_depth = 8, min_samples_leaf = 5 (0.93).',
+			'5-fold CV accuracy for `max_depth` 2, 4, 8 and `min_samples_leaf` 1, 5, 10: the best combination is `max_depth` = 8, `min_samples_leaf` = 5 (0.93).',
 		cite: { deck: 'decision-trees', slide: 92 },
 		value: scenario({ tab: 'grid', gridSource: 'slide', depths: [2, 4, 8], leaves: [1, 5, 10] })
 	},
 	{
 		id: 'grid-tree',
 		group: GRID,
-		label: 'Grid search over max_depth and min_samples_leaf',
+		label: 'Grid search over `max_depth` and `min_samples_leaf`',
 		description:
 			'The same grid computed on generated data: every combination scored with 5-fold cross-validation, the best one scored once on the test set.',
 		cite: { deck: 'decision-trees', slide: 92 },

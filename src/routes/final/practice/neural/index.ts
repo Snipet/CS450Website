@@ -24,5 +24,5 @@ export const SOFTMAX_DRILL: DrillMeta = {
 	id: 'neural-softmax',
 	title: 'Practice: softmax, temperature and the loss',
 	description:
-		'Raw scores for three or four classes: e^z, the total and the softmax probabilities, the cross-entropy loss −ln p of the correct class, and the probabilities at a temperature T, sharper or flatter.'
+		'Raw scores for three or four classes: e^{z}, the total and the softmax probabilities, the cross-entropy loss −ln p of the correct class, and the probabilities at a temperature T, sharper or flatter.'
 };

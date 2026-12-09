@@ -11,6 +11,8 @@ import { readChecklist, writeChecklist, type ChecklistData } from './checklist';
 export class Checklist {
 	readonly checked = new SvelteSet<string>();
 	hideChecked = $state(false);
+	/** Open every card's folded parts. */
+	showDetails = $state(false);
 	/** Whether the stored checklist has been read. */
 	loaded = $state(false);
 	/** Whether changes reach localStorage. */
@@ -31,11 +33,16 @@ export class Checklist {
 		for (const id of [...this.checked]) if (!data.checked.has(id)) this.checked.delete(id);
 		for (const id of data.checked) this.checked.add(id);
 		this.hideChecked = data.hideChecked;
+		this.showDetails = data.showDetails;
 	}
 
 	#save() {
 		try {
-			const data = { checked: this.checked, hideChecked: this.hideChecked };
+			const data = {
+				checked: this.checked,
+				hideChecked: this.hideChecked,
+				showDetails: this.showDetails
+			};
 			localStorage.setItem(this.#key, writeChecklist(data, this.#order));
 			this.saved = true;
 		} catch {
@@ -72,6 +79,11 @@ export class Checklist {
 
 	setHideChecked(value: boolean) {
 		this.hideChecked = value;
+		this.#save();
+	}
+
+	setShowDetails(value: boolean) {
+		this.showDetails = value;
 		this.#save();
 	}
 
