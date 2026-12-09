@@ -180,7 +180,8 @@ counts in; cells listed in `wrong` (reading order) are outlined.
 	}
 	.f {
 		display: block;
-		color: var(--text-3);
+		padding-bottom: 0.3em;
+		color: var(--text-2);
 		font-family: var(--font-serif);
 		font-size: var(--text-xs);
 		font-style: italic;

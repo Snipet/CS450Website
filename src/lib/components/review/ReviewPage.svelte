@@ -110,9 +110,13 @@ its extra content and practice drills (snippets), and its own
 		if (checklist.showDetails || checklist.hideChecked) {
 			tick().then(() =>
 				requestAnimationFrame(() => {
-					const target = location.hash
-						? document.getElementById(decodeURIComponent(location.hash.slice(1)))
-						: null;
+					let id = location.hash.slice(1);
+					try {
+						id = decodeURIComponent(id);
+					} catch {
+						// A malformed escape: look the hash up as typed.
+					}
+					const target = id ? document.getElementById(id) : null;
 					if (target) target.scrollIntoView({ block: 'start' });
 					else if (anchor) {
 						const card = document.getElementById(anchor.id);
@@ -490,7 +494,7 @@ its extra content and practice drills (snippets), and its own
 		padding: var(--space-2) 0 var(--space-1) var(--space-1);
 	}
 	.group-num {
-		display: inline-block;
+		flex: none;
 		min-width: 2.2em;
 		color: var(--text-3);
 		font-variant-numeric: tabular-nums;
@@ -536,6 +540,7 @@ its extra content and practice drills (snippets), and its own
 		font-size: var(--text-sm);
 	}
 	.group-label {
+		display: flex;
 		font-weight: 500;
 	}
 	.group-points,

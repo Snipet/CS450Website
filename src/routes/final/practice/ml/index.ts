@@ -17,7 +17,7 @@ export const CONFUSION_MATRIX_DRILL: DrillMeta = {
 	id: 'ml-confusion-matrix',
 	title: 'Practice: confusion matrix, accuracy and error rate',
 	description:
-		'The actual and predicted classes of 10–16 test records (two or three classes), or a confusion matrix given as counts: the matrix f11, f10, f01, f00 (or the totals read off it), then accuracy and error rate.'
+		'The actual and predicted classes of 10–16 test records (two or three classes), or a confusion matrix given as counts: the matrix f_{11}, f_{10}, f_{01}, f_{00} (or the totals read off it), then accuracy and error rate.'
 };
 
 export const CROSS_VALIDATION_DRILL: DrillMeta = {

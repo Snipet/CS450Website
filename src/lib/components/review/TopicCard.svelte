@@ -372,6 +372,10 @@ visible. Text uses the inline markup of rich-text.ts.
 		gap: 4px;
 		font-weight: 500;
 	}
+	/* Subscripts drop below the baseline; keep the underline clear of them. */
+	.links a:has(:global(sub)) {
+		text-underline-offset: 0.4em;
+	}
 	.links a :global(.arrow) {
 		transition: transform var(--duration) var(--ease);
 	}

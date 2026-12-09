@@ -25,6 +25,8 @@ describe('DRILLS', () => {
 			for (const name of [d.title, d.short])
 				if (name) expect(plainText(name), `${d.id}: “${name}”`).toBe(name);
 			expect(richProblems(d.description), `${d.id}: “${d.description}”`).toEqual([]);
+			// The drills subscript inputs, weights and matrix cells; their descriptions match.
+			expect(d.description, d.id).not.toMatch(/\b(f[01]{2}|[xw]\d)\b/);
 		}
 	});
 

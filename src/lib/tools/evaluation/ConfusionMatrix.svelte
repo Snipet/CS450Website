@@ -157,7 +157,7 @@ editable number.
 	}
 	.f {
 		display: block;
-		color: var(--text-3);
+		color: var(--text-2);
 		font-family: var(--font-serif);
 		font-size: var(--text-xs);
 		font-style: italic;

@@ -144,6 +144,15 @@ function flatten(nodes: readonly RichNode[]): string {
 		.join('');
 }
 
+/** Whether a raw underscore sits between letters outside code, at this level or inside a script. */
+function rawUnderscore(nodes: readonly RichNode[]): boolean {
+	if (RAW_UNDERSCORE.test(flatten(nodes))) return true;
+	return nodes.some(
+		(n) =>
+			(n.kind === 'strong' || n.kind === 'sub' || n.kind === 'sup') && rawUnderscore(n.children)
+	);
+}
+
 function walk(nodes: readonly RichNode[], visit: (text: string, inCode: boolean) => void): void {
 	const go = (list: readonly RichNode[], inCode: boolean) => {
 		for (const n of list) {
@@ -177,9 +186,10 @@ export function richProblems(text: string, options: { code?: boolean } = {}): st
 		if (/[_^]\{/.test(plain)) problems.push('a “_{” or “^{” is not closed');
 		else if (RAW_CARET.test(plain)) problems.push('“^” without braces: write e^{z}');
 	});
-	// An underscore is checked across marks ("X_{1}_b", "**D**_B"): each mark
-	// stands in as a letter, and code (where underscores belong) is left out.
-	if (!block && RAW_UNDERSCORE.test(flatten(nodes)))
+	// An underscore is checked across marks ("X_{1}_b", "**D**_B"), and again
+	// inside each sub- and superscript ("e^{z_i}"); code, where underscores
+	// belong, is left out.
+	if (!block && rawUnderscore(nodes))
 		problems.push('“_” between letters: write X_{i}, or put an identifier in `code`');
 	return [...new Set(problems)];
 }

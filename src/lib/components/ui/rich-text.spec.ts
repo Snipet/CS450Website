@@ -138,6 +138,14 @@ describe('richProblems', () => {
 		expect(richProblems('`max_depth` and X_{1} b')).toEqual([]);
 	});
 
+	it('reports a raw underscore inside a sub- or superscript', () => {
+		for (const text of ['e^{z_i}', 'D_{V_i}', '**Lead**: x_{t_1}', 'Σ_{max_depth} x'])
+			expect(richProblems(text), text).toEqual([
+				'“_” between letters: write X_{i}, or put an identifier in `code`'
+			]);
+		expect(richProblems('e^{z_{i}} and D_{V_{i}}')).toEqual([]);
+	});
+
 	it('stays fast on unclosed braces and reads very deep nesting as text', () => {
 		const started = performance.now();
 		expect(textOf(parseRich('_{'.repeat(20000)))).toBe('_{'.repeat(20000));
