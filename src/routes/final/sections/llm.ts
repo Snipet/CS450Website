@@ -103,6 +103,7 @@ export const section: FinalSection = {
 				note: 'Every prefix is a context. The next word is its target.'
 			},
 			code: {
+				kind: 'pseudocode',
 				label: 'Predict, pick, append (slides 5, 38)',
 				text: 'text ← "The cat sat"\nrepeat:\n    probabilities ← model(text)     # blocks × N → softmax\n    token ← pick(probabilities)     # greedy, sampling, temperature, top-k, top-p\n    text ← text + token             # append, then run the model again\n\n"The cat sat" → on    "The cat sat on" → the    "The cat sat on the" → mat'
 			},
@@ -476,6 +477,7 @@ export const section: FinalSection = {
 				note: 'Row = token looking, column = token looked at. ✓ is allowed. Blank is blocked (score −∞, weight 0).'
 			},
 			code: {
+				note: 'The slide’s numbers are made up for illustration.',
 				label: 'Attention for “it” (slide 18)',
 				text: 'q = [1, 1]\n         key      score = q·key      e^{score}    weight   value\nanimal   [2, 1]   2×1 + 1×1 = 3       20.09     0.665    [1, 0]\nstreet   [0, 1]   0×1 + 1×1 = 1        2.72     0.090    [0, 1]\ntired    [1, 1]   1×1 + 1×1 = 2        7.39     0.245    [1, 1]\n                            total     30.19\noutput = 0.665·[1,0] + 0.090·[0,1] + 0.245·[1,1] = [0.91, 0.33]'
 			},
@@ -1315,6 +1317,7 @@ export const section: FinalSection = {
 				]
 			},
 			code: {
+				kind: 'steps',
 				label: 'Learning from human preferences (slide 43)',
 				text: 'Model writes several answers\n  → Humans rank the answers\n  → Train a reward model on rankings\n  → Tune the LLM to earn higher reward      (RL: PPO in InstructGPT)\n\nDPO: learns directly from ranked pairs, no separate reward model or RL loop'
 			},

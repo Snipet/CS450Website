@@ -5,7 +5,7 @@
  * answers and glossary entries, and notation in the page's markup.
  */
 import { describe, expect, it } from 'vitest';
-import { leadOf, plainText, richProblems } from '$lib/components/review/rich-text';
+import { leadOf, plainText, richProblems } from '$lib/components/ui/rich-text';
 import type { FinalItem, FinalSection } from '../sheet-types';
 
 const modules = import.meta.glob<{ section: FinalSection }>('./*.ts');
@@ -56,6 +56,10 @@ function texts(item: FinalItem): [string, string][] {
 				]
 			: []),
 		...(item.code?.note ? [['code.note', item.code.note] as [string, string]] : []),
+		...item.examples.flatMap((e, i): [string, string][] => [
+			[`examples[${i}].label`, e.label],
+			...(e.note ? [[`examples[${i}].note`, e.note] as [string, string]] : [])
+		]),
 		...(item.note ? [['note', item.note] as [string, string]] : [])
 	];
 }

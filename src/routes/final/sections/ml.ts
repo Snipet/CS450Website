@@ -320,6 +320,7 @@ export const section: FinalSection = {
 				]
 			},
 			code: {
+				kind: 'steps',
 				label: 'k-fold cross-validation',
 				text: 'Split the training set into k folds\nEach round, hold out one fold\n  – Train on the other k − 1 folds\n  – Score on the held-out fold\nAverage the k scores\n\ncross_val_score(model, X, y, cv=5)\n\n          Fold 1  Fold 2  Fold 3  Fold 4  Fold 5\nRound 1   score   train   train   train   train\nRound 2   train   score   train   train   train\nRound 3   train   train   score   train   train\nRound 4   train   train   train   score   train\nRound 5   train   train   train   train   score',
 				note: 'Decision Trees, slide 91. With k = 5, round r holds out fold r.'
@@ -329,7 +330,7 @@ export const section: FinalSection = {
 				{
 					slug: 'evaluation',
 					state: { preset: 'cycle-tree' },
-					label: 'Tune max_depth on a validation set',
+					label: 'Tune `max_depth` on a validation set',
 					note: 'training, validation and test sets in the experimentation cycle'
 				},
 				{
@@ -342,7 +343,7 @@ export const section: FinalSection = {
 					slug: 'evaluation',
 					state: { preset: 'grid-slide' },
 					label: 'Grid search',
-					note: 'max_depth × min_samples_leaf, each scored by cross-validation'
+					note: '`max_depth` × `min_samples_leaf`, each scored by cross-validation'
 				}
 			],
 			practice: { drills: ['ml-cross-validation'] },
@@ -460,7 +461,7 @@ export const section: FinalSection = {
 					slug: 'evaluation',
 					state: { preset: 'm1-test' },
 					label: 'M1 on the mammal test set',
-					note: 'the confusion matrix f11, f10, f01, f00 and the error rate'
+					note: 'the confusion matrix f_{11}, f_{10}, f_{01}, f_{00} and the error rate'
 				},
 				{
 					slug: 'evaluation',

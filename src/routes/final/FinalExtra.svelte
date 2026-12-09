@@ -33,7 +33,7 @@ pseudocode from the slides.
 	</Fold>
 {/if}
 {#if item.code}
-	<Fold label={item.code.label} count={item.code.kind ?? 'worked example'}>
+	<Fold label={item.code.label} count={item.code.kind ?? 'example'}>
 		<CodeBlock code={item.code.text} label={item.code.label} scripts />
 		{#if item.code.note}<p class="note"><RichText text={item.code.note} /></p>{/if}
 	</Fold>

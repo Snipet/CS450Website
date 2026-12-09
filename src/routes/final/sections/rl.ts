@@ -330,6 +330,7 @@ export const section: FinalSection = {
 				]
 			},
 			code: {
+				kind: 'pseudocode',
 				label: 'Bellman equation and value iteration',
 				text: 'V*(s) = max_{a} Σ_{s′} P(s′ | s, a) [ R(s, a, s′) + γ V*(s′) ]\n\nV(s) ← 0 for every state          (exit squares keep +1 and −1)\nrepeat:\n    for each state s:\n        V′(s) ← max_{a} Σ P(s′|s,a) [ R + γ V(s′) ]\n    V ← V′\nuntil no value changes by more than a tiny ε\nπ(s) ← the action that achieved the max'
 			},
@@ -1415,6 +1416,7 @@ export const section: FinalSection = {
 				]
 			},
 			code: {
+				kind: 'formulas',
 				label: 'RLHF reward model and objective',
 				text: 'Reward model:  P(A beats B) = σ( r(A) − r(B) )\nRLHF:  maximize  E[ r_{φ}(x, y) ]  −  β · KL( π_{θ}(·|x) ‖ π_{ref}(·|x) )\n\nr_{φ}: the learned reward model; π_{ref}: the frozen supervised model;\nβ sets how far the policy may drift'
 			},

@@ -931,6 +931,7 @@ export const section: FinalSection = {
 				]
 			},
 			code: {
+				kind: 'pseudocode',
 				label: 'Training a network with backprop and SGD (slides 6, 14–16)',
 				text: 'start with random weights\nrepeat for many epochs:                (one epoch = one full pass)\n    cut the training set into small random batches\n    for each batch:\n        forward:  compute the predictions and the loss\n        backward: send the blame back, getting every weight’s gradient\n        for every weight: w ← w − α · gradient'
 			},

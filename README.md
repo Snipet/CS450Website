@@ -64,7 +64,9 @@ saved in the browser's localStorage; and the final review (`/final`), the same f
 review sheet, with practice problems for arc consistency, ordering heuristics, Bayes' rule,
 independence in Bayesian networks, parameter counts, confusion matrices, cross-validation,
 k-means, agglomerative clustering, ID3, ensemble votes, neurons, softmax, decoding, attention,
-value iteration, and Q-learning. Each tool is registered by a file in `src/lib/tools/catalog/`.
+value iteration, and Q-learning. A review card shows a few short key points; further detail,
+glossaries, tables, worked examples, questions, and practice open on request. Each tool is
+registered by a file in `src/lib/tools/catalog/`.
 
 ## Development
 

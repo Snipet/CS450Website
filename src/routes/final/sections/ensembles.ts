@@ -709,6 +709,7 @@ export const section: FinalSection = {
 				note: 'The means and the counts of data sets are computed from the 24 rows of the slide 45 table.'
 			},
 			code: {
+				kind: 'pseudocode',
 				label: 'Random forest algorithm',
 				text: 'Model generation:\n  For each of t trees (n_estimators):\n    Sample n instances with replacement from the training data.\n    Grow a decision tree on the sample to full size, without pruning;\n      at each split consider only a random subset of the d features\n      (log_{2} d + 1, or sqrt(d) in scikit-learn).\nClassification:\n  Predict the class with each tree.\n  Return the majority vote.',
 				note: 'From slides 41–42, written in the form of the slide 18 bagging algorithm.'

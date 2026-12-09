@@ -407,6 +407,7 @@ export const section: FinalSection = {
 				note: 'Each column is the top of its list. The lists continue.'
 			},
 			code: {
+				kind: 'formulas',
 				label: 'Naïve Bayes for document classification',
 				text: 'P(class | document) ∝ P(class) ∏ᵢ P(wᵢ | class)                 i = 1 … n, the document’s words\nL(class | document) = log P(class) + Σᵢ log P(wᵢ | class)      avoids underflow\n\nML estimate:\nP(word | class) = # of occurrences of this word in docs from this class\n                  / total # of words in docs from this class\n\nLaplacian smoothing:\nP(word | class) = (# of occurrences of this word in docs from this class + 1)\n                  / (total # of words in docs from this class + V)\nV: total number of unique words'
 			},
@@ -809,6 +810,7 @@ export const section: FinalSection = {
 				note: 'The causal-chain slide poses its two questions without answers. The answers here are the standard ones.'
 			},
 			code: {
+				kind: 'steps',
 				label: 'Constructing Bayesian networks',
 				text: '1. Choose an ordering of variables X₁, … , Xₙ\n2. For i = 1 to n\n     – add Xᵢ to the network\n     – select parents from X₁, … , Xᵢ₋₁ such that\n       P(Xᵢ | Parents(Xᵢ)) = P(Xᵢ | X₁, … , Xᵢ₋₁)'
 			},

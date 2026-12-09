@@ -21,10 +21,16 @@ export type FinalItem = ReviewItem<FinalPractice, 'content'> & {
 	terms?: Term[];
 	table?: FinalTable;
 	/**
-	 * A worked computation, or an algorithm's pseudocode (`kind`): `label` names
-	 * it, `note` says where the numbers come from.
+	 * Preformatted text: a worked example by default, or what `kind` says (an
+	 * algorithm's pseudocode, the steps of a procedure, a set of formulas).
+	 * `label` names it; `note` says where the numbers come from.
 	 */
-	code?: { label: string; text: string; note?: string; kind?: 'pseudocode' };
+	code?: {
+		label: string;
+		text: string;
+		note?: string;
+		kind?: 'pseudocode' | 'steps' | 'formulas';
+	};
 };
 
 export type FinalSection = ReviewSection<FinalItem>;

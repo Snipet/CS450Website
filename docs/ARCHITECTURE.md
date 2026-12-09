@@ -610,7 +610,9 @@ Slide errors the tools surface:
 - **Data sets** (ML slide 24; Decision Trees slides 61, 82, 90–92):
   parameters on the training set, hyperparameters ("implementation choices")
   on the held out validation set, the test set once; scikit-learn names
-  (`max_depth`, `min_samples_leaf`, `cross_val_score`, `GridSearchCV`). The
+  (`max_depth`, `min_samples_leaf`, `cross_val_score`, `GridSearchCV`), set
+  as code in sentences (`hyperMark`, `levelMark` give the marked-up name) and
+  literal in field labels, panel titles, axis labels and aria-labels. The
   slide 91 diagram: Round r holds out Fold r ("score"), the rest "train".
 - **Error rate** (slides 62–65): `(1/n) Σᵢ₌₁ⁿ I(yᵢ ≠ ŷᵢ)`; the matrix has
   "Predicted Class" across, "Actual Class" down, `Class = 1`, `Class = 0`
@@ -685,19 +687,23 @@ Slide errors the tools surface:
 Deck ids `decision-trees` ("DT 28" below is its slide 28) and `ensembles` ("EM 5"); the
 restaurant example is Machine Learning (`ml-intro`) slides 13–15.
 
-| Term          | Meaning / rendering                                                                                                                                                                                                                                                                                | Source               |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Node types    | Root (no incoming edge), internal node (one in, two or more out), leaf (one in, none out, a class); drawn as ovals with the attribute and boxes with the class, conditions on the edges, undecided nodes dashed `?`; D_t = the training records that reach node t                                  | DT 5, 14, 16         |
-| Impurity      | `Entropy(n) = −Σ p_i log₂ p_i`, `Gini(n) = 1 − Σ [p_i]²`, `MisclassificationError(n) = 1 − max p_i`; per branch `Entropy(Outlook = Sunny) = −(2/5) log₂(2/5) − (3/5) log₂(3/5) = 0.971`, `1 − (2/10)² − (8/10)² = 0.32`, `1 − max[1/6, 5/6] = 0.167`                                               | DT 28, 34–35         |
-| Gain          | `Δ = I(parent) − Σ (N(v_j)/N) I(v_j)`: "Weighted average = 5/10 × 0.48 + 5/10 × 0 = 0.24", then "Information gain" (entropy) or "Gain" (DT 50–57 write `Gini_GivesBirth = .32 − .24 = .08`); `GainRatio = Δ_info / Split_Info`, `Split_Info = −Σ P(v_i) log₂ P(v_i)` over the non-empty partitions | DT 31, 38, 43, 50–57 |
-| Splits        | Multiway (a branch per value); binary groupings `{Single, Divorced} and {Married}`; numeric `A <= v` / `A > v`, edges with the unit (`<= 97.5K`)                                                                                                                                                   | DT 22–24, 41         |
-| Rule          | One per root-to-leaf path, leaves left to right: `If 4 legged And Not Gives Birth Then No` (yes/no attributes by name, else `Outlook = Sunny`, groups `in {…}`)                                                                                                                                    | DT 59                |
-| Error rate    | `(1/n) Σ I(y_i ≠ ŷ_i)`; confusion matrix rows actual, columns predicted; with two classes the cells f11, f10, f01, f00 (first class = 1)                                                                                                                                                           | DT 62–63             |
-| e_ensemble    | `Σ_{i>n/2} C(n, i) εⁱ (1 − ε)ⁿ⁻ⁱ` for n independent base classifiers of error ε; identical ones err ε                                                                                                                                                                                              | EM 4–7               |
-| Stump         | "If x <= 0.35 then y = 1" / "If x > 0.35 then y = -1"; samples D₁ … D_t; vote rows Sum, Sign, True                                                                                                                                                                                                 | EM 19–23             |
-| AdaBoost      | `εᵢ = (1/N) [Σ ωⱼ I(Cᵢ(xⱼ) ≠ yⱼ)]`, `αᵢ = ½ ln((1 − εᵢ)/εᵢ)`; ωⱼ × e^(−α) if right, × e^(α) if wrong, over Zᵢ; rows True Y / Pred. Y; `C*(x)` = sign of `Σ αᵢ Cᵢ(x)`                                                                                                                               | EM 29–37             |
-| Random forest | d features, m drawn at each split (Forest-RI): `⌊√d⌋` (sqrt(d)), `⌊log₂ d + 1⌋`, or d (bagged trees); out-of-bag error; feature importance                                                                                                                                                         | EM 39–44             |
+| Term           | Meaning / rendering                                                                                                                                                                                                                                                                                              | Source               |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Node types     | Root (no incoming edge), internal node (one in, two or more out), leaf (one in, none out, a class); drawn as ovals with the attribute and boxes with the class, conditions on the edges, undecided nodes dashed `?`; `D_{t}` = the training records that reach node t                                            | DT 5, 14, 16         |
+| Impurity       | `Entropy(n) = −Σ p_{i} log₂ p_{i}`, `Gini(n) = 1 − Σ [p_{i}]²`, `MisclassificationError(n) = 1 − max p_{i}`; per branch `Entropy(Outlook = Sunny) = −(2/5) log₂(2/5) − (3/5) log₂(3/5) = 0.971`, `1 − (2/10)² − (8/10)² = 0.32`, `1 − max[1/6, 5/6] = 0.167`                                                     | DT 28, 34–35         |
+| Gain           | `Δ = I(parent) − Σ (N(v_{j})/N) I(v_{j})`: "Weighted average = 5/10 × 0.48 + 5/10 × 0 = 0.24", then "Information gain" (entropy) or "Gain" (DT 50–57 write `Gini_GivesBirth = .32 − .24 = .08`); `GainRatio = Δ_{info} / Split_{Info}`, `Split_{Info} = −Σ P(v_{i}) log₂ P(v_{i})` over the non-empty partitions | DT 31, 38, 43, 50–57 |
+| Splits         | Multiway (a branch per value); binary groupings `{Single, Divorced} and {Married}`; numeric `A <= v` / `A > v`, edges with the unit (`<= 97.5K`)                                                                                                                                                                 | DT 22–24, 41         |
+| Rule           | One per root-to-leaf path, leaves left to right: `If 4 legged And Not Gives Birth Then No` (yes/no attributes by name, else `Outlook = Sunny`, groups `in {…}`)                                                                                                                                                  | DT 59                |
+| Error rate     | `(1/n) Σ I(y_i ≠ ŷ_i)`; confusion matrix rows actual, columns predicted; with two classes the cells f11, f10, f01, f00 (first class = 1)                                                                                                                                                                         | DT 62–63             |
+| `e_{ensemble}` | `Σ_{i>n/2} C(n, i) εⁱ (1 − ε)ⁿ⁻ⁱ` for n independent base classifiers of error ε; identical ones err ε                                                                                                                                                                                                            | EM 4–7               |
+| Stump          | "If x <= 0.35 then y = 1" / "If x > 0.35 then y = -1"; samples `D_{1} … D_{t}`; vote rows Sum, Sign, True                                                                                                                                                                                                        | EM 19–23             |
+| AdaBoost       | `εᵢ = (1/N) [Σ ωⱼ I(Cᵢ(xⱼ) ≠ yⱼ)]`, `αᵢ = ½ ln((1 − εᵢ)/εᵢ)`; ωⱼ × `e^{−α}` if right, × `e^{α}` if wrong, over Zᵢ; rows True Y / Pred. Y; `C*(x)` = sign of `Σ αᵢ Cᵢ(x)`                                                                                                                                         | EM 29–37             |
+| Random forest  | d features, m drawn at each split (Forest-RI): `⌊√d⌋` (sqrt(d)), `⌊log₂ d + 1⌋`, or d (bagged trees); out-of-bag error; feature importance                                                                                                                                                                       | EM 39–44             |
 
+- Sub- and superscripts in the notes, presets and step sentences are written in the inline markup
+  of §5.4 (`p_{i}`, `Split_{Info}`, `e^{−αⱼ}`; `SPLIT_INFO` in `decision-tree/formulas.ts`) and
+  rendered by `RichText`; scikit-learn names (`n_estimators`, `oob_score_`) are set as code. The
+  preset menu lists plain text (`plainText`).
 - Numbers: impurities and gains get 3 decimals unless fewer are exact (`formatMeasure`: `0.940`,
   `0.5`, `0.32`; gain tables offer 4); thresholds up to 4 (`97.5`, `77.5K`; DT 41 prints 97).
   Ensembles: up to 4 decimals (`2.7784`), 3 significant digits below 0.01 (`0.00088`), `∞`, labels
@@ -757,7 +763,7 @@ Defaults where the slides are silent:
   curve grows min(trees, 40) trees per m; Forest vs tree's other sets use seeds seed + 1000k.
   Caps: 30 trees (Grow), 100 (Trees and m), 50 (Forest vs tree), 200 in the engine.
 - **Drills** (`src/routes/final/practice/trees/`): `trees-id3` (seeded 6–10-example sets; entropy
-  and gains within 0.003), `trees-ensemble-vote` (votes, e_ensemble; sums within 0.01, rates 0.001).
+  and gains within 0.003), `trees-ensemble-vote` (votes, `e_{ensemble}`; sums within 0.01, rates 0.001).
 
 Slide errors and gaps the tools state:
 
@@ -766,7 +772,7 @@ Slide errors and gaps the tools state:
 - DT 52 prints .3168 and .0032 (from Gini .278 rounded); exactly, .3167 and .0033.
 - DT 75–78 label M1 and M2 Warm-blooded, Mammals, …; the tree text uses the table's values.
 - DT 42 (branch counts only) and DT 95 (a plot) are rebuilt as data, as their comments say.
-- EM 5 rounds e_ensemble = 0.0604 to 0.06; EM 30 plots ln((1 − ε)/ε), that is 2α.
+- EM 5 rounds `e_{ensemble}` = 0.0604 to 0.06; EM 30 plots ln((1 − ε)/ε), that is 2α.
 - EM 22 prints round 10 as "If x > 0.05 then y = -1"; D₁₀ is all y = 1, so the stump predicts 1.
 - EM 33 and 35 round the weights (0.01 for 0.0096; 0.029, 0.009 for 0.0285, 0.00088); those give α₂ = 2.7587, α₃ = 2.956.
 - EM 37 prints Sign −1 at x = 0.3, where Sum = 5.16; the sign is 1.
