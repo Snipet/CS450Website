@@ -18,7 +18,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 4 }
 				},
 				{
-					text: '**Predict, pick, append**: predict next-token probabilities, pick one token, append it to the text, and run the model again. Each new token needs another pass through the model.',
+					text: '**Predict, pick, append**: predict next-token probabilities, pick one token, append it to the text, then repeat. Each new token needs another pass through the model.',
 					cite: { deck: 'llm', slide: 5 }
 				},
 				{
@@ -30,12 +30,12 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 8 }
 				},
 				{
-					text: '**Training loop**: batch of text → predict next token at every position → cross-entropy loss → backprop → SGD update.',
-					cite: { deck: 'llm', slide: 30 }
-				},
-				{
 					text: '**Power of predicting words**: to predict text well, a model must absorb grammar, facts, and patterns of reasoning.',
 					cite: { deck: 'llm', slide: 6 }
+				},
+				{
+					text: '**Training loop**: batch of text → predict the next token at every position → cross-entropy loss → backprop → SGD update.',
+					cite: { deck: 'llm', slide: 30 }
 				}
 			],
 			details: [
@@ -56,7 +56,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 6 }
 				},
 				{
-					text: '**Loss values**: the loss at a position is `−ln(p)`, for the probability p given to the true next token. p = 0.90 → 0.11, 0.40 → 0.92, 0.01 → 4.61.',
+					text: '**Loss values**: the loss at a position is `−ln(p)`, where p is the probability given to the true next token. p = 0.90 gives 0.11, 0.40 gives 0.92, and 0.01 gives 4.61.',
 					cite: { deck: 'llm', slide: 30 }
 				},
 				{
@@ -186,7 +186,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 9 }
 				},
 				{
-					text: '**Subword tokens**: the compromise. Letters make sequences very long, and whole words need a huge vocabulary that cannot handle new words, names, or typos.',
+					text: '**Subword tokens**: a compromise between letters and whole words. Letters make sequences very long. Whole words need a huge vocabulary and cannot handle new words, names, or typos.',
 					cite: { deck: 'llm', slide: 9 }
 				},
 				{
@@ -194,11 +194,11 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 10 }
 				},
 				{
-					text: '**Embedding**: a token ID is just a label and says nothing about meaning. Each token gets a vector of numbers from a lookup table, learned by backprop like any other weights.',
+					text: '**Embedding**: each token’s vector of numbers, from a lookup table learned by backprop like any other weights. A token ID is just a label and says nothing about meaning.',
 					cite: { deck: 'llm', slide: 12 }
 				},
 				{
-					text: '**Similar meaning, similar vectors**: training pulls tokens used in similar contexts closer together, so similar meanings get similar vectors.',
+					text: '**Similar meaning, similar vectors**: training pulls the vectors of tokens used in similar contexts closer together.',
 					cite: { deck: 'llm', slide: 13 }
 				},
 				{
@@ -228,11 +228,11 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 12 }
 				},
 				{
-					text: '**Embedding clusters**: animals, vehicles, and cities form clusters. Famous example: king − man + woman ≈ queen (word2vec, 2013), a simplification.',
+					text: '**Embedding clusters**: animals, vehicles, and cities form clusters. Famous example: `king − man + woman ≈ queen` (word2vec, 2013), a simplification.',
 					cite: { deck: 'llm', slide: 13 }
 				},
 				{
-					text: '**Word order**: “dog bites man” and “man bites dog” use the same words.',
+					text: '**Word order**: “dog bites man” and “man bites dog” use the same words in a different order, with a different meaning.',
 					cite: { deck: 'llm', slide: 14 }
 				},
 				{
@@ -273,7 +273,7 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'Choice of pieces (slide 9)',
+				caption: 'Letters, whole words, or subwords (slide 9)',
 				columns: ['Pieces', 'Vocabulary', 'Sequence length', 'New words?'],
 				rows: [
 					{ cells: ['Letters', 'tiny', 'very long', 'yes'], cite: { deck: 'llm', slide: 9 } },
@@ -331,7 +331,7 @@ export const section: FinalSection = {
 				{
 					question: 'Run three BPE merges on aaabdaaabac.',
 					answer:
-						'aa is the most frequent pair (4 times, overlaps counted): aa → Z gives ZabdZabac. Then Za and ab tie at 2 and the slide merges ab → Y: ZYdZYac. Then ZY (twice) → X: XdXac.',
+						'ZabdZabac, then ZYdZYac, then XdXac. Merge 1: aa → Z, the most frequent pair (4 times, overlaps counted). Merge 2: ab → Y (Za and ab tie at 2, and the slide merges ab). Merge 3: ZY → X (twice).',
 					cite: { deck: 'llm', slide: 10 }
 				},
 				{
@@ -373,21 +373,29 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: [15, 16] }
 				},
 				{
-					text: '**Query, key, value**: each token makes its own with three learned weight matrices. Query: what it is looking for. Key: what it offers for matching. Value: the information it passes along.',
+					text: '**Query, key, value**: each token makes all three with three learned weight matrices. Query: what it is looking for. Key: what it offers for matching. Value: the information it passes along.',
 					cite: { deck: 'llm', slide: 17 }
 				},
 				{
-					text: '**Attention for one token**: score each key by query · key, softmax the scores into weights that add up to 1, mix the values by weighted sum, and output a context-aware vector.',
+					text: '**Four steps of attention**: 1 Score: the token’s query · each key. 2 Softmax: scores → weights that add up to 1. 3 Mix: weighted sum of the values. 4 Output: a context-aware vector.',
 					cite: { deck: 'llm', slide: [16, 17] }
 				},
 				{
-					text: '**Causal mask**: a token may attend only to itself and earlier tokens; otherwise training could “cheat” by reading the answer. The mask lets the model train on every position at once.',
+					text: '**Causal mask**: a token may attend only to itself and earlier tokens. GPT is decoder-only: attention looks only backward.',
+					cite: { deck: 'llm', slide: 20 }
+				},
+				{
+					text: '**No peeking ahead**: without the mask, training could “cheat” by reading the answer. With it, the model can train on every position at once.',
 					cite: { deck: 'llm', slide: 20 }
 				}
 			],
 			details: [
 				{
-					text: '**“bank” and “it”**: “bank” starts the same in “She sat on the river bank” and “She deposited cash at the bank”. What “it” means in “The animal didn’t cross the street because it was too tired” depends on other words.',
+					text: '**“bank” example**: “bank” starts with the same vector in “She sat on the river bank” and “She deposited cash at the bank”.',
+					cite: { deck: 'llm', slide: 15 }
+				},
+				{
+					text: '**“it” example**: in “The animal didn’t cross the street because it was too tired”, what “it” means depends on other words.',
 					cite: { deck: 'llm', slide: 15 }
 				},
 				{
@@ -395,11 +403,11 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 17 }
 				},
 				{
-					text: '**Worked example for “it”**: with q = [1, 1], the weights are 0.665, 0.090, 0.245 and the output is [0.91, 0.33]. The new vector for “it” is mostly “animal”, because its key matched the query best.',
+					text: '**Worked example for “it”**: q = [1, 1] gives weights animal 0.665, street 0.090, tired 0.245 and output [0.91, 0.33]. The new vector for “it” is mostly “animal”, because its key matched the query best.',
 					cite: { deck: 'llm', slide: 18 }
 				},
 				{
-					text: '**Attention formula**: `Attention(Q, K, V) = softmax(Q K^{T} / √d_{k}) V`. Q, K, V have one row per token (n rows), and Q K^{T} is an n × n table of scores.',
+					text: '**Attention formula**: `Attention(Q, K, V) = softmax(Q K^{T} / √d_{k}) V`. Q, K, V have one row per token (n rows). `Q K^{T}` is an n × n table of scores.',
 					cite: { deck: 'llm', slide: 64 }
 				},
 				{
@@ -413,10 +421,6 @@ export const section: FinalSection = {
 				{
 					text: '**Multi-head attention**: several attentions run in parallel and their results are combined. GPT-2 small has 12 heads per layer and GPT-3 has 96. Different heads can specialize in different relationships.',
 					cite: { deck: 'llm', slide: 19 }
-				},
-				{
-					text: '**Masked scores**: scores above the diagonal are set to −∞ before the softmax, which gives them weight 0. GPT is decoder-only: attention looks only backward.',
-					cite: { deck: 'llm', slide: 20 }
 				}
 			],
 			terms: [
@@ -444,13 +448,13 @@ export const section: FinalSection = {
 				{
 					term: 'Causal mask',
 					meaning:
-						'Blocks attention to later tokens: their scores are set to −∞ before the softmax, giving weight 0.',
+						'Blocks attention to later tokens. Their scores, above the diagonal of the score table, are set to −∞ before the softmax, giving weight 0.',
 					cite: { deck: 'llm', slide: 20 }
 				},
 				{
 					term: 'Multi-head attention',
 					meaning:
-						'Several attentions in parallel, each with its own Q, K, V weights, results combined.',
+						'Several attentions run in parallel, each with its own Q, K, V weights. Their results are combined.',
 					cite: { deck: 'llm', slide: 19 }
 				},
 				{
@@ -519,7 +523,7 @@ export const section: FinalSection = {
 				},
 				{
 					question: 'Why does the model need the causal mask during training?',
-					answer: 'So position t cannot see token t + 1; otherwise it could just copy the answer.',
+					answer: 'So position t cannot see token t + 1. Otherwise it could just copy the answer.',
 					cite: { deck: 'llm', slide: 38 }
 				},
 				{
@@ -531,7 +535,7 @@ export const section: FinalSection = {
 				{
 					question: 'Why do keys and values come from separate matrices?',
 					answer:
-						'The label used for matching and the content passed along don’t have to be the same. In a library, the match is on the catalog label and what is taken away is the book’s contents.',
+						'The label used for matching and the content passed along don’t have to be the same. In a library, matching uses the catalog label, and the reader takes away the book’s contents.',
 					cite: { deck: 'llm', slide: 17 }
 				},
 				{
@@ -560,7 +564,7 @@ export const section: FinalSection = {
 			short: 'Transformer block',
 			facts: [
 				{
-					text: '**Transformer block**: as drawn, input vectors → attention → add & normalize → feed-forward network → add & normalize, with a shortcut around each sub-layer.',
+					text: '**Transformer block**: input vectors go through attention, then a feed-forward network. Each sub-layer is followed by add & normalize, as the slide draws it.',
 					cite: { deck: 'llm', slide: 25 }
 				},
 				{
@@ -568,7 +572,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 25 }
 				},
 				{
-					text: '**Shortcut (residual)**: adds the input back, `output = x + layer(x)`. Gradients get a direct path backward, so very deep stacks train.',
+					text: '**Shortcut (residual)**: goes around each sub-layer and adds the input back, `output = x + layer(x)`. Gradients get a direct path backward, so very deep stacks train.',
 					cite: { deck: 'llm', slide: 25 }
 				},
 				{
@@ -580,13 +584,13 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 26 }
 				},
 				{
-					text: '**Full GPT**: text → tokens → embeddings + position → transformer block × 12 → final linear layer → softmax → probabilities → next token.',
+					text: '**Stacked blocks**: GPT-2 small stacks 12 blocks and GPT-3 has 96. Blocks 1 to 12 are the same design repeated. Only the weights differ.',
 					cite: { deck: 'llm', slide: 27 }
 				}
 			],
 			details: [
 				{
-					text: '**Vanishing gradients**: the shortcut’s direct path backward for gradients counters the vanishing-gradient problem.',
+					text: '**Vanishing gradients**: the shortcut gives gradients a direct path backward, which counters the vanishing-gradient problem.',
 					cite: { deck: 'llm', slide: 25 }
 				},
 				{
@@ -602,11 +606,11 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 26 }
 				},
 				{
-					text: '**Final linear layer**: one score per vocabulary token, 50,257 scores.',
+					text: '**Full GPT**: text → tokens → embeddings + position → transformer block × 12 → final linear layer → softmax → probabilities → next token. GPT-2 small has 124M parameters.',
 					cite: { deck: 'llm', slide: 27 }
 				},
 				{
-					text: '**Stacked blocks**: blocks 1 → 12 are the same design repeated; only the weights differ. GPT-2 small has 12 blocks and 124M parameters. GPT-3 has 96 blocks.',
+					text: '**Final linear layer**: one score per vocabulary token, 50,257 scores.',
 					cite: { deck: 'llm', slide: 27 }
 				},
 				{
@@ -614,7 +618,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 28 }
 				},
 				{
-					text: '**GPT sizes**: GPT-1 (2018) has 117 million parameters, 12 layers, vector size 768, context 512 tokens. GPT-2 small (2019): 124 million, 12, 768, 1,024. GPT-3 (2020): 175 billion, 96, 12,288, 2,048.',
+					text: '**GPT sizes**: parameters / layers / vector size / context in tokens. GPT-1 (2018): 117 million / 12 / 768 / 512. GPT-2 small (2019): 124 million / 12 / 768 / 1,024. GPT-3 (2020): 175 billion / 96 / 12,288 / 2,048.',
 					cite: { deck: 'llm', slide: 28 }
 				}
 			],
@@ -760,7 +764,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 33 }
 				},
 				{
-					text: '**Temperature**: divide the scores by T before the softmax. T < 1 is sharper and favors the top choice; T > 1 is flatter, with more surprising picks.',
+					text: '**Temperature**: divide the scores by T before the softmax. T < 1: sharper, favors the top choice. T > 1: flatter, more surprising picks. T → 0: greedy decoding.',
 					cite: { deck: 'llm', slide: 34 }
 				},
 				{
@@ -774,7 +778,7 @@ export const section: FinalSection = {
 			],
 			details: [
 				{
-					text: '**Same softmax**: temperature uses the same softmax as before, with one extra divide. T → 0 is greedy decoding.',
+					text: '**Same softmax**: temperature uses the same softmax as before, with one extra divide.',
 					cite: { deck: 'llm', slide: 34 }
 				},
 				{
@@ -887,7 +891,7 @@ export const section: FinalSection = {
 				{
 					question: 'Set top-k to 1: what happens?',
 					answer:
-						'Only the likeliest token is kept, which is greedy decoding: the output becomes repeatable.',
+						'It becomes greedy decoding: only the likeliest token is kept, so the output is repeatable.',
 					cite: { deck: 'llm', slide: 35 }
 				},
 				{
@@ -899,14 +903,14 @@ export const section: FinalSection = {
 				{
 					question: 'Same prompt at T = 0.2, then T = 1.5, three runs each: will the output vary?',
 					answer:
-						'At T = 0.2 the distribution is sharp, so the runs usually pick the same tokens. At T = 1.5 it is flatter and the runs vary. Greedy decoding (T → 0, or top-k = 1) never varies.',
+						'Little at T = 0.2: the distribution is sharp, so the runs usually pick the same tokens. Yes at T = 1.5: it is flatter. Greedy decoding (T → 0, or top-k = 1) never varies.',
 					cite: { deck: 'llm', slide: [34, 35] }
 				},
 				{
 					question:
 						'Probabilities mat 0.40, floor 0.25, sofa 0.15, roof 0.10, other 0.10: what can greedy, top-k with k = 2, and top-p with p = 0.9 pick?',
 					answer:
-						'Greedy: mat. Top-k (k = 2): mat or floor. Top-p (p = 0.9): the smallest set adding to 0.9 is mat, floor, sofa, roof (`0.40 + 0.25 + 0.15 + 0.10 = 0.90`).',
+						'Greedy: mat. Top-k (k = 2): mat or floor. Top-p (p = 0.9): mat, floor, sofa, or roof, the smallest set adding to 0.9 (`0.40 + 0.25 + 0.15 + 0.10 = 0.90`).',
 					cite: { deck: 'llm', slide: 33 }
 				},
 				{
@@ -937,11 +941,11 @@ export const section: FinalSection = {
 			short: 'In-context learning',
 			facts: [
 				{
-					text: '**In-context learning**: with GPT-3, one model does many tasks. The same weights do all of them, and the prompt says which task to do, with a few examples or none.',
+					text: '**In-context learning**: GPT-3 is one model for many tasks, and the same weights do all of them. The prompt says which task to do, with a few examples or none.',
 					cite: { deck: 'llm', slide: 36 }
 				},
 				{
-					text: '**Zero-shot, one-shot, few-shot**: the prompt describes the task only, adds one example, or adds several examples.',
+					text: '**Zero-shot, one-shot, few-shot**: a zero-shot prompt describes the task only. A one-shot prompt adds one example, and a few-shot prompt adds several.',
 					cite: { deck: 'llm', slide: 36 }
 				},
 				{
@@ -955,7 +959,7 @@ export const section: FinalSection = {
 			],
 			details: [
 				{
-					text: '**Before GPT-3**: fine-tune once per task. Sentiment, translation, summarization, and question answering each got its own model, trained further on thousands of labeled examples, which updated the weights.',
+					text: '**Before GPT-3**: models were fine-tuned once per task. Sentiment, translation, summarization, and question answering each got its own model, trained further on thousands of labeled examples. That updated the weights.',
 					cite: { deck: 'llm', slide: 36 }
 				},
 				{
@@ -963,7 +967,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 36 }
 				},
 				{
-					text: '**Frozen weights**: weights are frozen whenever any model is used. The contrast is fine-tuning for each task vs. no task-specific training.',
+					text: '**Frozen weights**: weights are frozen whenever any model is used. What differs is the training: fine-tuning for each task vs. no task-specific training.',
 					cite: { deck: 'llm', slide: 36 }
 				},
 				{
@@ -1038,7 +1042,7 @@ export const section: FinalSection = {
 				{
 					question: 'How do examples in the prompt change the output without changing the weights?',
 					answer:
-						'They become part of the context the model conditions on. Attention lets the new input (“cheese =>”) use them, so the continuation that follows their pattern (“fromage”) becomes the most likely next token. The weights stay the same.',
+						'They become part of the context. Attention lets the new input (“cheese =>”) use them, so the continuation that follows their pattern (“fromage”) becomes the most likely next token. The weights stay the same.',
 					cite: { deck: 'llm', slide: 36 }
 				},
 				{
@@ -1087,7 +1091,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 53 }
 				},
 				{
-					text: '**What helps**: retrieval with citations (RAG) and tools: search, calculators, code. Also training the model to say when it is unsure, and human checking for anything important.',
+					text: '**What helps**: retrieval with citations (RAG). Tools: search, calculators, code. Training the model to say when it is unsure. Human checking for anything important.',
 					cite: { deck: 'llm', slide: 53 }
 				}
 			],
@@ -1113,7 +1117,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 50 }
 				},
 				{
-					text: '**Effect of RAG**: it brings in fresh or private information without retraining and lets the model cite its sources, which reduces made-up answers. The answer is only as good as the retrieval.',
+					text: '**Effect of RAG**: it brings in fresh or private information without retraining. It lets the model cite its sources, which reduces made-up answers. The answer is only as good as the retrieval.',
 					cite: { deck: 'llm', slide: 50 }
 				}
 			],
@@ -1155,19 +1159,19 @@ export const section: FinalSection = {
 				{
 					question: 'Why are rare facts especially likely to be hallucinated?',
 					answer:
-						'They were seen few times in training, so the model’s statistical patterns for them are weak, but it still produces a fluent answer.',
+						'They were seen few times in training, so the model’s statistical patterns for them are weak. It still produces a fluent answer.',
 					cite: { deck: 'llm', slide: 53 }
 				},
 				{
 					question: 'True or false: a fluent, confident answer is evidence that it is correct.',
 					answer:
-						'False. Fluent is not the same as correct: the softmax gives confident-looking probabilities even for inputs the model knows nothing about.',
+						'False. Fluent is not the same as correct. The softmax gives confident-looking probabilities even for inputs the model knows nothing about.',
 					cite: { deck: 'llm', slide: 53 }
 				},
 				{
 					question: 'True or false: retrieval-augmented generation removes hallucination.',
 					answer:
-						'False. It reduces made-up answers by putting sources in the prompt, but the answer is only as good as the retrieval, and the model can still misread the passages.',
+						'False. It reduces made-up answers by putting sources in the prompt. The answer is only as good as the retrieval, and the model can still misread the passages.',
 					cite: { deck: 'llm', slide: 50 }
 				},
 				{
@@ -1202,7 +1206,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 42 }
 				},
 				{
-					text: '**Learning from human preferences**: the model writes several answers → humans rank the answers → a reward model is trained on the rankings → the LLM is tuned to earn higher reward.',
+					text: '**Learning from human preferences**: stage 3. The model writes several answers → humans rank them → a reward model is trained on the rankings → the LLM is tuned to earn higher reward.',
 					cite: { deck: 'llm', slide: 43 }
 				}
 			],
@@ -1216,7 +1220,7 @@ export const section: FinalSection = {
 					cite: { deck: 'llm', slide: 41 }
 				},
 				{
-					text: '**SFT data**: far less data. InstructGPT used about 13,000 demonstrations. Small data, big change in behavior, because the knowledge is already in the model.',
+					text: '**SFT data**: SFT uses far less data. InstructGPT used about 13,000 demonstrations. Small data, big change in behavior, because the knowledge is already in the model.',
 					cite: { deck: 'llm', slide: 42 }
 				},
 				{
@@ -1282,7 +1286,7 @@ export const section: FinalSection = {
 			],
 			table: {
 				caption: 'From completer to assistant (slides 41–43)',
-				columns: ['Stage', 'Data', 'What it gives'],
+				columns: ['Stage', 'Training', 'What it gives'],
 				rows: [
 					{
 						cells: [
@@ -1295,7 +1299,7 @@ export const section: FinalSection = {
 					{
 						cells: [
 							'2 Supervised fine-tuning',
-							'human-written good answers (InstructGPT: about 13,000 demonstrations); same loss, same loop',
+							'human-written good answers (about 13,000 in InstructGPT); same loss, same loop',
 							'the format: answer the question'
 						],
 						cite: { deck: 'llm', slide: 42 }
@@ -1339,7 +1343,7 @@ export const section: FinalSection = {
 				{
 					question: 'Why does raw GPT-3 answer an instruction with more instructions?',
 					answer:
-						'It is a completer: pretraining only trained it to continue text, and lists of similar instructions are common on the web. Supervised fine-tuning and learning from human preferences make it answer instead.',
+						'It is a completer. Pretraining only trained it to continue text, and lists of similar instructions are common on the web. Supervised fine-tuning and learning from human preferences make it answer instead.',
 					cite: { deck: 'llm', slide: 37 }
 				},
 				{

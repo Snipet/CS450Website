@@ -48,7 +48,7 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: [5, 6] }
 				},
 				{
-					text: '**Model #1 test record**: Home Owner = No, Marital Status = Married, Annual Income = 80K. It goes Home Owner → No → Marital Status → Married → leaf NO: predict that this person will not default.',
+					text: '**Model #1 test record**: Home Owner = No, Marital Status = Married, Annual Income = 80K. Path: Home Owner → No → Marital Status → Married → leaf NO. Predict that this person will not default.',
 					cite: { deck: 'decision-trees', slide: [8, 13] }
 				},
 				{
@@ -168,7 +168,7 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: 45 }
 				},
 				{
-					text: '**Stopping cases**: all examples in one class gives a leaf with that class. No attributes left, or a best gain of 0, gives a leaf with the majority class.',
+					text: '**Stopping cases**: a node whose examples are all in one class becomes a leaf with that class. With no attributes left, or a best gain of 0, it becomes a leaf with the majority class.',
 					cite: { deck: 'decision-trees', slide: 44 }
 				},
 				{
@@ -182,20 +182,8 @@ export const section: FinalSection = {
 			],
 			details: [
 				{
-					text: '**Tree-building algorithms**: Hunt’s algorithm, CART, ID3, C4.5, … usually employ a greedy strategy. Exponentially many trees can be built from a set of attributes, so trying them all to find the optimal tree is infeasible.',
-					cite: { deck: 'decision-trees', slide: 15 }
-				},
-				{
 					text: '**Attributes in ID3**: each is used at most once on any path. ID3 handles categorical attributes only. Continuous attributes must be split at a threshold (C4.5) or binned first.',
 					cite: { deck: 'decision-trees', slide: 45 }
-				},
-				{
-					text: '**Hunt’s algorithm**: the general recursive procedure on D_{t}, the training records that reach node t. All in one class: t is a leaf with that class (y_{t}). More than one class: split with an attribute test and recurse on each subset.',
-					cite: { deck: 'decision-trees', slide: [16, 19] }
-				},
-				{
-					text: '**Growing a tree**: in Hunt’s algorithm the tree begins as a single node labelled with the majority class and is refined while a node holds records from both classes.',
-					cite: { deck: 'decision-trees', slide: [16, 19] }
 				},
 				{
 					text: '**Play Tennis root**: 9 Yes, 5 No, entropy 0.940. The root gains are Outlook 0.247, Humidity 0.152, Wind 0.048, Temperature 0.029, so Outlook is the root.',
@@ -204,6 +192,18 @@ export const section: FinalSection = {
 				{
 					text: '**Play Tennis branches**: Overcast is all Yes, a leaf. Under Sunny, Humidity has the highest gain (0.971). Under Rain it is Wind (0.971). Gain is recomputed from scratch at each node, and every leaf ends pure.',
 					cite: { deck: 'decision-trees', slide: [46, 48] }
+				},
+				{
+					text: '**Tree-building algorithms**: Hunt’s algorithm, CART, ID3, C4.5, … usually employ a greedy strategy. Exponentially many trees can be built from a set of attributes, so trying them all to find the optimal tree is infeasible.',
+					cite: { deck: 'decision-trees', slide: 15 }
+				},
+				{
+					text: '**Hunt’s algorithm**: the general recursive procedure on D_{t}, the training records that reach node t. All in one class: t is a leaf with that class (y_{t}). More than one class: split with an attribute test and recurse on each subset.',
+					cite: { deck: 'decision-trees', slide: 16 }
+				},
+				{
+					text: '**Growing a tree**: Hunt’s algorithm begins with a single node labelled with the majority class. The tree is refined while a node holds records from both classes.',
+					cite: { deck: 'decision-trees', slide: 17 }
 				},
 				{
 					text: '**scikit-learn trees**: `DecisionTreeClassifier` is CART-style. Every split is binary, such as `x ≤ v` on a numeric feature. Gini impurity is the default, and `criterion="entropy"` is also available.',
@@ -223,7 +223,7 @@ export const section: FinalSection = {
 				{
 					term: 'Greedy strategy',
 					meaning:
-						'Split the records on the attribute test that is the immediate best option, judged by the “goodness” of each attribute test.',
+						'Always split the records on the immediate best attribute test, judged by the “goodness” of each test.',
 					cite: { deck: 'decision-trees', slide: 20 }
 				},
 				{
@@ -293,6 +293,7 @@ export const section: FinalSection = {
 			},
 			code: {
 				label: 'ID3 (slide 44)',
+				kind: 'pseudocode',
 				text: 'ID3(examples, attributes) builds a tree recursively\nexamples = the records at this node; attributes = the attributes not yet used on this path\n  – All examples in one class: return a leaf with that class\n  – No attributes left: return a leaf with the majority class\n  – Otherwise choose the attribute with the highest information gain\n  – If even the best gain is 0, return a leaf with the majority class\n  – Make one branch for each value of that attribute seen in the examples\n      • Values with no examples get no branch\n  – Recurse on each branch, with that attribute removed'
 			},
 			extra: 'content',
@@ -327,7 +328,7 @@ export const section: FinalSection = {
 				{
 					question: 'Exponentially many decision trees can be built. How is one constructed?',
 					answer:
-						'Greedily: split the records on the immediate best attribute test, judged by the “goodness” of each test (for ID3, the highest information gain). Trying every possible tree is computationally infeasible.',
+						'Greedily: split the records on the immediate best attribute test (for ID3, the highest information gain). Trying every possible tree is computationally infeasible.',
 					cite: { deck: 'decision-trees', slide: [15, 20] }
 				},
 				{
@@ -397,16 +398,8 @@ export const section: FinalSection = {
 			short: 'Entropy and information gain',
 			facts: [
 				{
-					text: '**Entropy**: scores how mixed (impure) a node is. `Entropy(n) = −Σ_{i} p_{i} log_{2} p_{i}`, where p_{i} is the fraction of records of class i at the node. Lower means purer.',
+					text: '**Entropy**: scores how mixed (impure) a node is. Lower means purer. `Entropy(n) = −Σ_{i} p_{i} log_{2} p_{i}`, where p_{i} is the fraction of records of class i at the node.',
 					cite: { deck: 'decision-trees', slide: 34 }
-				},
-				{
-					text: '**Information gain**: the reduction in entropy from a split, `InformationGain = Entropy(S) − Σ_{i} (|S_{i}|/|S|) E(S_{i})`.',
-					cite: { deck: 'decision-trees', slide: 31 }
-				},
-				{
-					text: '**Choosing the split**: try every feature and pick the split with the highest gain.',
-					cite: { deck: 'decision-trees', slide: 31 }
 				},
 				{
 					text: '**Two-class entropy**: a pure node has entropy 0. An even node has entropy 1, the two-class maximum.',
@@ -415,15 +408,23 @@ export const section: FinalSection = {
 				{
 					text: '**Entropy above 1**: possible with more than two classes. The higher the impurity, the higher the entropy.',
 					cite: { deck: 'decision-trees', slide: 29 }
+				},
+				{
+					text: '**Information gain**: the reduction in entropy from a split. `InformationGain = Entropy(S) − Σ_{i} (|S_{i}|/|S|) E(S_{i})`.',
+					cite: { deck: 'decision-trees', slide: 31 }
+				},
+				{
+					text: '**Choosing the split**: try every feature and pick the split with the highest gain.',
+					cite: { deck: 'decision-trees', slide: 31 }
 				}
 			],
 			details: [
 				{
-					text: '**Entropy sum**: it runs over the c classes, and `0 log 0 = 0`.',
+					text: '**Entropy sum**: runs over the c classes, with `0 log 0 = 0`.',
 					cite: { deck: 'decision-trees', slide: 34 }
 				},
 				{
-					text: '**Nodes N1, N2, N3**: N1 with 0 and 6 records is pure, entropy 0. N2 with 1 and 5 has entropy 0.650. N3 with 3 and 3 is even (`p = 0.5`), entropy 1.',
+					text: '**Nodes N1, N2, N3**: N1 has 0 and 6 records, so it is pure: entropy 0. N2 has 1 and 5: entropy 0.650. N3 has 3 and 3, so it is even (`p = 0.5`): entropy 1.',
 					cite: { deck: 'decision-trees', slide: [35, 36] }
 				},
 				{
@@ -431,15 +432,15 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: 29 }
 				},
 				{
-					text: '**Gain in general**: `Δ(gain) = I(parent) − Σ_{j} (N(v_{j})/N) I(v_{j})` compares the parent’s impurity with the weighted impurity of the children. A larger gain is a better split.',
+					text: '**Gain in general**: compares the parent’s impurity with the weighted impurity of the children. `Δ(gain) = I(parent) − Σ_{j} (N(v_{j})/N) I(v_{j})`. A larger gain is a better split.',
+					cite: { deck: 'decision-trees', slide: 38 }
+				},
+				{
+					text: '**Impurity measures**: entropy, the Gini index `1 − Σ p_{i}^{2}`, and misclassification error `1 − max p_{i}`. The gain is named “information gain” when entropy is the impurity measure.',
 					cite: { deck: 'decision-trees', slide: [34, 38] }
 				},
 				{
-					text: '**Impurity measures**: “information gain” is the name when entropy is the impurity measure. The other measures are the Gini index, `1 − Σ p_{i}^{2}`, and misclassification error, `1 − max p_{i}`.',
-					cite: { deck: 'decision-trees', slide: [34, 38] }
-				},
-				{
-					text: '**Spam data**: 3 spam and 3 ham, so `Entropy_{START} = 1`. Suspicious Words is the best split (`IG_{SW} = 1`). `IG_{CI} = 0` means splitting on Contains Images reduced nothing.',
+					text: '**Spam data**: 3 spam and 3 ham, so `Entropy_{START} = 1`. Suspicious Words is the best split (`IG_{SW} = 1`). Splitting on Contains Images reduced nothing: `IG_{CI} = 0`.',
 					cite: { deck: 'decision-trees', slide: [32, 33] }
 				},
 				{
@@ -447,7 +448,7 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: [42, 43] }
 				},
 				{
-					text: '**Reducing the bias**: gain ratio (C4.5) divides the gain by Split_{Info}, which grows with the number of partitions. CART allows only binary splits.',
+					text: '**Gain ratio and binary splits**: two ways to reduce the bias toward many-valued attributes. Gain ratio (C4.5) divides the gain by Split_{Info}, which grows with the number of partitions. CART allows only binary splits.',
 					cite: { deck: 'decision-trees', slide: [42, 43] }
 				}
 			],
@@ -471,12 +472,12 @@ export const section: FinalSection = {
 				},
 				{
 					term: 'Gini index',
-					meaning: '`1 − Σ p_{i}^{2}`: 0 for a pure node, 0.5 at most for two classes.',
+					meaning: '`1 − Σ p_{i}^{2}`: 0 for a pure node, at most 0.5 for two classes.',
 					cite: { deck: 'decision-trees', slide: [34, 36] }
 				},
 				{
 					term: 'Misclassification error',
-					meaning: '`1 − max p_{i}`: 0 for a pure node, 0.5 at most for two classes.',
+					meaning: '`1 − max p_{i}`: 0 for a pure node, at most 0.5 for two classes.',
 					cite: { deck: 'decision-trees', slide: [34, 36] }
 				},
 				{
@@ -507,7 +508,7 @@ export const section: FinalSection = {
 						cite: { deck: 'decision-trees', slide: [46, 47] }
 					}
 				],
-				note: 'Gains are slide 47’s. The Yes/No counts are counted from the slide 46 table, and the weighted child entropy is computed from them, rounded to 3 places. The slides print neither column.'
+				note: 'The gains are from slide 47. The Yes/No counts are counted from the slide 46 table, and the weighted child entropy is computed from them, rounded to 3 places. The slides print neither column.'
 			},
 			code: {
 				label: 'Information gain on the spam data (slides 32–33)',
@@ -544,7 +545,7 @@ export const section: FinalSection = {
 				{
 					question: 'How does entropy help determine the best split?',
 					answer:
-						'It measures the impurity of the class (Defaulted Borrower) at a node. The impurity before a split is compared with the weighted impurity after it, and the split with the largest reduction (gain) is best.',
+						'It measures the impurity of the class (Defaulted Borrower) at a node. The impurity before a split is compared with the weighted impurity after it. The split with the largest reduction (gain) is best.',
 					cite: { deck: 'decision-trees', slide: [30, 31] }
 				},
 				{
@@ -588,7 +589,7 @@ export const section: FinalSection = {
 					question:
 						'Why does an ID attribute such as Student ID get the highest gain, and what fixes it?',
 					answer:
-						'Each value holds a single record, so every child is pure and the gain is the greatest possible, yet the split says nothing about new records. Remove it as a predictor. Gain ratio (C4.5) penalizes many partitions through Split_{Info}; CART uses only binary splits.',
+						'Each value holds a single record, so every child is pure and the gain is the greatest possible. Yet the split says nothing about new records. Fixes: remove it as a predictor, use gain ratio (C4.5), or allow only binary splits (CART).',
 					cite: { deck: 'decision-trees', slide: [42, 43] }
 				},
 				{
@@ -623,7 +624,7 @@ export const section: FinalSection = {
 				},
 				{
 					text: '**Post-pruning**: grows the tree to its maximum size, then prunes the branches likely due to overfitting. It tends to give better results than pre-pruning but costs more.',
-					cite: { deck: 'decision-trees', slide: [83, 86] }
+					cite: { deck: 'decision-trees', slide: 83 }
 				},
 				{
 					text: '**Occam’s Razor**: given two models with the same generalization (testing) error, the simpler model is preferred.',
@@ -633,19 +634,23 @@ export const section: FinalSection = {
 			details: [
 				{
 					text: '**Good model**: low training error and low generalization (testing) error.',
-					cite: { deck: 'decision-trees', slide: [66, 72] }
+					cite: { deck: 'decision-trees', slide: 72 }
+				},
+				{
+					text: '**Reasons for overfitting**: presence of noise and lack of representative samples.',
+					cite: { deck: 'decision-trees', slide: 74 }
 				},
 				{
 					text: '**Small and large trees**: a small tree underfits, with large training and testing error rates. A tree that is too large “almost perfectly fits” the training data but does not generalize to testing examples.',
 					cite: { deck: 'decision-trees', slide: 73 }
 				},
 				{
-					text: '**Reasons for overfitting**: presence of noise and lack of representative samples. Overfitting involves splitting on an irrelevant feature.',
-					cite: { deck: 'decision-trees', slide: [74, 79] }
+					text: '**Deeper trees**: the likelihood of overfitting increases as a tree gets deeper, because its classifications rest on smaller subsets of the training data. Overfitting involves splitting on an irrelevant feature.',
+					cite: { deck: 'decision-trees', slide: 79 }
 				},
 				{
-					text: '**Deeper trees**: the likelihood of overfitting increases as a tree gets deeper, because its classifications rest on smaller subsets of the training data.',
-					cite: { deck: 'decision-trees', slide: [74, 79] }
+					text: '**Advantages of pruning**: pruned (smaller) trees are easier to interpret and have higher generalization accuracy.',
+					cite: { deck: 'decision-trees', slide: [88, 89] }
 				},
 				{
 					text: '**Pre-pruning trade-off**: computationally efficient and works well for small datasets, but stopping too early fails to create the most effective trees.',
@@ -653,14 +658,10 @@ export const section: FinalSection = {
 				},
 				{
 					text: '**Cost complexity pruning**: a nonnegative α sets the trade-off between misclassification error and model complexity (tree size). A larger α prefers smaller trees.',
-					cite: { deck: 'decision-trees', slide: [83, 86] }
+					cite: { deck: 'decision-trees', slide: 86 }
 				},
 				{
-					text: '**Complex models**: additional components in a more complex model have a greater chance of being fitted purely by chance.',
-					cite: { deck: 'decision-trees', slide: [88, 89] }
-				},
-				{
-					text: '**Advantages of pruning**: pruned (smaller) trees are easier to interpret and have higher generalization accuracy.',
+					text: '**Reason for Occam’s Razor**: a more complex model has additional components, and these have a greater chance of being fitted purely by chance.',
 					cite: { deck: 'decision-trees', slide: [88, 89] }
 				}
 			],
@@ -831,7 +832,7 @@ export const section: FinalSection = {
 				{
 					question: 'Like `max_depth`, α is a hyperparameter: how is it chosen?',
 					answer:
-						'By k-fold cross-validation on the training set, with a grid search over the candidate values. Not with the test set, which would make its score optimistic; look at the test set once, at the very end.',
+						'By k-fold cross-validation on the training set, with a grid search over the candidate values. Not with the test set: tuning on it makes its score optimistic. The test set is looked at once, at the very end.',
 					cite: { deck: 'decision-trees', slide: [90, 92] }
 				},
 				{
@@ -861,11 +862,11 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: 96 }
 				},
 				{
-					text: '**Nonlinear decision regions**: each test compares one attribute with a value, so a tree cuts the feature space into axis-parallel rectangles and can separate nonlinear regions.',
+					text: '**Nonlinear decision regions**: a tree can separate nonlinear regions. Each test compares one attribute with a value, so the tree cuts the feature space into axis-parallel rectangles.',
 					cite: { deck: 'decision-trees', slide: 95 }
 				},
 				{
-					text: '**Trees vs. linear models**: a linear model separates a linear true boundary perfectly and a decision tree cannot. For a nonlinear, box-shaped true boundary it is the reverse.',
+					text: '**Trees vs. linear models**: with a linear true boundary, a linear model separates the two regions perfectly and a tree cannot. With a nonlinear, box-shaped true boundary, only the tree can.',
 					cite: { deck: 'decision-trees', slide: [93, 94] }
 				}
 			],
@@ -883,7 +884,7 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: 97 }
 				},
 				{
-					text: '**Figure 4.20**: the tree `x < 0.43`, then `y < 0.47` (left) or `y < 0.33` (right), separates the 15 points of two classes exactly, with leaves 4/0, 0/4, 0/3, 4/0.',
+					text: '**Figure 4.20**: the tree tests `x < 0.43`, then `y < 0.47` on the left or `y < 0.33` on the right. It separates the 15 points of two classes exactly, with leaves 4/0, 0/4, 0/3, 4/0.',
 					cite: { deck: 'decision-trees', slide: 95 }
 				},
 				{
@@ -899,7 +900,7 @@ export const section: FinalSection = {
 					cite: { deck: 'ml-intro', slide: [20, 22] }
 				},
 				{
-					text: '**Linear classifier cons**: the listed cons are that it works for two classes and that data may not be linearly separable. Then no line separates the classes perfectly.',
+					text: '**Linear classifier cons**: as listed, it works for two classes and data may not be linearly separable. Then no line separates the classes perfectly.',
 					cite: { deck: 'ml-intro', slide: [20, 22] }
 				}
 			],

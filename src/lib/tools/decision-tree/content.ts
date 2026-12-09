@@ -1,6 +1,7 @@
 /**
  * Statements and questions from the Decision Trees deck shown under the
- * decision tree tool, each with the slides it comes from.
+ * decision tree tool, each with the slides it comes from. The text uses the
+ * inline markup (rich-text.ts): X_{i} subscripts, identifiers in backticks.
  */
 import type { Citation } from '$lib/lectures';
 
@@ -32,11 +33,11 @@ export const NOTES: readonly NoteSection[] = [
 		title: 'Hunt’s algorithm',
 		cite: { deck: 'decision-trees', slide: [16, 20] },
 		points: [
-			'D_t is the set of training records that reach a node t.',
-			'If all records in D_t belong to the same class y_t, t is a leaf node labelled y_t.',
-			'If D_t is empty, t is a leaf node whose class is the majority class of the records in its parent.',
-			'If D_t contains records of more than one class, use an attribute test to split the data into smaller subsets, and apply the procedure to each subset.',
-			'If all records in D_t have identical attributes except for the class label, declare a leaf with the majority class of D_t.',
+			'D_{t} is the set of training records that reach a node t.',
+			'If all records in D_{t} belong to the same class y_{t}, t is a leaf node labelled y_{t}.',
+			'If D_{t} is empty, t is a leaf node whose class is the majority class of the records in its parent.',
+			'If D_{t} contains records of more than one class, use an attribute test to split the data into smaller subsets, and apply the procedure to each subset.',
+			'If all records in D_{t} have identical attributes except for the class label, declare a leaf with the majority class of D_{t}.',
 			'The split is chosen greedily (the immediate best option); for now, splitting goes on until it cannot.'
 		],
 		preset: { id: 'loan-hunt', label: 'Hunt’s algorithm: growing a tree' }
@@ -60,10 +61,10 @@ export const NOTES: readonly NoteSection[] = [
 		title: 'Impurity and gain',
 		cite: { deck: 'decision-trees', slide: [28, 38] },
 		points: [
-			'Entropy(n) = −Σ p_i log₂ p_i; Gini(n) = 1 − Σ [p_i]²; MisclassificationError(n) = 1 − max p_i, with p_i the fraction of records in class i and 0 log 0 = 0.',
+			'Entropy(n) = −Σ p_{i} log₂ p_{i}; Gini(n) = 1 − Σ [p_{i}]²; MisclassificationError(n) = 1 − max p_{i}, with p_{i} the fraction of records in class i and 0 log 0 = 0.',
 			'Each measure scores how mixed a node is: lower means purer. The higher the impurity, the higher the entropy.',
-			'Δ(gain) = I(parent) − Σ_j (N(v_j)/N) I(v_j): the impurity of the parent minus the weighted impurity of the children. Larger gain means a better split.',
-			'Information gain is the gain with entropy as the impurity measure: Entropy(S) − Σ_i (|S_i|/|S|) E(S_i).',
+			'Δ(gain) = I(parent) − Σ_{j} (N(v_{j})/N) I(v_{j}): the impurity of the parent minus the weighted impurity of the children. Larger gain means a better split.',
+			'Information gain is the gain with entropy as the impurity measure: Entropy(S) − Σ_{i} (|S_{i}|/|S|) E(S_{i}).',
 			'The measures are consistent, but the attribute chosen as the test condition may vary with the measure.'
 		],
 		preset: { id: 'spam-gain', label: 'Spam: information gain of each feature' }
@@ -75,7 +76,7 @@ export const NOTES: readonly NoteSection[] = [
 		points: [
 			'Nominal attributes: a multiway split (as many partitions as distinct values) or a binary split grouping the values. CART only creates binary splits.',
 			'Ordinal attributes: groupings must not violate the order (Shirt Size {Small, Large} | {Medium, Extra Large} is not allowed).',
-			'Continuous attributes: a binary comparison test (A ≤ v) or (A > v) over all candidate positions v, or a multiway split into ranges v_i ≤ A < v_{i+1}.',
+			'Continuous attributes: a binary comparison test (A ≤ v) or (A > v) over all candidate positions v, or a multiway split into ranges v_{i} ≤ A < v_{i+1}.',
 			'Brute force tries every value as v: O(n) candidates, each needing a pass over the records, O(n²). Sorting first makes it O(n log n); the candidates are the midpoints between adjacent records (slides 39–41).'
 		],
 		preset: { id: 'loan-income', label: 'Splitting Annual Income' }
@@ -87,7 +88,7 @@ export const NOTES: readonly NoteSection[] = [
 		points: [
 			'Entropy and Gini favor attributes with a large number of distinct values: a Student ID split gives perfectly pure children and the greatest gain, but should have been removed as a predictor.',
 			'Fixes: restrict tests to binary splits (CART), or use the gain ratio.',
-			'GainRatio = Δ_info / Split_Info, Split_Info = −Σ P(v_i) log₂ P(v_i) over the k partitions. Many partitions make Split_Info larger and reduce the gain ratio. C4.5 uses the gain ratio.'
+			'GainRatio = Δ_{info} / Split_{Info}, Split_{Info} = −Σ P(v_{i}) log₂ P(v_{i}) over the k partitions. Many partitions make Split_{Info} larger and reduce the gain ratio. C4.5 uses the gain ratio.'
 		],
 		preset: { id: 'car-gain-ratio', label: 'Gain ratio against many values' }
 	},
@@ -109,10 +110,10 @@ export const NOTES: readonly NoteSection[] = [
 		cite: { deck: 'decision-trees', slide: [80, 89] },
 		points: [
 			'Pruning removes subtrees that are likely due to noise and sample variance; the pruned tree is no longer consistent with the training set.',
-			'Pre-pruning (early stopping): stop when a partition has fewer records than a threshold, when the gain is not worth the split, or when the tree reaches a depth limit (scikit-learn: max_depth, min_samples_leaf, min_samples_split, min_impurity_decrease). Computationally efficient, but stopping too early fails to create the most effective trees.',
+			'Pre-pruning (early stopping): stop when a partition has fewer records than a threshold, when the gain is not worth the split, or when the tree reaches a depth limit (scikit-learn: `max_depth`, `min_samples_leaf`, `min_samples_split`, `min_impurity_decrease`). Computationally efficient, but stopping too early fails to create the most effective trees.',
 			'Post-pruning grows the tree to its maximum size, then prunes the branches likely due to overfitting. It tends to give better results, but costs more because the entire tree is grown.',
 			'Reduced error pruning: starting at the leaves, each node is replaced with its most popular class; if the accuracy on a validation set (set aside from the training set) is not affected, the change is kept.',
-			'Cost complexity pruning compares pruned subtrees on a validation sample using a penalty α for tree size (scikit-learn: ccp_alpha).',
+			'Cost complexity pruning compares pruned subtrees on a validation sample using a penalty α for tree size (scikit-learn: `ccp_alpha`).',
 			'Smaller trees are easier to interpret and generalize better.'
 		],
 		preset: { id: 'm1-prune', label: 'Reduced-error pruning of M1' }

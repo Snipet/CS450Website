@@ -3,6 +3,7 @@ import {
 	fraction,
 	gainFormula,
 	gainName,
+	SPLIT_INFO,
 	gainRatioFormula,
 	impurityFormula,
 	splitInfoFormula,
@@ -44,7 +45,8 @@ describe('formulas as the slides write them', () => {
 			'−(4/20) log₂(4/20) − (8/20) log₂(8/20) − (8/20) log₂(8/20) = 1.522'
 		);
 		expect(gainRatioFormula(0.6203, 1.5219, 0.4076, 4)).toBe('0.6203 / 1.5219 = 0.4076');
-		expect(gainRatioFormula(0, 0, 0)).toBe('0 / 0: Split_Info is 0, so the ratio is 0');
+		expect(gainRatioFormula(0, 0, 0)).toBe('0 / 0: Split_{Info} is 0, so the ratio is 0');
+		expect(SPLIT_INFO).toBe('Split_{Info}');
 	});
 
 	it('fractions and names', () => {

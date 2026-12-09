@@ -491,12 +491,7 @@
 
 <ToolPage {tool}>
 	{#snippet actions()}
-		<PresetMenu
-			presets={menuPresets}
-			selected={presetId}
-			onselect={loadPreset}
-			align="end"
-		/>
+		<PresetMenu presets={menuPresets} selected={presetId} onselect={loadPreset} align="end" />
 	{/snippet}
 
 	<div class="tool" bind:this={top}>

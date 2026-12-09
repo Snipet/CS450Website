@@ -13,7 +13,7 @@ export const section: FinalSection = {
 			short: 'Why ensembles work',
 			facts: [
 				{
-					text: '**Ensemble method**: constructs and uses a set of base classifiers. Each model votes on the class of a test instance, and the class with the most votes is assigned.',
+					text: '**Ensemble method**: constructs and uses a set of base classifiers. Each model votes on a test instance’s class. The class with the most votes is assigned.',
 					cite: { deck: 'ensembles', slide: 3 }
 				},
 				{
@@ -25,11 +25,11 @@ export const section: FinalSection = {
 					cite: { deck: 'ensembles', slide: 5 }
 				},
 				{
-					text: '**Base classifier error**: for a two-class problem it must be ε < .5. When ε > 0.5 the ensemble performs worse than a single base classifier.',
+					text: '**Base classifier error**: for a two-class problem it must be ε < 0.5. When ε > 0.5 the ensemble performs worse than a single base classifier.',
 					cite: { deck: 'ensembles', slide: [6, 7] }
 				},
 				{
-					text: '**Unstable classifiers**: sensitive to minor perturbations in the training set, with high variability (decision trees, for example). Ensemble methods work best with them.',
+					text: '**Unstable classifiers**: ensemble methods work best with them. They are sensitive to minor perturbations in the training set and have high variability (decision trees, for example).',
 					cite: { deck: 'ensembles', slide: 16 }
 				}
 			],
@@ -37,6 +37,10 @@ export const section: FinalSection = {
 				{
 					text: '**Decision tree accuracy**: ensemble methods usually greatly improve it. They can also be applied to other learning algorithms.',
 					cite: { deck: 'ensembles', slide: 2 }
+				},
+				{
+					text: '**Some correlation**: completely independent base classifiers are difficult to get in practice. Ensembles have been shown to improve classification accuracy even with some correlation.',
+					cite: { deck: 'ensembles', slide: 6 }
 				},
 				{
 					text: '**Identical classifiers**: 25 identical binary base classifiers, each with ε = 0.35, vote the same way on every test instance. The ensemble error rate is still 0.35.',
@@ -47,11 +51,7 @@ export const section: FinalSection = {
 					cite: { deck: 'ensembles', slide: 5 }
 				},
 				{
-					text: '**Some correlation**: completely independent base classifiers are difficult to get in practice. Ensembles have been shown to improve classification accuracy even with some correlation.',
-					cite: { deck: 'ensembles', slide: 6 }
-				},
-				{
-					text: '**Error rate comparison**: for 25 base classifiers as ε varies, identical classifiers give the dashed diagonal (ensemble error = ε) and independent classifiers the solid curve.',
+					text: '**Error rate comparison**: ensemble error of 25 base classifiers as ε varies. The dashed diagonal shows identical classifiers (ensemble error = ε). The solid curve shows independent classifiers.',
 					cite: { deck: 'ensembles', slide: 7 }
 				},
 				{
@@ -107,7 +107,7 @@ export const section: FinalSection = {
 					question:
 						'How can an ensemble method improve a classifier’s performance? (25 binary classifiers, each with ε = 0.35)',
 					answer:
-						'By combining base classifiers whose errors are independent (uncorrelated). Identical classifiers vote alike, so the error stays at 0.35. Independent ones err only when 13 or more of the 25 are wrong: 0.06, much less than 35%.',
+						'By combining independent base classifiers (uncorrelated errors). Identical classifiers vote alike, so the error stays at 0.35. With independent ones, the vote is wrong only when 13 or more of the 25 are wrong: 0.06, much less than 35%.',
 					cite: { deck: 'ensembles', slide: [4, 5] }
 				},
 				{
@@ -134,14 +134,15 @@ export const section: FinalSection = {
 				{
 					question:
 						'Fill in the blank: for a two-class problem, each base classifier’s error rate must be less than ____.',
-					answer: '.5 (0.5). A base classifier must do no worse than random guessing.',
+					answer:
+						'0.5, written ε < .5 on the slide. A base classifier must do no worse than random guessing.',
 					cite: { deck: 'ensembles', slide: 6 }
 				},
 				{
 					question:
 						'Why do ensemble methods work best with unstable classifiers such as decision trees?',
 					answer:
-						'They are sensitive to minor perturbations in the training set, so different training sets give different classifiers with less correlated errors. The vote averages out their high variability.',
+						'They are sensitive to minor perturbations in the training set. Different training sets therefore give different classifiers, whose errors are less correlated. The vote averages out their high variability.',
 					cite: { deck: 'ensembles', slide: 16 }
 				}
 			]
@@ -154,10 +155,6 @@ export const section: FinalSection = {
 			short: 'Constructing an ensemble',
 			facts: [
 				{
-					text: '**General procedure**: construct a set of base classifiers from the training data, then predict an unseen record’s class label by aggregating their predictions.',
-					cite: { deck: 'ensembles', slide: 9 }
-				},
-				{
 					text: '**Training set**: resample the original data into multiple training sets and build a classifier from each. Bagging and boosting do this.',
 					cite: { deck: 'ensembles', slide: 12 }
 				},
@@ -166,7 +163,7 @@ export const section: FinalSection = {
 					cite: { deck: 'ensembles', slide: 13 }
 				},
 				{
-					text: '**Class labels**: used when there is a large number of classes. The problem is transformed into many binary class problems.',
+					text: '**Class labels**: transform a problem with a large number of classes into many binary class problems. Each base classifier gets a random partition of the classes into two subsets.',
 					cite: { deck: 'ensembles', slide: 14 }
 				},
 				{
@@ -176,11 +173,15 @@ export const section: FinalSection = {
 			],
 			details: [
 				{
+					text: '**General procedure**: construct a set of base classifiers from the training data. Then predict the class label of an unseen record by aggregating their predictions.',
+					cite: { deck: 'ensembles', slide: 9 }
+				},
+				{
 					text: '**Three-step diagram**: step 1 creates multiple data sets D_{1} … D_{t} from the original training data D. Step 2 builds multiple classifiers C_{1} … C_{t}. Step 3 combines the classifiers into C*.',
 					cite: { deck: 'ensembles', slide: 10 }
 				},
 				{
-					text: '**Sampling distribution**: equal probability or weighted. It determines how likely each example is to be selected for a training set.',
+					text: '**Sampling distribution**: determines how likely each example is to be selected for a training set. Examples: equal probability, weighted.',
 					cite: { deck: 'ensembles', slide: 12 }
 				},
 				{
@@ -188,11 +189,11 @@ export const section: FinalSection = {
 					cite: { deck: 'ensembles', slide: 13 }
 				},
 				{
-					text: '**Class-label training**: randomly partition the class labels into two disjoint subsets A_{0} (class 0) and A_{1} (class 1), train a base classifier on this reassignment, and repeat once for each base classifier.',
+					text: '**Class-label training**: randomly partition the class labels into two disjoint subsets, A_{0} (class 0) and A_{1} (class 1). Train a base classifier on this reassignment. Repeat once for each base classifier.',
 					cite: { deck: 'ensembles', slide: 14 }
 				},
 				{
-					text: '**Class-label testing**: each base classifier predicts one of its two subsets, every class in that subset receives a vote, and the class with the highest count wins.',
+					text: '**Class-label testing**: each base classifier predicts one of its two subsets. Every class in that subset receives a vote. The class with the highest count wins.',
 					cite: { deck: 'ensembles', slide: 14 }
 				},
 				{
@@ -201,13 +202,13 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'The four ways to construct an ensemble classifier',
+				caption: 'Four ways to construct an ensemble classifier',
 				columns: ['Method', 'What is varied', 'Example'],
 				rows: [
 					{
 						cells: [
 							'Manipulating the training set',
-							'The original data is resampled (equal probability or weighted) into multiple training sets',
+							'Training sets resampled from the original data (equal probability or weighted)',
 							'Bagging, boosting'
 						],
 						cite: { deck: 'ensembles', slide: 12 }
@@ -224,7 +225,7 @@ export const section: FinalSection = {
 						cells: [
 							'Manipulating the class labels',
 							'Each base classifier gets a random partition of the classes into A_{0} (class 0) and A_{1} (class 1)',
-							'Problems with a large number of classes, turned into binary problems'
+							'A large number of classes, turned into binary problems'
 						],
 						cite: { deck: 'ensembles', slide: 14 }
 					},
@@ -232,7 +233,7 @@ export const section: FinalSection = {
 						cells: [
 							'Manipulating the learning algorithm',
 							'The algorithm is randomized, so the same data gives different models',
-							'Decision tree induction that splits on a random one of the top k attributes'
+							'Decision trees that split on a random one of the top k attributes'
 						],
 						cite: { deck: 'ensembles', slide: 15 }
 					}
@@ -277,7 +278,7 @@ export const section: FinalSection = {
 					question:
 						'Problem: classes {a, b, c, d}. Three base classifiers have A_{1} = {c, d}, {b, d} and {b, c}; each A_{0} holds the other two classes. On a test instance they predict class 1, 1 and 0. Which class wins?',
 					answer:
-						'Class d. The predicted subsets are {c, d}, {b, d} and {a, d}, and every class in a predicted subset gets a vote. The counts are a 1, b 1, c 1, d 3.',
+						'Class d. The predicted subsets are {c, d}, {b, d} and {a, d}. Every class in a predicted subset gets a vote: a 1, b 1, c 1, d 3.',
 					cite: { deck: 'ensembles', slide: 14 }
 				},
 				{
@@ -302,11 +303,11 @@ export const section: FinalSection = {
 			short: 'Bagging and boosting',
 			facts: [
 				{
-					text: '**Bagging**: bootstrap aggregating. It repeatedly samples the training set with replacement under a uniform probability distribution, giving every instance an equal chance.',
+					text: '**Bagging**: bootstrap aggregating. It repeatedly samples the training set with replacement. Every instance has an equal chance of being picked (uniform distribution).',
 					cite: { deck: 'ensembles', slide: 17 }
 				},
 				{
-					text: '**Bootstrap sample**: each D_{i} has the training set’s size and, on average, 63% of the original training data. Some instances may be picked several times, others not at all.',
+					text: '**Bootstrap sample**: each D_{i} is the same size as the training set. An instance may be picked several times or not at all. On average D_{i} contains 63% of the original training data.',
 					cite: { deck: 'ensembles', slide: 17 }
 				},
 				{
@@ -314,45 +315,45 @@ export const section: FinalSection = {
 					cite: { deck: 'ensembles', slide: [25, 26] }
 				},
 				{
-					text: '**Reweighted examples**: every instance starts with weight 1/N. After each round, weights increase for incorrectly classified instances and decrease for correctly classified ones.',
+					text: '**Reweighted examples**: every instance starts with weight 1/N. After each round, incorrectly classified instances get more weight and correctly classified ones get less.',
 					cite: { deck: 'ensembles', slide: 26 }
 				},
 				{
-					text: '**AdaBoost**: a base classifier’s importance α_{i} depends on its error rate ε_{i}. α_{i} also sets the factor by which the instance weights are updated after the round.',
+					text: '**AdaBoost**: a base classifier’s importance α_{i} depends on its error rate ε_{i}. α_{i} is also used to update the instance weights after each round.',
 					cite: { deck: 'ensembles', slide: [29, 31] }
 				}
 			],
 			details: [
 				{
-					text: '**Selection probability**: an instance is selected for D_{i} with probability `1 − (1 − 1/N)^{N}`, which converges to `1 − 1/e = 0.632`. About 37% of the instances are left out.',
-					cite: { deck: 'ensembles', slide: 17 }
+					text: '**Bagging algorithm**: each of t iterations samples n instances with replacement from the n training instances, applies the learning algorithm, and stores the model. To classify, return the class the t models predict most often.',
+					cite: { deck: 'ensembles', slide: 18 }
 				},
 				{
-					text: '**Bagging algorithm**: with n training instances, each of t iterations samples n instances with replacement, applies the learning algorithm and stores the model. To classify, return the class the t models predict most often.',
-					cite: { deck: 'ensembles', slide: 18 }
+					text: '**Selection probability**: an instance is selected for D_{i} with probability `1 − (1 − 1/N)^{N}`, which converges to `1 − 1/e = 0.632`. About 37% of the instances are left out.',
+					cite: { deck: 'ensembles', slide: 17 }
 				},
 				{
 					text: '**Bagging example**: 10 instances with x = 0.1 … 1 and y = 1, 1, 1, −1, −1, −1, −1, 1, 1, 1. The best single decision stump (`x <= 0.35` or `x <= 0.75`) is 70% accurate.',
 					cite: { deck: 'ensembles', slide: 19 }
 				},
 				{
-					text: '**10 bagged stumps**: one stump per bootstrap sample. Their majority vote classifies all 10 instances correctly (100%), which in effect is a decision tree of depth 2.',
+					text: '**10 bagged stumps**: one stump per bootstrap sample. Their majority vote classifies all 10 instances correctly (100%). In effect the ensemble is a decision tree of depth 2.',
 					cite: { deck: 'ensembles', slide: [19, 24] }
 				},
 				{
-					text: '**Reduced variance**: bagging reduces variance and does not focus on any particular training instance, so it is less susceptible to overfitting with noisy data and robust to minor perturbations in the training set.',
+					text: '**Reduced variance**: bagging reduces variance. It does not focus on any particular training instance. It is therefore less susceptible to overfitting with noisy data, and robust to minor perturbations in the training set.',
 					cite: { deck: 'ensembles', slide: 24 }
 				},
 				{
-					text: '**Stable classifiers**: not much variance. Bagging can degrade performance here, because the “training set is ~37% smaller than original data”: a sample of the original size holds only about 63% of the distinct original instances.',
+					text: '**Stable classifiers**: not much variance. Bagging can degrade performance, because the “training set is ~37% smaller than original data”. A sample of the original size holds only about 63% of the distinct original instances.',
 					cite: { deck: 'ensembles', slide: 24 }
 				},
 				{
-					text: '**Error and importance**: `ε_{i} = (1/N) [Σ_{j} ω_{j} I(C_{i}(x_{j}) ≠ y_{j})]` and `α_{i} = ½ ln((1 − ε_{i})/ε_{i})`. α_{i} is large and positive when ε_{i} is close to 0 and large and negative when it is close to 1.',
+					text: '**Error and importance**: the error is `ε_{i} = (1/N) [Σ_{j} ω_{j} I(C_{i}(x_{j}) ≠ y_{j})]`. The importance is `α_{i} = ½ ln((1 − ε_{i})/ε_{i})`. α_{i} is large and positive when ε_{i} is close to 0, large and negative when ε_{i} is close to 1.',
 					cite: { deck: 'ensembles', slide: [29, 30] }
 				},
 				{
-					text: '**Weight update**: after round j, each weight is multiplied by `e^{−α_{j}}` if the instance was classified correctly and by `e^{α_{j}}` if not, then divided by the normalization factor Z_{j} so that the weights sum to 1.',
+					text: '**Weight update**: after round j, a weight is multiplied by `e^{−α_{j}}` if its instance was classified correctly and by `e^{α_{j}}` if not. All weights are then divided by the normalization factor Z_{j}, so they sum to 1.',
 					cite: { deck: 'ensembles', slide: 31 }
 				}
 			],
@@ -360,7 +361,7 @@ export const section: FinalSection = {
 				{
 					term: 'Bagging (bootstrap aggregating)',
 					meaning:
-						'An ensemble method that repeatedly samples the training set with replacement under a uniform distribution and builds one classifier from each sample.',
+						'An ensemble method that manipulates the training set: it repeatedly samples with replacement under a uniform distribution and builds one classifier from each sample.',
 					cite: { deck: 'ensembles', slide: [17, 18] }
 				},
 				{
@@ -415,7 +416,7 @@ export const section: FinalSection = {
 					{
 						cells: [
 							'Each D_{i}',
-							'A bootstrap sample drawn with replacement, the same size as the training set, holding about 63% of the distinct original instances',
+							'Bootstrap sample: drawn with replacement, same size as the training set, about 63% of the distinct original instances',
 							'Drawn with replacement according to the current weights ω (1/N each at the start)'
 						]
 					},
@@ -437,7 +438,7 @@ export const section: FinalSection = {
 					{
 						cells: [
 							'Effect',
-							'Reduces variance and is less susceptible to overfitting with noisy data. Can degrade performance with stable base classifiers.',
+							'Reduces variance. Less susceptible to overfitting with noisy data. Can degrade performance with stable base classifiers.',
 							'Focuses on the instances that are harder to classify'
 						],
 						cite: { deck: 'ensembles', slide: [24, 25] }
@@ -474,7 +475,7 @@ export const section: FinalSection = {
 					question:
 						'What is the best performance of a decision stump on this data (x = 0.1 … 1, y = 1, 1, 1, −1, −1, −1, −1, 1, 1, 1)?',
 					answer:
-						'70% accuracy, with the best splits `x <= 0.35` and `x <= 0.75`. Each of them misclassifies three instances.',
+						'70% accuracy. The best splits are `x <= 0.35` and `x <= 0.75`. Each of them misclassifies three instances.',
 					cite: { deck: 'ensembles', slide: 19 }
 				},
 				{
@@ -487,21 +488,21 @@ export const section: FinalSection = {
 					question:
 						'Problem: at x = 0.1 the ten bagged stumps vote 1, 1, 1, 1, 1, −1, −1, −1, −1, 1. What does the ensemble predict?',
 					answer:
-						'Class 1, the true class: the sum is 6 − 4 = 2, so the sign is 1. Across all ten test instances the sums are 2, 2, 2, −6, −6, −6, −6, 2, 2, 2, and every sign matches the true class, for 100% accuracy.',
+						'Class 1, the true class. The sum is 6 − 4 = 2, so the sign is 1. Across all ten test instances the sums are 2, 2, 2, −6, −6, −6, −6, 2, 2, 2. Every sign matches the true class: 100% accuracy.',
 					cite: { deck: 'ensembles', slide: 23 }
 				},
 				{
 					question:
 						'What is the chance that a particular instance is not picked for a bootstrap sample of size N?',
 					answer:
-						'`(1 − 1/N)^{N} ≈ e^{−1} = 0.368`, a 36.8% chance: each of the N draws misses the instance with probability 1 − 1/N. For N = 10 it is `0.9^{10} ≈ 0.349`. The sample holds about 63.2% of the original instances.',
+						'`(1 − 1/N)^{N} ≈ e^{−1} = 0.368`, a 36.8% chance. Each of the N draws misses the instance with probability 1 − 1/N. For N = 10 it is `0.9^{10} ≈ 0.349`. The sample holds about 63.2% of the original instances.',
 					cite: { deck: 'ensembles', slide: 17 }
 				},
 				{
 					question:
 						'Why may examples that were not chosen in the previous boosting round (instances #1 and #5) have a better chance of being selected in the next round?',
 					answer:
-						'They were not trained on, so the predictions on them are likely to be wrong, and misclassified instances have their weights increased. As the rounds proceed, the hardest instances become even more prevalent: instance #4 is drawn once, then three times, then five times.',
+						'The classifier was not trained on them, so its predictions for them are likely to be wrong. Misclassified instances have their weights increased. As the rounds proceed, the hardest instances become even more prevalent: instance #4 is drawn 1, then 3, then 5 times.',
 					cite: { deck: 'ensembles', slide: 27 }
 				},
 				{
@@ -515,7 +516,7 @@ export const section: FinalSection = {
 					question:
 						'AdaBoost final prediction: at x = 0.1 the three stumps, with α = 1.738, 2.7784 and 4.1195, predict −1, 1 and 1. What is the prediction?',
 					answer:
-						'Class 1: `−1 × 1.738 + 1 × 2.7784 + 1 × 4.1195 = 5.16 > 0`. The sums are 5.16 for x = 0.1–0.3, −3.08 for x = 0.4–0.7 and 0.397 for x = 0.8–1, so all ten instances are classified correctly. The slide’s Sign row prints −1 at x = 0.3, but the sum 5.16 gives sign 1.',
+						'Class 1: `−1 × 1.738 + 1 × 2.7784 + 1 × 4.1195 = 5.16 > 0`. The sums are 5.16 for x = 0.1–0.3, −3.08 for x = 0.4–0.7 and 0.397 for x = 0.8–1. All ten instances are classified correctly. The slide’s Sign row prints −1 at x = 0.3, but the sum 5.16 gives sign 1.',
 					cite: { deck: 'ensembles', slide: 37 }
 				},
 				{
@@ -529,7 +530,7 @@ export const section: FinalSection = {
 					question:
 						'True or false: bagging can degrade performance when the base classifiers are stable.',
 					answer:
-						'True. Bagging reduces variance, and a stable classifier has little variance to reduce, while each bootstrap sample has about 37% fewer distinct instances than the original data.',
+						'True. A stable classifier has little variance for bagging to reduce. Each bootstrap sample also has about 37% fewer distinct instances than the original data.',
 					cite: { deck: 'ensembles', slide: 24 }
 				},
 				{
@@ -574,7 +575,7 @@ export const section: FinalSection = {
 			],
 			details: [
 				{
-					text: '**Decision tree classifiers**: random forests are designed for them, whereas bagging and boosting can be applied to other learning algorithms.',
+					text: '**Decision tree classifiers**: random forests are designed for them. Bagging and boosting can be applied to other learning algorithms.',
 					cite: { deck: 'ensembles', slide: 39 }
 				},
 				{
@@ -586,7 +587,7 @@ export const section: FinalSection = {
 					cite: { deck: 'ensembles', slide: 39 }
 				},
 				{
-					text: '**Bagged decision trees**: bagging using decision trees is a special case of random forests. With all d features (and bootstrap samples) the forest is just bagged decision trees.',
+					text: '**Bagged decision trees**: a special case of random forests. A forest that considers all d features at each split (with bootstrap samples) is just bagged decision trees.',
 					cite: { deck: 'ensembles', slide: 39 }
 				},
 				{
@@ -594,15 +595,15 @@ export const section: FinalSection = {
 					cite: { deck: 'ensembles', slide: 41 }
 				},
 				{
-					text: '**Common subset sizes**: `log_{2}d + 1` for d features is commonly used. scikit-learn’s default for classification is `sqrt(d)`, set by `max_features`. For d = 16 that gives 5 or 4 features.',
+					text: '**Common subset sizes**: `log_{2}d + 1` for d features is commonly used. scikit-learn’s default for classification is `sqrt(d)`, set by `max_features`. For d = 16 these give 5 and 4 features.',
 					cite: { deck: 'ensembles', slide: [41, 42] }
 				},
 				{
-					text: '**24 data sets**: the forest equals the tree on Credit and Horse and is less accurate on Iris and Led7. For example, Glass goes from 67.29% to 78.04% and Tic-tac-toe from 83.72% to 95.82%.',
+					text: '**24 data sets**: the forest equals the tree on Credit and Horse and is less accurate on Iris and Led7. Among the 20 gains, Glass goes from 67.29% to 78.04% and Tic-tac-toe from 83.72% to 95.82%.',
 					cite: { deck: 'ensembles', slide: 45 }
 				},
 				{
-					text: '**Drawback**: combined models, with tens or hundreds of individual models, are rather hard to analyze.',
+					text: '**Disadvantage**: combined models are rather hard to analyze, with tens or hundreds of individual models.',
 					cite: { deck: 'ensembles', slide: 46 }
 				}
 			],
@@ -637,7 +638,12 @@ export const section: FinalSection = {
 				{
 					term: 'Out-of-bag (OOB) error',
 					meaning:
-						'Each example is predicted using only the trees that never saw it: a validation estimate with no separate split and no extra training. `oob_score=True` reports it as `oob_score_`.',
+						'Each example is predicted using only the trees that never saw it: a validation estimate with no separate split and no extra training.',
+					cite: { deck: 'ensembles', slide: 43 }
+				},
+				{
+					term: '`oob_score_`',
+					meaning: 'The out-of-bag estimate, reported by the forest when `oob_score=True`.',
 					cite: { deck: 'ensembles', slide: 43 }
 				},
 				{
@@ -679,7 +685,7 @@ export const section: FinalSection = {
 						cells: [
 							'Accuracy on 24 data sets',
 							'Mean 81.65%',
-							'Mean 85.36%; higher than the tree on 20 data sets, equal on 2, lower on 2'
+							'Mean 85.36%. Higher than the tree on 20 data sets, equal on 2, lower on 2.'
 						],
 						cite: { deck: 'ensembles', slide: 45 }
 					},
@@ -761,7 +767,7 @@ export const section: FinalSection = {
 					question:
 						'Short answer: what changes when each split may consider fewer features (a smaller `max_features`)?',
 					answer:
-						'The trees become more different, so their errors are less correlated (closer to independent base classifiers, the first condition for success). Each tree is weaker, because each split sees fewer features. A larger subset gives stronger but more similar trees.',
+						'The trees become more different, so their errors are less correlated. That is closer to independent base classifiers, the first condition for success. Each tree is weaker, because each split sees fewer features.',
 					cite: { deck: 'ensembles', slide: 6 }
 				},
 				{
@@ -774,14 +780,14 @@ export const section: FinalSection = {
 					question:
 						'How does a random forest estimate its accuracy without a separate validation set?',
 					answer:
-						'With the out-of-bag error. Each bootstrap sample leaves out about 37% of the training examples, so each example is predicted using only the trees that never saw it. `oob_score=True` reports this as `oob_score_`. It is similar in spirit to cross-validation.',
+						'With the out-of-bag error. Each bootstrap sample leaves out about 37% of the training examples. Each example is predicted using only the trees that never saw it, which is similar in spirit to cross-validation.',
 					cite: { deck: 'ensembles', slide: 43 }
 				},
 				{
 					question:
 						'Short answer: how do random forests differ from boosting in how the training data for each tree is generated?',
 					answer:
-						'A forest draws every tree’s random vectors (its bootstrap sample and feature subsets) from the same fixed probability distribution, independently of the other trees. Boosting changes the sampling weights after each round to focus on misclassified instances.',
+						'A forest generates each tree’s random vectors (its bootstrap sample and feature subsets) independently, from the same fixed probability distribution. Boosting changes the sampling weights after each round to focus on misclassified instances.',
 					cite: { deck: 'ensembles', slide: 39 }
 				}
 			]

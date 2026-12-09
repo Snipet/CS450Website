@@ -47,7 +47,9 @@ is marked at the end.
 			<thead>
 				<tr>
 					<td class="corner">
-						{#if twoAxes}<span class="row-name"><RichText text={hyperMark(run.axes[0].name)} /></span>
+						{#if twoAxes}<span class="row-name"
+								><RichText text={hyperMark(run.axes[0].name)} /></span
+							>
 							<span class="slash">\</span>{/if}
 						<span class="col-name"
 							><RichText text={hyperMark(twoAxes ? run.axes[1].name : run.axes[0].name)} /></span

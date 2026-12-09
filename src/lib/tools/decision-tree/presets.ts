@@ -79,7 +79,7 @@ export const DECISION_TREE_PRESETS: readonly Preset<DecisionTreeScenario>[] = [
 		group: ID3,
 		label: 'Spam: information gain of each feature',
 		description:
-			'IG_SW = 1 − 0 = 1, IG_US = 1 − .9183 = .0817, IG_CI = 1 − 1 = 0: Suspicious Words is the best split.',
+			'IG_{SW} = 1 − 0 = 1, IG_{US} = 1 − .9183 = .0817, IG_{CI} = 1 − 1 = 0: Suspicious Words is the best split.',
 		cite: { deck: 'decision-trees', slide: [32, 33] },
 		value: scenario({ view: 'build', data: SPAM_DATA, decimals: 4 })
 	},
@@ -106,7 +106,7 @@ export const DECISION_TREE_PRESETS: readonly Preset<DecisionTreeScenario>[] = [
 		group: ID3,
 		label: 'Gain ratio against many values',
 		description:
-			'Student ID has the largest gain (1.0) and pure children; gain ratio divides by Split_Info (log₂ 20 = 4.32) and picks Car Type (0.408 against 0.231).',
+			'Student ID has the largest gain (1.0) and pure children; gain ratio divides by Split_{Info} (log₂ 20 = 4.32) and picks Car Type (0.408 against 0.231).',
 		cite: { deck: 'decision-trees', slide: [42, 43] },
 		value: scenario({ view: 'build', data: CAR_DATA, criterion: 'gain-ratio', decimals: 4 })
 	},

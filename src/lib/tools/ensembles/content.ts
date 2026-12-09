@@ -1,6 +1,7 @@
 /**
  * Statements and questions from the Ensemble Methods deck shown under the
- * ensemble methods tool, each with the slides it comes from.
+ * ensemble methods tool, each with the slides it comes from. The text uses
+ * the inline markup (rich-text.ts): e^{z} superscripts, X_{i} subscripts.
  */
 import type { Citation } from '$lib/lectures';
 
@@ -54,7 +55,7 @@ export const NOTES: readonly NoteSection[] = [
 		points: [
 			'Bagging (bootstrap aggregating) manipulates the training set: it samples with replacement according to a uniform distribution, so every instance has an equal chance of being picked.',
 			'Each bootstrap sample Dᵢ has the size of the training set; some instances are picked several times, others not at all.',
-			'An instance is selected for Dᵢ with probability 1 − (1 − 1/N)^N, which converges to 1 − 1/e = 0.632: on average each Dᵢ contains 63% of the original training data.',
+			'An instance is selected for Dᵢ with probability 1 − (1 − 1/N)^{N}, which converges to 1 − 1/e = 0.632: on average each Dᵢ contains 63% of the original training data.',
 			'In the example, decision stumps (depth 1) aggregated by bagging act like a decision tree of depth 2.',
 			'Bagging helps to reduce variance; it does not focus on any particular instance, so it is less susceptible to overfitting with noisy data and robust to minor perturbations.',
 			'With stable base classifiers (not much variance) bagging can degrade performance: “Training set is ~37% smaller than original data.”'
@@ -80,7 +81,7 @@ export const NOTES: readonly NoteSection[] = [
 		points: [
 			'Error rate of base classifier Cᵢ: εᵢ = (1/N) [Σⱼ₌₁ᴺ ωⱼ I(Cᵢ(xⱼ) ≠ yⱼ)], where I(p) = 1 if the predicate p is true and 0 otherwise.',
 			'Importance of the classifier: αᵢ = ½ ln((1 − εᵢ)/εᵢ), large and positive when ε is close to 0, large and negative when ε is close to 1.',
-			'Weight update: ωᵢ⁽ʲ⁺¹⁾ = (ωᵢ⁽ʲ⁾/Zⱼ) × e^(−αⱼ) if Cⱼ(xᵢ) = yᵢ, × e^(αⱼ) if Cⱼ(xᵢ) ≠ yᵢ, with Zⱼ the normalization factor (the new weights sum to 1).',
+			'Weight update: ωᵢ⁽ʲ⁺¹⁾ = (ωᵢ⁽ʲ⁾/Zⱼ) × e^{−αⱼ} if Cⱼ(xᵢ) = yᵢ, × e^{αⱼ} if Cⱼ(xᵢ) ≠ yᵢ, with Zⱼ the normalization factor (the new weights sum to 1).',
 			'Each base classifier’s prediction is weighted by αᵢ, instead of the majority vote of bagging.',
 			'Algorithm 5.7: when εᵢ > 0.5 the weights are reset to 1/N and the round starts again from the sampling step.'
 		],
@@ -126,7 +127,7 @@ export const QUESTIONS: readonly SlideQuestion[] = [
 		question:
 			'How can an ensemble method improve a classifier’s performance? (25 binary classifiers, each with error rate ε = 0.35)',
 		answer:
-			'If the 25 classifiers are identical, the ensemble error stays 0.35. If they are independent, the ensemble is wrong only when 13 or more are wrong: e_ensemble = 0.06, much less than 35%.',
+			'If the 25 classifiers are identical, the ensemble error stays 0.35. If they are independent, the ensemble is wrong only when 13 or more are wrong: e_{ensemble} = 0.06, much less than 35%.',
 		cite: { deck: 'ensembles', slide: [4, 5] },
 		preset: { id: 'vote-25', label: '25 classifiers, ε = 0.35' }
 	},

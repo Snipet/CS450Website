@@ -29,23 +29,11 @@ export const section: FinalSection = {
 					cite: { deck: 'ml-intro', slide: 34 }
 				},
 				{
-					text: '**Continuum of supervision**: unsupervised (no labels), semi-supervised, weakly supervised, then supervised: clean, complete training labels for the task of interest.',
+					text: '**Continuum of supervision**: unsupervised, semi-supervised, weakly supervised, supervised. It runs from no labels to clean, complete training labels for the task of interest.',
 					cite: { deck: 'ml-intro', slide: 41 }
 				}
 			],
 			details: [
-				{
-					text: '**Unsupervised objective**: often more vague or subjective than in supervised learning. Unsupervised learning is more of an exploratory/descriptive data analysis.',
-					cite: { deck: 'ml-intro', slide: 34 }
-				},
-				{
-					text: '**Decision and regression trees**: decision trees are a classification technique for nominal target variables. Regression trees are for continuous target variables.',
-					cite: { deck: 'decision-trees', slide: 4 }
-				},
-				{
-					text: '**Predictor features**: the predictor features of a tree can be binary, nominal, ordinal, discrete, or continuous.',
-					cite: { deck: 'decision-trees', slide: 4 }
-				},
 				{
 					text: '**Machine learning**: getting a computer to do well on a task without explicitly programming it. Improving performance on a task based on experience.',
 					cite: { deck: 'ml-intro', slide: 2 }
@@ -53,6 +41,18 @@ export const section: FinalSection = {
 				{
 					text: '**Episodic environments**: the agent gets a series of unrelated problem instances and makes a decision or inference about each. The experience comes in the form of training data.',
 					cite: { deck: 'ml-intro', slide: 3 }
+				},
+				{
+					text: '**Decision and regression trees**: decision trees are a classification technique for nominal target variables. Regression trees are for continuous target variables.',
+					cite: { deck: 'decision-trees', slide: 4 }
+				},
+				{
+					text: '**Predictor features**: a tree’s predictor features can be binary, nominal, ordinal, discrete, or continuous.',
+					cite: { deck: 'decision-trees', slide: 4 }
+				},
+				{
+					text: '**Unsupervised objective**: often more vague or subjective than in supervised learning. Unsupervised learning is more of an exploratory/descriptive data analysis.',
+					cite: { deck: 'ml-intro', slide: 34 }
 				}
 			],
 			terms: [
@@ -87,19 +87,19 @@ export const section: FinalSection = {
 				{
 					term: 'Density estimation',
 					meaning:
-						'Unsupervised task: approximate the probability density of the data, used for anomaly detection, or produce samples that mimic the training set.',
+						'Unsupervised task: approximate the probability density of the data, or produce samples that mimic the training set. The density can be used for anomaly detection.',
 					cite: { deck: 'ml-intro', slide: [39, 40] }
 				}
 			],
 			table: {
-				caption: 'Prediction and supervision scenarios on the slides',
+				caption: 'Prediction and supervision scenarios',
 				columns: ['Scenario', 'Training data', 'Slide examples'],
 				rows: [
 					{
 						cells: [
 							'Classification (supervised)',
 							'Labeled examples (x, y); y is a class from a fixed set',
-							'Image classification (apple, pear, tomato, cow, dog, horse); seismic data (earthquake or nuclear explosion); spam filter (spam or not spam)'
+							'Images (apple, pear, tomato, cow, dog, horse); seismic data (earthquake or nuclear explosion); spam filter (spam or not spam)'
 						],
 						cite: { deck: 'ml-intro', slide: [4, 7] }
 					},
@@ -150,7 +150,7 @@ export const section: FinalSection = {
 					{
 						cells: [
 							'Active learning',
-							'The learning algorithm can choose its own training examples, or ask a “teacher” for an answer on selected inputs',
+							'The algorithm can choose its own training examples, or ask a “teacher” for an answer on selected inputs',
 							'Annotators asked for a full segmentation of a chosen image'
 						],
 						cite: { deck: 'ml-intro', slide: 44 }
@@ -199,7 +199,7 @@ export const section: FinalSection = {
 					question:
 						'True or false: clustering is supervised learning, since it gives every object a cluster label.',
 					answer:
-						'False. The cluster (class) labels are derived exclusively from the data, with no model from training data with class labels. Cluster analysis is sometimes called unsupervised classification.',
+						'False. The cluster (class) labels are derived exclusively from the data: there is no model from training data with class labels. Cluster analysis is sometimes called unsupervised classification.',
 					cite: { deck: 'clustering', slide: 9 }
 				},
 				{
@@ -245,7 +245,7 @@ export const section: FinalSection = {
 					cite: { deck: 'ml-intro', slide: 24 }
 				},
 				{
-					text: '**Validation set**: holding out part of the training set wastes data, and the score depends on which examples were held out. Better: k-fold cross-validation.',
+					text: '**Held-out validation set**: holding out part of the training set wastes data, and the score depends on which examples were held out. Better: k-fold cross-validation.',
 					cite: { deck: 'decision-trees', slide: 90 }
 				},
 				{
@@ -259,15 +259,7 @@ export const section: FinalSection = {
 			],
 			details: [
 				{
-					text: '**Optimistic estimate**: hyperparameters such as `max_depth` and `min_samples_leaf` are not chosen with the test set. Tuning on it makes its score an optimistic estimate.',
-					cite: { deck: 'decision-trees', slide: 90 }
-				},
-				{
-					text: '**Grid search example**: in the slide’s example numbers (5-fold CV accuracy), `max_depth = 8` with `min_samples_leaf = 5` scores best, 0.93.',
-					cite: { deck: 'decision-trees', slide: 92 }
-				},
-				{
-					text: '**Dataset division**: the overall dataset is divided into a training set, used to build the model, and a test set, which evaluates the model. Sometimes a validation set is also used.',
+					text: '**Dataset division**: the overall dataset is divided into a training set, used to build the model, and a test set, used to evaluate it. Sometimes a validation set is also used.',
 					cite: { deck: 'decision-trees', slide: 61 }
 				},
 				{
@@ -275,7 +267,19 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: 61 }
 				},
 				{
-					text: '**Reduced error pruning**: pruning uses held-out data as well. A change is kept if accuracy on a validation set, set aside from the training set, is not affected.',
+					text: '**Test-set misuse**: in an image-recognition challenge, one team submitted to the test server at least 200 times, using at least 30 accounts. The limit was two submissions per week. Period: November 28th, 2014 to May 13th, 2015.',
+					cite: { deck: 'ml-intro', slide: [25, 26] }
+				},
+				{
+					text: '**Repeated test submissions**: testing many slightly different solutions lets a team select the best by test performance. Methods are then chosen from the test data, not only from the training and validation data.',
+					cite: { deck: 'ml-intro', slide: [25, 26] }
+				},
+				{
+					text: '**Optimistic estimate**: hyperparameters such as `max_depth` and `min_samples_leaf` are not chosen with the test set. Tuning on the test set makes its score an optimistic estimate.',
+					cite: { deck: 'decision-trees', slide: 90 }
+				},
+				{
+					text: '**Reduced error pruning**: pruning uses held-out data as well. A change is kept if accuracy on a validation set is not affected. The validation set is set aside from the training set.',
 					cite: { deck: 'decision-trees', slide: 85 }
 				},
 				{
@@ -283,12 +287,8 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: 86 }
 				},
 				{
-					text: '**Test-set misuse**: in an image-recognition challenge, at least 30 accounts used by one team submitted to the test server at least 200 times from November 28th, 2014 to May 13th, 2015. The limit was two submissions per week.',
-					cite: { deck: 'ml-intro', slide: [25, 26] }
-				},
-				{
-					text: '**Repeated test submissions**: testing many slightly different solutions lets a team select the best of them by test performance, and choose methods from the test data instead of only the training and validation data.',
-					cite: { deck: 'ml-intro', slide: [25, 26] }
+					text: '**Grid search example**: in the slide’s example numbers (5-fold CV accuracy), `max_depth = 8` with `min_samples_leaf = 5` scores best: 0.93.',
+					cite: { deck: 'decision-trees', slide: 92 }
 				}
 			],
 			table: {
@@ -313,7 +313,7 @@ export const section: FinalSection = {
 					{
 						cells: [
 							'k folds of the training set',
-							'Each fold is held out in one round and a training fold in the other k − 1 rounds. The average of the k scores replaces a single validation score.'
+							'Each fold is held out in one round and trained on in the other k − 1. The average of the k scores replaces a single validation score.'
 						],
 						cite: { deck: 'decision-trees', slide: 91 }
 					}
@@ -350,7 +350,7 @@ export const section: FinalSection = {
 				{
 					question: 'How do we pick `max_depth`, `min_samples_leaf`, …?',
 					answer:
-						'Not with the test set: tuning on it makes its score an optimistic estimate. Score every combination of candidate values on held-out data, preferably with k-fold cross-validation, and keep the best (grid search).',
+						'By grid search on held-out data, preferably with k-fold cross-validation: score every combination of candidate values and keep the best. Not with the test set: tuning on it makes its score an optimistic estimate.',
 					cite: { deck: 'decision-trees', slide: [90, 92] }
 				},
 				{
@@ -370,7 +370,7 @@ export const section: FinalSection = {
 				{
 					question: 'True or false: hyperparameters are learned on the training set.',
 					answer:
-						'False. Parameters are learned on the training set; hyperparameters (implementation choices) are tuned on the held out validation set.',
+						'False. Parameters are learned on the training set. Hyperparameters (implementation choices) are tuned on the held out validation set.',
 					cite: { deck: 'ml-intro', slide: 24 }
 				},
 				{
@@ -424,15 +424,15 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: 62 }
 				},
 				{
+					text: '**c classes**: the confusion matrix is c × c. Entry (i, j) counts the test records of actual class i predicted as class j. Accuracy is the sum of the diagonal divided by the total.'
+				},
+				{
 					text: '**Highest accuracy**: most classification tasks seek models that attain the highest accuracy when applied to the test set.',
 					cite: { deck: 'decision-trees', slide: 64 }
 				},
 				{
 					text: '**Mean squared error**: regression models are evaluated by `MSE = (1/n) Σ_{i=1}^{n} (y_{i} − f̂(x_{i}))^{2}`. It is small if the predicted responses are very close to the true responses.',
 					cite: { deck: 'decision-trees', slide: 65 }
-				},
-				{
-					text: '**c classes**: the confusion matrix is c × c. Entry (i, j) counts the test records of actual class i predicted as class j, and accuracy is the sum of the diagonal divided by the total.'
 				}
 			],
 			table: {
@@ -504,7 +504,7 @@ export const section: FinalSection = {
 				{
 					question: 'True or false: `error rate = 1 − accuracy`.',
 					answer:
-						'True. Both divide by the total number of predictions, and the correct (`f_{11} + f_{00}`) and wrong (`f_{10} + f_{01}`) predictions add up to that total.',
+						'True. Both divide by the total number of predictions. The correct predictions `f_{11} + f_{00}` and the wrong predictions `f_{10} + f_{01}` add up to that total.',
 					cite: { deck: 'decision-trees', slide: 64 }
 				},
 				{
@@ -527,15 +527,15 @@ export const section: FinalSection = {
 			short: 'Overfitting, bias, variance',
 			facts: [
 				{
-					text: '**Overfitting**: the model “memorizes” the training set: very low error rate on training data, yet high error rate on test data. It does not generalize to the overall problem.',
+					text: '**Overfitting**: the model “memorizes” the training set. Its error rate is very low on training data, yet high on test data. It does not generalize to the overall problem.',
 					cite: { deck: 'decision-trees', slide: 66 }
 				},
 				{
-					text: '**Underfitting**: when the tree is small, the training error rate and the testing error rate are both large. The structure of the data isn’t yet learned.',
+					text: '**Underfitting**: when the tree is small, the training and testing error rates are both large. The structure of the data isn’t yet learned.',
 					cite: { deck: 'decision-trees', slide: 73 }
 				},
 				{
-					text: '**Model complexity**: as it grows, the training error rate keeps falling while the validation error rate falls and then rises. The optimal level is at the validation minimum.',
+					text: '**Model complexity**: as it grows, the training error rate keeps falling. The validation error rate falls and then rises. The optimal level is at the validation minimum.',
 					cite: { deck: 'decision-trees', slide: 67 }
 				},
 				{
@@ -561,26 +561,26 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: 68 }
 				},
 				{
-					text: '**Straight line**: the slide example separates dark points from light points. The straight line, a simple, linear model, has some classification error, low variance, and bias present.',
+					text: '**Straight line**: in the slide example, a simple, linear model separates dark points from light points. It has some classification error, low variance, and bias present.',
 					cite: { deck: 'decision-trees', slide: 69 }
 				},
 				{
-					text: '**Curvy line**: a more complex model has zero classification error on these points and no linear model bias. Slide 70 asks “Higher Variance?”.',
+					text: '**Curvy line**: a more complex model. It has zero classification error on these points and no linear model bias. Slide 70 asks “Higher Variance?”.',
 					cite: { deck: 'decision-trees', slide: 70 }
 				},
 				{
-					text: '**More data**: when more data is added and both models are retrained, the linear model doesn’t change much while the curvy line significantly changes. The curvy line has the higher variance.',
+					text: '**More data**: when more data is added and both models are retrained, the linear model doesn’t change much. The curvy line significantly changes: it has the higher variance.',
 					cite: { deck: 'decision-trees', slide: 71 }
 				},
 				{
-					text: '**Mammal example**: two training records, Bat and Whale, are mislabeled as non-mammals. Test misclassifications come from these records and from an unavoidable “exceptional case”: the minimal error rate achievable by any classifier.',
+					text: '**Mammal example**: two training records, Bat and Whale, are mislabeled as non-mammals. Test misclassifications come from these mislabeled records and from an unavoidable “exceptional case”.',
 					cite: { deck: 'decision-trees', slide: [75, 77] }
 				},
 				{
 					text: '**Expected test error**: for squared error, the expected test error of a learned model splits into `bias^{2} + variance + irreducible error`.'
 				},
 				{
-					text: '**Lowest test error**: lowering bias with a more complex model generally raises variance, so the lowest test error typically lies at an intermediate complexity.'
+					text: '**Lowest test error**: lowering bias with a more complex model generally raises variance. The lowest test error therefore typically lies at an intermediate complexity.'
 				}
 			],
 			terms: [
@@ -601,6 +601,12 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: 72 }
 				},
 				{
+					term: 'Exceptional case',
+					meaning:
+						'An unavoidable reason for misclassifications: the minimal error rate achievable by any classifier.',
+					cite: { deck: 'decision-trees', slide: 77 }
+				},
+				{
 					term: 'Irreducible error',
 					meaning:
 						'`Var(ε)`, the variance of the noise ε in `Y = f(X) + ε`, which no model removes.'
@@ -611,11 +617,7 @@ export const section: FinalSection = {
 				columns: ['', 'Underfitting', 'Overfitting'],
 				rows: [
 					{
-						cells: [
-							'Model',
-							'Tree is small; too simple',
-							'Tree gets too large; tree is too complex'
-						],
+						cells: ['Model', 'Tree is small; too simple', 'Tree gets too large; too complex'],
 						cite: { deck: 'decision-trees', slide: 73 }
 					},
 					{
@@ -699,7 +701,7 @@ export const section: FinalSection = {
 				{
 					question: 'Which model is better, the straight line or the curvy line?',
 					answer:
-						'The slide leaves it open. The better model has the lower generalization (test) error, not the lower training error: the curvy line’s zero training error comes with high variance. At equal generalization errors, Occam’s Razor prefers the simpler model.',
+						'The slide leaves it open. The better model has the lower generalization (test) error, not the lower training error. The curvy line’s zero training error comes with high variance. At equal generalization errors, Occam’s Razor prefers the simpler model.',
 					cite: { deck: 'decision-trees', slide: 88 }
 				},
 				{
@@ -712,7 +714,7 @@ export const section: FinalSection = {
 				{
 					question: 'Which classifier is more robust to outliers, NN or 5-NN?',
 					answer:
-						'The slide leaves it open; its figure points to 5-NN. The vote over the 5 nearest points smooths the decision regions, while the 1-NN regions have small islands around single outlying points.',
+						'5-NN, going by the slide’s figure; the slide leaves it open. The vote over the 5 nearest points smooths the decision regions. The 1-NN regions have small islands around single outlying points.',
 					cite: { deck: 'ml-intro', slide: 18 }
 				},
 				{
@@ -753,21 +755,21 @@ export const section: FinalSection = {
 					cite: { deck: 'clustering', slide: 17 }
 				},
 				{
-					text: '**SSE**: the Sum of the Squared Error evaluates a clustering: a data point’s error is its distance to the centroid. Of two runs of k-means, prefer the clustering with the smaller SSE.',
+					text: '**SSE**: the Sum of the Squared Error evaluates a clustering. A data point’s error is its distance to the centroid. Of two runs of k-means, prefer the clustering with the smaller SSE.',
 					cite: { deck: 'clustering', slide: 25 }
 				},
 				{
-					text: '**Hierarchical clustering**: nested clusters organized as a tree, visualized as a dendrogram. Cutting it at the proper level gives any desired number of clusters.',
+					text: '**Hierarchical clustering**: nested clusters organized as a tree, visualized as a dendrogram. Cutting the dendrogram at the proper level gives any desired number of clusters.',
 					cite: { deck: 'clustering', slide: [31, 33] }
 				},
 				{
-					text: '**DBSCAN**: density-based, with two parameters: a radius Eps and a count MinPts. Core points within Eps are linked, and each connected group is a cluster.',
+					text: '**DBSCAN**: density-based clustering with two parameters, a radius Eps and a count MinPts. Core points within Eps are linked. Each connected group is a cluster.',
 					cite: { deck: 'clustering', slide: 46 }
 				}
 			],
 			details: [
 				{
-					text: '**Natural structure**: clustering divides data in some meaningful or useful way that captures the “natural structure of the data”. Intra-cluster distances are minimized, inter-cluster distances are maximized.',
+					text: '**Natural structure**: clustering divides data in some meaningful or useful way that captures the “natural structure of the data”. Intra-cluster distances are minimized and inter-cluster distances are maximized.',
 					cite: { deck: 'clustering', slide: [3, 4] }
 				},
 				{
@@ -775,11 +777,11 @@ export const section: FinalSection = {
 					cite: { deck: 'clustering', slide: [7, 8] }
 				},
 				{
-					text: '**K-means choices**: k, the number of clusters, and the distance (Euclidean or Manhattan) are chosen by the data analyst. With randomly chosen initial centroids, different runs may produce different final clusters.',
+					text: '**K-means choices**: the data analyst chooses k, the number of clusters, and the distance (Euclidean or Manhattan). With randomly chosen initial centroids, different runs may produce different final clusters.',
 					cite: { deck: 'clustering', slide: [17, 23] }
 				},
 				{
-					text: '**Elbow method**: SSE always decreases as k grows, so plot SSE against k and look for where adding clusters stops helping much. The elbow is at k = 4 on slide 50.',
+					text: '**Elbow method**: plot SSE against k and look for where adding clusters stops helping much. SSE always decreases as k grows. On slide 50 the elbow is at k = 4.',
 					cite: { deck: 'clustering', slide: 50 }
 				},
 				{
@@ -787,7 +789,7 @@ export const section: FinalSection = {
 					cite: { deck: 'clustering', slide: 51 }
 				},
 				{
-					text: '**Cluster proximity**: MIN (single-link), MAX (complete-link), group average, or distance between centroids. Ward’s merges the two clusters whose union increases total SSE the least.',
+					text: '**Cluster proximity**: MIN (single-link), MAX (complete-link), group average, or distance between centroids. Ward’s linkage merges the two clusters whose union increases total SSE the least.',
 					cite: { deck: 'clustering', slide: [35, 40] }
 				},
 				{
@@ -884,12 +886,12 @@ export const section: FinalSection = {
 				},
 				{
 					term: 'a(i)',
-					meaning: 'The average distance from point i within its own cluster.',
+					meaning: 'For point i, the average distance within its own cluster.',
 					cite: { deck: 'clustering', slide: 51 }
 				},
 				{
 					term: 'b(i)',
-					meaning: 'The smallest average distance from point i to the nearest other cluster.',
+					meaning: 'For point i, the smallest average distance to the nearest other cluster.',
 					cite: { deck: 'clustering', slide: 51 }
 				}
 			],
@@ -900,8 +902,8 @@ export const section: FinalSection = {
 					{
 						cells: [
 							'Partitional vs. hierarchical',
-							'Partitional: a division of data into non-overlapping clusters, such that each data object is in exactly one subset',
-							'Hierarchical: a set of nested clusters organized as a hierarchical tree (root: cluster containing all data objects; leaves: singleton clusters)'
+							'Partitional: non-overlapping clusters, with each data object in exactly one subset',
+							'Hierarchical: nested clusters organized as a tree. Root: the cluster containing all data objects. Leaves: singleton clusters'
 						],
 						cite: { deck: 'clustering', slide: 10 }
 					},
@@ -978,7 +980,7 @@ export const section: FinalSection = {
 				{
 					question: 'With clusters {3,6}, {2,5}, {4}, {1}, what’s the next merge?',
 					answer:
-						'{3,6} with {2,5}: `MIN({3,6},{2,5}) = 0.15` is the next smallest value, the smallest of `d(3,2) = 0.15`, `d(3,5) = 0.28`, `d(6,2) = 0.25`, `d(6,5) = 0.39`. `MIN({3,6},{4})` is also 0.15; the slide’s dendrogram adds {4} next at 0.15 and {1} last at 0.22.',
+						'{3,6} with {2,5}: `MIN({3,6},{2,5}) = 0.15` is the next smallest value. It is the smallest of `d(3,2) = 0.15`, `d(3,5) = 0.28`, `d(6,2) = 0.25`, `d(6,5) = 0.39`. `MIN({3,6},{4})` is also 0.15: the slide’s dendrogram adds {4} next at 0.15 and {1} last at 0.22.',
 					cite: { deck: 'clustering', slide: 42 }
 				},
 				{
@@ -991,7 +993,7 @@ export const section: FinalSection = {
 					question:
 						'True or false: of two k-means clusterings with different k, the one with the smaller SSE is better.',
 					answer:
-						'False. SSE always decreases as k grows (k = n gives SSE = 0); smaller SSE is only “better” when k is fixed.',
+						'False. SSE always decreases as k grows: k = n gives SSE = 0. Smaller SSE is only “better” when k is fixed.',
 					cite: { deck: 'clustering', slide: 50 }
 				},
 				{
@@ -1003,13 +1005,13 @@ export const section: FinalSection = {
 				{
 					question: 'Do two runs of k-means on the same data give the same clusters?',
 					answer:
-						'Not necessarily. With initial centroids chosen at random, runs produce different iterations and may produce different final clusters: a poor start can split one natural group in two and merge two others (slide 21). Compare the runs by SSE.',
+						'Not necessarily. With initial centroids chosen at random, runs produce different iterations and may produce different final clusters. A poor start can split one natural group in two and merge two others (slide 21). Compare the runs by SSE.',
 					cite: { deck: 'clustering', slide: [20, 21] }
 				},
 				{
 					question: 'Why scale features before k-means?',
 					answer:
-						'Distance measures treat every unit as equal: income in dollars (0–200,000) swamps age in years (0–100), so the clusters reflect measurement units, not structure. Standardize each attribute first: z-score `(x − mean) / standard deviation`, or min–max scaling to [0, 1].',
+						'Distance measures treat every unit as equal. Income in dollars (0–200,000) swamps age in years (0–100), so the clusters reflect measurement units, not structure. Standardize each attribute first: z-score `(x − mean) / standard deviation`, or min–max scaling to [0, 1].',
 					cite: { deck: 'clustering', slide: 24 }
 				}
 			]

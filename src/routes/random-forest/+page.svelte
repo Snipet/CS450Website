@@ -8,6 +8,7 @@
 		Kbd,
 		Panel,
 		PresetMenu,
+		RichText,
 		Stepper,
 		Tabs,
 		ToolPage,
@@ -271,7 +272,7 @@
 						<CitationTag cite={note.cite} />
 						<ul>
 							{#each note.points as point, i (i)}
-								<li>{point}</li>
+								<li><RichText text={point} /></li>
 							{/each}
 						</ul>
 						{#if note.preset}
@@ -298,10 +299,10 @@
 			<div class="questions">
 				{#each QUESTIONS as q (q.id)}
 					<div class="question">
-						<p class="q">{q.question}</p>
+						<p class="q"><RichText text={q.question} /></p>
 						<CitationTag cite={q.cite} />
 						<Disclosure openSummary="Hide answer">
-							<p>{q.answer}</p>
+							<p><RichText text={q.answer} /></p>
 							{#if q.preset}
 								{@const p = q.preset}
 								<Button size="sm" onclick={() => openPreset(p.id)}>

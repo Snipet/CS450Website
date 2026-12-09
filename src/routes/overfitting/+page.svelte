@@ -338,12 +338,7 @@
 
 <ToolPage {tool}>
 	{#snippet actions()}
-		<PresetMenu
-			presets={menuPresets}
-			selected={presetId}
-			onselect={loadPreset}
-			align="end"
-		/>
+		<PresetMenu presets={menuPresets} selected={presetId} onselect={loadPreset} align="end" />
 	{/snippet}
 
 	<div class="tool" bind:this={top}>
@@ -546,8 +541,8 @@
 								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- toolLink resolves the path -->
 								<a href={gridLink}
 									><Icon name="arrow-right" size={14} />
-									<code>max_depth</code> and <code>min_samples_leaf</code> chosen by grid search with cross-validation
-									(Evaluating classifiers)</a
+									<code>max_depth</code> and <code>min_samples_leaf</code> chosen by grid search with
+									cross-validation (Evaluating classifiers)</a
 								>
 							</p>
 						{/if}

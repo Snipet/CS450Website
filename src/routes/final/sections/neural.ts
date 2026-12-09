@@ -13,15 +13,15 @@ export const section: FinalSection = {
 			short: 'A single neuron',
 			facts: [
 				{
-					text: '**Weighted sum**: each input is multiplied by a weight, the products are added up, and a bias b is added. The total is `w·x + b`, where `w·x = w1x1 + w2x2 + w3x3`.',
+					text: '**Weighted sum**: each input is multiplied by a weight. The products are added up, plus a bias b. The total is `w·x + b`, where `w·x = w1x1 + w2x2 + w3x3`.',
 					cite: { deck: 'neural-nets', slide: 3 }
 				},
 				{
-					text: '**Activation function**: the function applied to the total `w·x + b`. Real networks replace the hard step (sgn) with a smooth curve: sigmoid or ReLU.',
+					text: '**Activation function**: applied to the total `w·x + b` to give the output. Real networks replace the hard step (sgn) with a smooth curve: sigmoid or ReLU.',
 					cite: { deck: 'neural-nets', slide: [8, 9] }
 				},
 				{
-					text: '**Perceptron**: the single neuron that outputs `sgn(w·x + b)`. It fires (+1) if the total is above 0, else −1, so a total of exactly 0 gives −1.',
+					text: '**Perceptron**: the single neuron that outputs `sgn(w·x + b)`. It fires (+1) if the total is above 0, else it outputs −1. A total of exactly 0 gives −1.',
 					cite: { deck: 'neural-nets', slide: 3 }
 				},
 				{
@@ -35,15 +35,15 @@ export const section: FinalSection = {
 			],
 			details: [
 				{
-					text: '**Learning**: the weights are what the network knows. Learning = finding good weights.',
+					text: '**Learning**: finding good weights. The weights are what the network knows.',
 					cite: { deck: 'neural-nets', slide: 3 }
 				},
 				{
-					text: '**Bias as a weight**: a bias can be drawn as one more weight, on a constant input 1 (“1 = constant input that carries each neuron’s bias”).',
+					text: '**Bias as a weight**: a bias can be drawn as one more weight, on a constant input 1. Slide 9: “1 = constant input that carries each neuron’s bias”.',
 					cite: { deck: 'neural-nets', slide: 9 }
 				},
 				{
-					text: '**Output above 0.5**: it means “yes” for the output neuron of the slide 9 network.',
+					text: '**Output above 0.5**: means “yes” for the output neuron of the slide 9 network.',
 					cite: { deck: 'neural-nets', slide: 9 }
 				},
 				{
@@ -94,7 +94,7 @@ export const section: FinalSection = {
 			code: {
 				label: 'One neuron, three activations (Hidden 1 of slide 9)',
 				text: 'total = w·x + b = 1.0×3.7 + 0.0×3.7 + 1×(−1.5) = 2.2\nsigmoid(2.2) = 1 / (1 + e^{−2.2}) = 0.90\nsgn(2.2)     = +1            (total above 0)\nReLU(2.2)    = max(0, 2.2) = 2.2',
-				note: 'Hidden 1 of the slide 9 network: inputs 1.0 and 0.0, weights 3.7 and 3.7, bias −1.5 on the constant input 1. The slide computes the sigmoid line; the sgn and ReLU lines put the same total through the other two activations.'
+				note: 'Hidden 1 of the slide 9 network: inputs 1.0 and 0.0, weights 3.7 and 3.7, bias −1.5 on the constant input 1. The slide computes the sigmoid line. The sgn and ReLU lines apply the other two activations to the same total.'
 			},
 			extra: 'content',
 			examples: [
@@ -123,14 +123,14 @@ export const section: FinalSection = {
 					question:
 						'A neuron has inputs (1.0, 0.0), weights 2.9 and 2.9, and bias −4.5. What does it output with sigmoid? With sgn? With ReLU?',
 					answer:
-						'0.17, −1 and 0. The total is `1.0×2.9 + 0.0×2.9 + 1×(−4.5) = −1.6`. `sigmoid(−1.6) = 0.17` (Hidden 2 of the slide 9 network), sgn gives −1 because the total is not above 0, and ReLU gives `max(0, −1.6) = 0`.',
+						'0.17, −1 and 0. The total is `1.0×2.9 + 0.0×2.9 + 1×(−4.5) = −1.6`. Sigmoid: `sigmoid(−1.6) = 0.17` (Hidden 2 of the slide 9 network). sgn: −1, because the total is not above 0. ReLU: `max(0, −1.6) = 0`.',
 					cite: { deck: 'neural-nets', slide: [8, 9] }
 				},
 				{
 					question:
 						'Carry an umbrella? x1 = cloudy, x2 = forecast says rain, x3 = walking far (each 1 or 0). Weights w1 = 1, w2 = 3, w3 = 0.5. Bias b = −2. What does `sgn(w·x + b)` output for x = (1, 0, 1)? For (0, 1, 0)?',
 					answer:
-						'−1 (no umbrella) for (1, 0, 1): `1 + 0.5 − 2 = −0.5`. +1 (umbrella) for (0, 1, 0): `3 − 2 = 1`. The weights are the slide notes’ example; the notes give no bias value, so b = −2 is chosen here.',
+						'−1 (no umbrella) for (1, 0, 1): `1 + 0.5 − 2 = −0.5`. +1 (umbrella) for (0, 1, 0): `3 − 2 = 1`. The weights are the slide notes’ example. The notes give no bias value, so b = −2 is chosen here.',
 					cite: { deck: 'neural-nets', slide: 3 }
 				},
 				{
@@ -162,43 +162,47 @@ export const section: FinalSection = {
 					cite: { deck: 'neural-nets', slide: 5 }
 				},
 				{
-					text: '**AND and OR**: both work. One line separates (1, 1) from the other three points for AND, and (0, 0) from the other three for OR.',
+					text: '**AND and OR**: both work. For AND, one line separates (1, 1) from the other three points. For OR, one line separates (0, 0) from the other three.',
 					cite: { deck: 'neural-nets', slide: 5 }
 				},
 				{
-					text: '**XOR**: “one or the other but not both” doesn’t work. Its two 1s sit on opposite corners from its two 0s, and no single straight line splits them.',
+					text: '**XOR**: doesn’t work. XOR is “one or the other but not both”: its two 1s sit on opposite corners from its two 0s, and no single straight line splits them.',
 					cite: { deck: 'neural-nets', slide: 5 }
 				},
 				{
-					text: '**Fix**: combine neurons into layers. The network of slide 9 computes XOR.',
+					text: '**Fix for XOR**: combine neurons into layers. The network of slide 9 computes XOR.',
 					cite: { deck: 'neural-nets', slide: 5 }
 				},
 				{
-					text: '**Dividing line**: for a two-input neuron `sgn(w1x1 + w2x2 + b)` it is the line `w1x1 + w2x2 + b = 0`.'
-				},
-				{
-					text: '**AND and OR weights**: w = (1, 1) computes AND with b = −1.5 and OR with b = −0.5.'
+					text: '**Dividing line**: a two-input neuron `sgn(w1x1 + w2x2 + b)` draws the line `w1x1 + w2x2 + b = 0`.'
 				}
 			],
 			details: [
+				{
+					text: '**Classic limitation**: a single neuron cannot compute XOR. This limitation (1969) stalled neural network research for years.',
+					cite: { deck: 'neural-nets', slide: 5 }
+				},
 				{
 					text: '**Slide 9 network**: the two-layer network gives about 0.22 for (0, 0), 0.76 for (0, 1) and (1, 0), and about 0.17 for (1, 1). Above 0.5 means yes, so it computes XOR.',
 					cite: { deck: 'neural-nets', slide: 9 }
 				},
 				{
-					text: '**Slide 9 hidden neurons**: computed from the slide’s weights for (0, 0), (0, 1), (1, 0), (1, 1). Hidden 1 outputs 0.18, 0.90, 0.90, 1.00, roughly OR. Hidden 2 outputs 0.01, 0.17, 0.17, 0.79, roughly AND.',
+					text: '**Hidden 1 of slide 9**: outputs 0.18, 0.90, 0.90, 1.00 for (0, 0), (0, 1), (1, 0), (1, 1): roughly OR. Computed from the slide’s weights.',
 					cite: { deck: 'neural-nets', slide: 9 }
 				},
 				{
-					text: '**Classic limitation**: the limitation of a single neuron (1969) stalled neural network research for years.',
-					cite: { deck: 'neural-nets', slide: 5 }
+					text: '**Hidden 2 of slide 9**: outputs 0.01, 0.17, 0.17, 0.79 for (0, 0), (0, 1), (1, 0), (1, 1): roughly AND. Computed from the slide’s weights.',
+					cite: { deck: 'neural-nets', slide: 9 }
 				},
 				{
-					text: '**Perceptron learning rule**: it stops making mistakes after finitely many updates when the data is linearly separable (AND, OR). On XOR it never stops.'
+					text: '**AND and OR weights**: w = (1, 1) computes AND with b = −1.5 and OR with b = −0.5.'
+				},
+				{
+					text: '**Perceptron learning rule**: on linearly separable data (AND, OR) it stops making mistakes after finitely many updates. On XOR it never stops.'
 				}
 			],
 			table: {
-				caption: 'AND, OR and XOR for each input (x1, x2)',
+				caption: 'Outputs of AND, OR and XOR for (x1, x2)',
 				columns: ['Function', '(0, 0)', '(0, 1)', '(1, 0)', '(1, 1)', 'One straight line?'],
 				rows: [
 					{
@@ -254,13 +258,13 @@ export const section: FinalSection = {
 					question:
 						'Give weights and a bias for one sgn neuron that outputs +1 for x1 AND x2 and −1 otherwise.',
 					answer:
-						'For example w1 = w2 = 1, b = −1.5. (1, 1) gives 0.5 > 0, so +1. (1, 0) and (0, 1) give −0.5 and (0, 0) gives −1.5, so −1. The line `x1 + x2 = 1.5` is like the AND line of the figure.',
+						'For example w1 = w2 = 1, b = −1.5. The total is 0.5 for (1, 1), so +1. It is −0.5 for (1, 0) and (0, 1) and −1.5 for (0, 0), so −1. The line `x1 + x2 = 1.5` is like the AND line of the figure.',
 					cite: { deck: 'neural-nets', slide: 5 }
 				},
 				{
 					question: 'Change one number in that neuron so it computes x1 OR x2.',
 					answer:
-						'The bias: b = −0.5. (0, 0) gives −0.5, so −1. Every other input gives at least 0.5, so +1.',
+						'The bias: b = −0.5. The total is −0.5 for (0, 0), so −1. It is at least 0.5 for every other input, so +1.',
 					cite: { deck: 'neural-nets', slide: 5 }
 				},
 				{
@@ -272,7 +276,7 @@ export const section: FinalSection = {
 					question:
 						'True or false: a network with one hidden layer of two sigmoid neurons can compute XOR.',
 					answer:
-						'True. The slide 9 network (two hidden sigmoid neurons, one sigmoid output) does: 0.22, 0.76, 0.76, 0.17 for (0, 0), (0, 1), (1, 0), (1, 1).',
+						'True. The slide 9 network has two hidden sigmoid neurons and one sigmoid output. It gives 0.22, 0.76, 0.76, 0.17 for (0, 0), (0, 1), (1, 0), (1, 1).',
 					cite: { deck: 'neural-nets', slide: 9 }
 				},
 				{
@@ -307,19 +311,19 @@ export const section: FinalSection = {
 					cite: { deck: 'neural-nets', slide: 7 }
 				},
 				{
-					text: '**Hidden neurons**: they learn what to detect, and nobody hand-designs them. Training finds useful features, learned internal descriptions called representations.',
+					text: '**Hidden neurons**: they learn what to detect. Nobody hand-designs them.',
 					cite: { deck: 'neural-nets', slide: 7 }
 				},
 				{
-					text: '**Nonlinear activation**: without one, stacked layers collapse into one weighted sum. A weighted sum of weighted sums is another weighted sum, so ten layers are no better than one.',
+					text: '**Nonlinear activation**: without it, stacked layers collapse into one weighted sum, so ten layers are no better than one.',
 					cite: { deck: 'neural-nets', slide: 8 }
 				},
 				{
-					text: '**Effect of the activation**: it bends the output so extra layers can build more complex shapes.',
+					text: '**Effect of the activation**: it bends the output, so extra layers can build more complex shapes.',
 					cite: { deck: 'neural-nets', slide: 8 }
 				},
 				{
-					text: '**Step, sigmoid, ReLU**: each new one fixed a problem with the one before it. Step has slope 0 everywhere, sigmoid’s slope fades in deep nets, and ReLU has slope 1 for positive inputs.',
+					text: '**Step, sigmoid, ReLU**: each new activation fixed a problem with the one before it. Step: slope 0 everywhere. Sigmoid: the slope fades in deep nets. ReLU: slope 1 for positive inputs.',
 					cite: { deck: 'neural-nets', slide: 8 }
 				},
 				{
@@ -329,7 +333,7 @@ export const section: FinalSection = {
 			],
 			details: [
 				{
-					text: '**Deep learning**: “deep” learning = many hidden layers.',
+					text: '**“Deep” learning**: many hidden layers.',
 					cite: { deck: 'neural-nets', slide: 7 }
 				},
 				{
@@ -337,7 +341,23 @@ export const section: FinalSection = {
 					cite: { deck: 'neural-nets', slide: 7 }
 				},
 				{
-					text: '**Capacity**: set by width and depth. More hidden neurons give a more flexible decision boundary, and a bigger risk of fitting noise. The slide shows one hidden layer with 3, 6, and 20 neurons.',
+					text: '**Representations**: training finds useful features. These learned internal descriptions are called representations.',
+					cite: { deck: 'neural-nets', slide: 7 }
+				},
+				{
+					text: '**Stacked weighted sums**: a weighted sum of weighted sums is another weighted sum. That is why layers without an activation function collapse into one.',
+					cite: { deck: 'neural-nets', slide: 8 }
+				},
+				{
+					text: '**Vanishing gradient**: backprop multiplies slopes layer by layer. Sigmoid’s steepest slope is only 0.25, so across ten layers the signal shrinks by about 0.25^{10}, one in a million.',
+					cite: { deck: 'neural-nets', slide: 8 }
+				},
+				{
+					text: '**Dead ReLU**: a neuron stuck on negative inputs has slope 0.',
+					cite: { deck: 'neural-nets', slide: 8 }
+				},
+				{
+					text: '**Capacity**: set by width and depth. More hidden neurons give a more flexible decision boundary and a bigger risk of fitting noise. The slide shows one hidden layer with 3, 6, and 20 neurons.',
 					cite: { deck: 'neural-nets', slide: 10 }
 				}
 			],
@@ -359,7 +379,7 @@ export const section: FinalSection = {
 							'Sigmoid',
 							'`1 / (1 + e^{−x})`, between 0 and 1',
 							'At most 0.25 (at x = 0); flat at both ends',
-							'Smooth, but the slope fades in deep nets: about 0.25^{10}, one in a million, across ten layers (vanishing gradient)'
+							'Smooth, but the slope fades in deep nets (vanishing gradient)'
 						],
 						cite: { deck: 'neural-nets', slide: 8 }
 					},
@@ -368,7 +388,7 @@ export const section: FinalSection = {
 							'ReLU',
 							'`max(0, x)`',
 							'1 for positive inputs, 0 for negative',
-							'The signal survives through many layers; cheap; today’s default. A neuron stuck on negative inputs has slope 0 (dead ReLU)'
+							'The signal survives through many layers; cheap; today’s default'
 						],
 						cite: { deck: 'neural-nets', slide: 8 }
 					}
@@ -423,26 +443,26 @@ export const section: FinalSection = {
 					question:
 						'How many weights does a fully connected network with layers of 3, 4, 4, and 1 neurons have?',
 					answer:
-						'32: `3×4 + 4×4 + 4×1 = 32`, because every line in the picture is a weight. With one bias for each hidden and output neuron (`4 + 4 + 1 = 9`), there are 41 parameters.',
+						'32. Every line in the picture is a weight: `3×4 + 4×4 + 4×1 = 32`. With one bias for each hidden and output neuron (`4 + 4 + 1 = 9`), there are 41 parameters.',
 					cite: { deck: 'neural-nets', slide: 7 }
 				},
 				{
 					question:
 						'The slide 9 network gives 0.76 for input (1, 0). What does it give for the other inputs?',
 					answer:
-						'(0, 0) gives about 0.22 and (1, 1) about 0.17 (both no). (0, 1) is the same as (1, 0), 0.76 (yes). The network computes XOR.',
+						'About 0.22 for (0, 0) and about 0.17 for (1, 1): both no. (0, 1) gives the same as (1, 0), 0.76: yes. The network computes XOR.',
 					cite: { deck: 'neural-nets', slide: 9 }
 				},
 				{
 					question: 'Why did ReLU replace sigmoid as the default activation?',
 					answer:
-						'ReLU has slope 1 for positive inputs, so the signal passes through many layers, and it is cheap to compute. Sigmoid’s steepest slope is only 0.25. Backprop multiplies slopes layer by layer, so across ten layers the signal shrinks by about 0.25^{10}: the vanishing gradient.',
+						'ReLU has slope 1 for positive inputs, so the signal passes through many layers, and it is cheap to compute. Sigmoid’s slope fades in deep nets: the vanishing gradient.',
 					cite: { deck: 'neural-nets', slide: 8 }
 				},
 				{
 					question: 'True or false: the features that hidden neurons detect are designed by hand.',
 					answer:
-						'False. Hidden neurons learn what to detect during training; nobody tells them what to look for.',
+						'False. Hidden neurons learn what to detect during training. Nobody tells them what to look for.',
 					cite: { deck: 'neural-nets', slide: 7 }
 				},
 				{
@@ -454,7 +474,7 @@ export const section: FinalSection = {
 					question:
 						'Fill in the blank: the slope of the step function is ______ everywhere, so gradient descent gets no signal from it.',
 					answer:
-						'0. A small change to a weight changes nothing; sigmoid fixed that by being smooth.',
+						'0. A small change to a weight changes nothing. Sigmoid fixed that by being smooth.',
 					cite: { deck: 'neural-nets', slide: 8 }
 				}
 			]
@@ -466,7 +486,7 @@ export const section: FinalSection = {
 			short: 'Softmax',
 			facts: [
 				{
-					text: '**Multi-class output**: the output layer has one neuron per class. Each gives a raw score (a “logit”) that can be negative, and the scores don’t sum to anything.',
+					text: '**Multi-class output**: the output layer has one neuron per class. Each gives a raw score, a “logit”. Raw scores can be negative and don’t sum to anything.',
 					cite: { deck: 'neural-nets', slide: 11 }
 				},
 				{
@@ -478,11 +498,11 @@ export const section: FinalSection = {
 					cite: { deck: 'neural-nets', slide: 12 }
 				},
 				{
-					text: '**Class order**: it never changes. The biggest score always gets the biggest probability.',
+					text: '**Class order**: never changes. The biggest score always gets the biggest probability.',
 					cite: { deck: 'neural-nets', slide: 12 }
 				},
 				{
-					text: '**Smooth argmax**: softmax is “soft” because it is a smooth version of argmax. Argmax gives all the weight to the top score, and softmax gives it most of the weight.',
+					text: '**Smooth argmax**: softmax is “soft” because it is a smooth version of argmax. Argmax gives the top score all the weight. Softmax gives it most of the weight.',
 					cite: { deck: 'neural-nets', slide: 12 }
 				}
 			],
@@ -492,11 +512,11 @@ export const section: FinalSection = {
 					cite: { deck: 'neural-nets', slide: 12 }
 				},
 				{
-					text: '**Language models**: a language model ends in a softmax over its whole vocabulary (~50,000 tokens), a probability for every possible next token.',
+					text: '**Language models**: a language model ends in a softmax over its whole vocabulary (~50,000 tokens). It gives a probability for every possible next token.',
 					cite: { deck: 'neural-nets', slide: 12 }
 				},
 				{
-					text: '**Confidence on unknown inputs**: a softmax always outputs probabilities that sum to 1, even for inputs the model knows nothing about, so networks can be confidently wrong.',
+					text: '**Confidently wrong**: a softmax always outputs probabilities that sum to 1, even for inputs the model knows nothing about. So networks can be confidently wrong.',
 					cite: { deck: 'neural-nets', slide: 20 }
 				}
 			],
@@ -532,7 +552,7 @@ export const section: FinalSection = {
 					{ cells: ['Truck', '−1.0', '0.37', '0.035'], cite: { deck: 'neural-nets', slide: 12 } },
 					{ cells: ['Total', '', '10.48', '1.000'], cite: { deck: 'neural-nets', slide: 12 } }
 				],
-				note: 'Cat gets 0.705: about 70 percent sure it is a cat. The rounded values add to 0.999; the exact probabilities sum to 1.'
+				note: 'Cat gets 0.705: about 70 percent sure it is a cat. The rounded values add to 0.999. The exact probabilities sum to 1.'
 			},
 			extra: 'content',
 			examples: [
@@ -560,7 +580,7 @@ export const section: FinalSection = {
 				{
 					question: 'How confident is a score of 2.0?',
 					answer:
-						'A raw score alone doesn’t say: scores can be negative and don’t sum to anything. Softmax turns the scores 2.0, 1.0, −1.0 into probabilities, and the 2.0 becomes 0.705: about 70 percent sure it is a cat.',
+						'A raw score alone doesn’t say: scores can be negative and don’t sum to anything. Softmax turns the scores 2.0, 1.0, −1.0 into probabilities. The 2.0 becomes 0.705: about 70 percent sure it is a cat.',
 					cite: { deck: 'neural-nets', slide: [11, 12] }
 				},
 				{
@@ -640,7 +660,7 @@ export const section: FinalSection = {
 					cite: { deck: 'neural-nets', slide: 13 }
 				},
 				{
-					text: '**Cross-entropy with softmax**: cross-entropy is used with softmax because its gradients behave much better.',
+					text: '**Cross-entropy with softmax**: used together because the gradients behave much better.',
 					cite: { deck: 'neural-nets', slide: 13 }
 				},
 				{
@@ -648,16 +668,16 @@ export const section: FinalSection = {
 					cite: { deck: 'neural-nets', slide: 13 }
 				},
 				{
-					text: '**Perceptron learning rule**: predict `y′ = sgn(w·x + b)`, compare y′ with the true label y, nudge `w ← w + α(y − y′)x`. α is the learning rate, the size of each nudge.',
-					cite: { deck: 'neural-nets', slide: 6 }
-				},
-				{
-					text: '**Shared pattern**: predict, measure the error, adjust the weights. Every neural network uses this pattern, and gradient descent is the same pattern with a smoother error signal.',
-					cite: { deck: 'neural-nets', slide: 6 }
-				},
-				{
-					text: '**Real networks**: they have millions to billions of weights, so their landscape cannot be drawn, but the same idea works.',
+					text: '**Real networks**: millions to billions of weights. Their landscape cannot be drawn, but the same idea works.',
 					cite: { deck: 'neural-nets', slide: 14 }
+				},
+				{
+					text: '**Perceptron learning rule**: predict `y′ = sgn(w·x + b)`, compare y′ with the true label y, then nudge `w ← w + α(y − y′)x`. α is the learning rate: the size of each nudge.',
+					cite: { deck: 'neural-nets', slide: 6 }
+				},
+				{
+					text: '**Training pattern**: predict, measure the error, adjust the weights. Every neural network uses it. Gradient descent is the same pattern with a smoother error signal.',
+					cite: { deck: 'neural-nets', slide: 6 }
 				}
 			],
 			terms: [
@@ -742,7 +762,7 @@ export const section: FinalSection = {
 					question:
 						'Take one gradient-descent step on loss = w² from w = −2.5 with α = 0.15. What is the new w?',
 					answer:
-						'−1.75. The gradient is 2w = −5, so `w ← −2.5 − 0.15 × (−5) = −1.75`. The loss drops from 6.25 to 3.0625 (the second dot on the slide 14 chart).',
+						'−1.75. The gradient is `2w = −5`, so `w ← −2.5 − 0.15 × (−5) = −1.75`. The loss drops from 6.25 to 3.0625 (the second dot on the slide 14 chart).',
 					cite: { deck: 'neural-nets', slide: 14 }
 				},
 				{
@@ -831,11 +851,11 @@ export const section: FinalSection = {
 					cite: { deck: 'neural-nets', slide: 15 }
 				},
 				{
-					text: '**Batch gradient**: a batch’s gradient points roughly the right way, and each step is cheap, so many more steps can be taken.',
+					text: '**“Stochastic”**: means random.',
 					cite: { deck: 'neural-nets', slide: 16 }
 				},
 				{
-					text: '**“Stochastic”**: the word means random.',
+					text: '**Gradient of a batch**: it points roughly the right way. Each step is cheap, so many more steps can be taken.',
 					cite: { deck: 'neural-nets', slide: 16 }
 				},
 				{
@@ -884,7 +904,7 @@ export const section: FinalSection = {
 				}
 			],
 			table: {
-				caption: 'One update on all the data against one update per batch',
+				caption: 'Gradient descent on all the data vs. on batches',
 				columns: ['', 'Gradient descent on all the data', 'Stochastic gradient descent'],
 				rows: [
 					{
@@ -939,7 +959,7 @@ export const section: FinalSection = {
 				{
 					question: 'Why is backpropagation needed?',
 					answer:
-						'Gradient descent needs the gradient for every weight, millions to billions of them. Backprop gets them all in one forward pass plus one backward pass: about two passes through the network, no matter how many weights there are.',
+						'Gradient descent needs the gradient for every weight, millions to billions of them. Backprop gets them all in one forward and one backward pass: about two passes, no matter how many weights there are.',
 					cite: { deck: 'neural-nets', slide: 15 }
 				},
 				{

@@ -94,7 +94,7 @@ slide 36, and the entropy of equally likely outcomes (slide 29).
 				</tbody>
 			</table>
 			<p class="hint">
-				p_i is the fraction of the records in class i; 0 log 0 = 0. Lower means purer.
+				p<sub>i</sub> is the fraction of the records in class i; 0 log 0 = 0. Lower means purer.
 				<CitationTag cite={{ deck: 'decision-trees', slide: [34, 35] }} />
 			</p>
 		</Panel>

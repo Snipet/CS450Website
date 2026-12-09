@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { richProblems } from '$lib/components/ui/rich-text';
 import { decks } from '$lib/lectures';
 import { hasErrors } from '$lib/theory/diagnostics';
 import { parseRecords } from '$lib/theory/learning';
@@ -38,5 +39,11 @@ describe('evaluation presets', () => {
 		const data = parseRecords(threeClassRecords()).data!;
 		expect(data.classes).toEqual(['red', 'green', 'blue']);
 		expect(data.records).toHaveLength(102);
+	});
+	it('write notation in the inline markup', () => {
+		for (const p of EVALUATION_PRESETS) {
+			expect(richProblems(p.label), p.id).toEqual([]);
+			expect(richProblems(p.description ?? ''), p.id).toEqual([]);
+		}
 	});
 });

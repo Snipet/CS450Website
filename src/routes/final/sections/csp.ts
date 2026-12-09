@@ -215,7 +215,7 @@ export const section: FinalSection = {
 					cite: { deck: 'csp-pm', slide: [7, 8] }
 				},
 				{
-					text: '**Arc consistent**: an arc ⟨X, r(X, Ȳ)⟩ is arc consistent if each value x ∈ dom(X) has some value ȳ ∈ dom(Ȳ) that satisfies r(x, ȳ). A network is arc consistent if all its arcs are.',
+					text: '**Arc consistent**: an arc ⟨X, r(X, Ȳ)⟩ where each value x ∈ dom(X) has some value ȳ ∈ dom(Ȳ) that satisfies r(x, ȳ). A network is arc consistent if all its arcs are.',
 					cite: { deck: 'csp-pm', slide: 11 }
 				},
 				{
@@ -225,7 +225,7 @@ export const section: FinalSection = {
 			],
 			details: [
 				{
-					text: '**Posing a CSP**: a CSP is characterized by variables V_{1}, V_{2}, …, V_{n}, each with a domain D_{V_{i}} of possible values. Hard constraints on subsets of the variables specify legal combinations of values.',
+					text: '**Posing a CSP**: variables V_{1}, V_{2}, …, V_{n}, each with a domain D_{V_{i}} of possible values. Hard constraints on subsets of the variables specify legal combinations of values.',
 					cite: { deck: 'csp-pm', slide: 2 }
 				},
 				{
@@ -439,7 +439,7 @@ export const section: FinalSection = {
 			short: 'Arc consistency',
 			facts: [
 				{
-					text: '**Making an arc consistent**: delete from dom(X) every value of X that has no corresponding value in dom(Ȳ). Only dom(X) changes.',
+					text: '**Making an arc consistent**: for an arc ⟨X, r(X, Ȳ)⟩, delete from dom(X) every value of X with no corresponding value in dom(Ȳ). Only dom(X) changes.',
 					cite: { deck: 'csp-pm', slide: 12 }
 				},
 				{
@@ -451,11 +451,11 @@ export const section: FinalSection = {
 					cite: { deck: 'csp-pm', slide: [13, 14] }
 				},
 				{
-					text: '**AC-3**: a queue starts with all the arcs in the CSP. If checking arc (X_{i}, X_{j}) deletes a value of X_{i}, the arc (X_{k}, X_{i}) is added to the queue for each neighbor X_{k}.',
+					text: '**AC-3**: a queue starts with all the arcs in the CSP. If checking arc (X_{i}, X_{j}) deletes a value of X_{i}, the arc (X_{k}, X_{i}) is added to the queue for each neighbor X_{k} of X_{i}.',
 					cite: { deck: 'csp', slide: 41 }
 				},
 				{
-					text: '**Three outcomes**: an empty domain means no solution. A single value in each domain means a unique solution. More than one value in some domains means there may or may not be a solution.',
+					text: '**Three outcomes**: after arc consistency, an empty domain ⟹ no solution. A single value per domain ⟹ unique solution. More than one value in some domains ⟹ there may or may not be a solution.',
 					cite: { deck: 'csp-pm', slide: 15 }
 				},
 				{
@@ -525,6 +525,7 @@ export const section: FinalSection = {
 			},
 			code: {
 				label: 'AC-3',
+				kind: 'pseudocode',
 				text: 'function AC-3(csp) returns the CSP, possibly with reduced domains\n   inputs: csp, a binary CSP with variables {X_{1}, X_{2}, …, X_{n}}\n   local variables: queue, a queue of arcs, initially all the arcs in csp\n\n   while queue is not empty\n      (X_{i}, X_{j}) ← REMOVE-FIRST(queue)\n      if REMOVE-INCONSISTENT-VALUES(X_{i}, X_{j}) then\n         for each X_{k} in NEIGHBORS[X_{i}] do\n            add (X_{k}, X_{i}) to queue\n\nfunction REMOVE-INCONSISTENT-VALUES(X_{i}, X_{j}) returns true iff succeeds\n   removed ← false\n   for each x in DOMAIN[X_{i}]\n      if no value y in DOMAIN[X_{j}] allows (x,y) to satisfy the constraint X_{i} ↔ X_{j}\n         then delete x from DOMAIN[X_{i}];  removed ← true\n   return removed',
 				note: 'Pseudocode from Constraint Satisfaction Problems, slide 41.'
 			},
@@ -642,7 +643,7 @@ export const section: FinalSection = {
 					cite: { deck: 'csp-pm', slide: 16 }
 				},
 				{
-					text: '**Need for search**: some domains with more than one value means there may or may not be a solution. Arc consistency alone cannot tell.',
+					text: '**Need for search**: more than one value in some domains means there may or may not be a solution. Arc consistency alone cannot tell.',
 					cite: { deck: 'csp-pm', slide: 15 }
 				},
 				{
@@ -734,7 +735,7 @@ export const section: FinalSection = {
 			short: 'Ordering heuristics',
 			facts: [
 				{
-					text: '**Variable and value order**: backtracking search leaves two choices open. One is which variable is assigned next. The other is the order in which its values are tried.',
+					text: '**Variable and value order**: backtracking search leaves two choices open: which variable is assigned next, and in what order its values are tried.',
 					cite: { deck: 'csp', slide: 19 }
 				},
 				{
@@ -815,6 +816,7 @@ export const section: FinalSection = {
 			},
 			code: {
 				label: 'RECURSIVE-BACKTRACKING',
+				kind: 'pseudocode',
 				text: 'function RECURSIVE-BACKTRACKING(assignment, csp)\n   if assignment is complete then return assignment\n   var ← SELECT-UNASSIGNED-VARIABLE(VARIABLES[csp], assignment, csp)\n   for each value in ORDER-DOMAIN-VALUES(var, assignment, csp)\n      if value is consistent with assignment given CONSTRAINTS[csp]\n         add {var = value} to assignment\n         result ← RECURSIVE-BACKTRACKING(assignment, csp)\n         if result ≠ failure then return result\n         remove {var = value} from assignment\n   return failure',
 				note: 'Pseudocode from Constraint Satisfaction Problems, slide 19.'
 			},

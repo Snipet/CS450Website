@@ -21,7 +21,7 @@ export const section: FinalSection = {
 					cite: { deck: 'probability', slide: 27 }
 				},
 				{
-					text: '**Mutually exclusive events**: two mutually exclusive events are not independent. For them, `P(A ∨ B) = P(A) + P(B)`.',
+					text: '**Mutually exclusive events**: they are not independent. For them, `P(A ∨ B) = P(A) + P(B)`.',
 					cite: { deck: 'probability', slide: 26 }
 				},
 				{
@@ -31,28 +31,28 @@ export const section: FinalSection = {
 			],
 			details: [
 				{
-					text: '**Simplifying assumption**: independence is an important simplifying assumption for modeling. Toothache and Weather, for example, can be assumed to be independent.',
+					text: '**Simplifying assumption**: independence is an important simplifying assumption for modeling. Toothache and Weather can be assumed to be independent.',
 					cite: { deck: 'probability', slide: 26 }
 				},
 				{
-					text: '**Dentist example**: given a cavity, the probability that the probe catches in it does not depend on whether the patient has a toothache: `P(Catch | Toothache, Cavity) = P(Catch | Cavity)`.',
+					text: '**Complete independence**: in a Bayesian network, it means no interactions. N independent coin flips are nodes X₁, X₂, …, Xₙ with no arcs.',
+					cite: { deck: 'bayes-nets', slide: 4 }
+				},
+				{
+					text: '**Weather node**: Weather has no arcs. It stands apart from Cavity → Toothache and Cavity → Catch.',
+					cite: { deck: 'bayes-nets', slide: 3 }
+				},
+				{
+					text: '**Dentist example**: given a cavity, the probability that the probe catches in it does not depend on whether the patient has a toothache. `P(Catch | Toothache, Cavity) = P(Catch | Cavity)`.',
 					cite: { deck: 'probability', slide: 28 }
 				},
 				{
-					text: '**Catch and Toothache**: Catch is conditionally independent of Toothache given Cavity, and Toothache of Catch: `P(Toothache | Catch, Cavity) = P(Toothache | Cavity)`.',
+					text: '**Catch and Toothache**: each is conditionally independent of the other given Cavity. For Toothache, `P(Toothache | Catch, Cavity) = P(Toothache | Cavity)`.',
 					cite: { deck: 'probability', slide: 28 }
 				},
 				{
-					text: '**Equivalent statement**: for the dentist example, `P(Toothache, Catch | Cavity) = P(Toothache | Cavity) P(Catch | Cavity)`.',
+					text: '**Equivalent statement**: `P(Toothache, Catch | Cavity) = P(Toothache | Cavity) P(Catch | Cavity)`.',
 					cite: { deck: 'probability', slide: 28 }
-				},
-				{
-					text: '**Complete independence**: in a Bayesian network it means no interactions. N independent coin flips are nodes X₁, X₂, …, Xₙ with no arcs.',
-					cite: { deck: 'bayes-nets', slide: [3, 4] }
-				},
-				{
-					text: '**Weather node**: Weather stands apart, with no arcs, from Cavity → Toothache and Cavity → Catch.',
-					cite: { deck: 'bayes-nets', slide: [3, 4] }
 				}
 			],
 			code: {
@@ -90,7 +90,7 @@ export const section: FinalSection = {
 				{
 					question: 'Are two mutually exclusive events independent?',
 					answer:
-						'No. For mutually exclusive events, `P(A ∨ B) = P(A) + P(B)`. If both events have nonzero probability, `P(A ∧ B) = 0` but `P(A) P(B) > 0`, so `P(A ∧ B) ≠ P(A) P(B)`.',
+						'No. If both events have nonzero probability, `P(A ∧ B) = 0` but `P(A) P(B) > 0`, so `P(A ∧ B) ≠ P(A) P(B)`. For mutually exclusive events, `P(A ∨ B) = P(A) + P(B)`.',
 					cite: { deck: 'probability', slide: 26 }
 				},
 				{
@@ -116,7 +116,7 @@ export const section: FinalSection = {
 					question:
 						'True or false: Toothache and Catch, being conditionally independent given Cavity, are also independent when Cavity is not known.',
 					answer:
-						'False. Cavity is their common cause: a toothache makes a cavity more likely, which makes a catch more likely. With a common cause, X and Z are not independent but are conditionally independent given Y.',
+						'False. Cavity is their common cause. A toothache makes a cavity more likely, which makes a catch more likely. With a common cause Y, X and Z are not independent but are conditionally independent given Y.',
 					cite: { deck: 'bayes-nets', slide: 22 }
 				},
 				{
@@ -136,15 +136,15 @@ export const section: FinalSection = {
 			short: 'Bayes’ rule',
 			facts: [
 				{
-					text: '**Bayes’ rule**: `P(A | B) = P(B | A) P(A) / P(B)`. It follows from the product rule, which factors a joint probability two ways: `P(A, B) = P(A | B) P(B) = P(B | A) P(A)`.',
+					text: '**Bayes’ rule**: `P(A | B) = P(B | A) P(A) / P(B)`. It updates beliefs about A based on evidence B.',
 					cite: { deck: 'bayes-inference', slide: 2 }
 				},
 				{
-					text: '**Prior and posterior**: Bayes’ rule updates beliefs about A based on evidence B. P(A) is the prior and P(A | B) is the posterior.',
+					text: '**Prior and posterior**: P(A) is the prior, the probability of A before the evidence. P(A | B) is the posterior, the probability of A given the evidence B.',
 					cite: { deck: 'bayes-inference', slide: 2 }
 				},
 				{
-					text: '**Diagnostic vs. causal**: Bayes’ rule gets a diagnostic probability, cause given effect, from a causal probability, effect given cause.',
+					text: '**Diagnostic vs. causal**: diagnostic means cause given effect, causal means effect given cause. Bayes’ rule gets a diagnostic probability from a causal one.',
 					cite: { deck: 'bayes-inference', slide: 2 }
 				},
 				{
@@ -152,7 +152,7 @@ export const section: FinalSection = {
 					cite: { deck: 'bayes-inference', slide: [4, 5] }
 				},
 				{
-					text: '**Marie’s wedding**: it has rained only 5 days each year (5/365 = 0.014). Rain is forecast 90% of the time when it rains, 10% when it does not. `P(rain | predict) = 0.111`.',
+					text: '**Marie’s wedding**: it has rained only 5 days each year (`5/365 = 0.014`). Rain is forecast 90% of the time when it rains, 10% when it does not. `P(rain | predict) = 0.111`.',
 					cite: { deck: 'bayes-inference', slide: 6 }
 				},
 				{
@@ -162,11 +162,15 @@ export const section: FinalSection = {
 			],
 			details: [
 				{
-					text: '**Query and evidence**: A is an unobservable aspect of the world to predict, the query variable. B is the observable evidence.',
+					text: '**Product rule**: gives two ways to factor a joint probability, `P(A, B) = P(A | B) P(B) = P(B | A) P(A)`. Bayes’ rule follows.',
 					cite: { deck: 'bayes-inference', slide: 2 }
 				},
 				{
-					text: '**Probabilistic inference**: Bayes’ rule is a key tool for it, because it gets diagnostic probabilities from causal ones.',
+					text: '**Query and evidence**: A is the query variable, an unobservable aspect of the world to predict. B is the observable evidence.',
+					cite: { deck: 'bayes-inference', slide: 2 }
+				},
+				{
+					text: '**Probabilistic inference**: Bayes’ rule is a key tool for probabilistic inference. It gets a diagnostic probability from a causal one.',
 					cite: { deck: 'bayes-inference', slide: 2 }
 				},
 				{
@@ -174,7 +178,7 @@ export const section: FinalSection = {
 					cite: { deck: 'bayes-inference', slide: [4, 5] }
 				},
 				{
-					text: '**Likelihood × prior**: the posterior is proportional to it: `P(x | e) ∝ P(e | x) P(x)`.',
+					text: '**Posterior, likelihood, prior**: the posterior is proportional to the likelihood times the prior, `P(x | e) ∝ P(e | x) P(x)`.',
 					cite: { deck: 'bayes-inference', slide: [10, 11] }
 				},
 				{
@@ -182,7 +186,7 @@ export const section: FinalSection = {
 					cite: { deck: 'bayes-inference', slide: [10, 11] }
 				},
 				{
-					text: '**Expected loss**: with a loss of 0 for a correct prediction and 1 otherwise, the MAP decision has the smallest expected loss, `1 − P(x | e)`.',
+					text: '**Expected loss**: the loss is 0 for a correct prediction and 1 otherwise. The MAP decision then has the smallest expected loss, `1 − P(x | e)`.',
 					cite: { deck: 'bayes-inference', slide: [10, 11] }
 				}
 			],
@@ -222,14 +226,14 @@ export const section: FinalSection = {
 				{
 					term: 'MAP decision',
 					meaning:
-						'The value of X with the highest posterior probability given the evidence; it minimizes the expected loss when every wrong prediction costs 1.',
+						'The value of X with the highest posterior probability given the evidence. It minimizes the expected loss when every wrong prediction costs 1.',
 					cite: { deck: 'bayes-inference', slide: [10, 11] }
 				}
 			],
 			code: {
-				label: 'The two worked problems',
+				label: 'Marie’s wedding and the screening test',
 				text: 'Marie’s wedding\nP(rain | predict) = P(predict | rain)P(rain) / P(predict)\n  = P(predict | rain)P(rain) / [P(predict | rain)P(rain) + P(predict | ¬rain)P(¬rain)]\n  = 0.9×0.014 / (0.9×0.014 + 0.1×0.986)\n  = 0.0126 / (0.0126 + 0.0986)\n  = 0.111\n\nScreening test\nP(cancer | positive) = P(positive | cancer)P(cancer) / P(positive)\n  = P(positive | cancer)P(cancer) / [P(positive | cancer)P(cancer) + P(positive | ¬cancer)P(¬cancer)]\n  = 0.8×0.01 / (0.8×0.01 + 0.096×0.99)\n  = 0.008 / (0.008 + 0.095)\n  = 0.0776',
-				note: 'Marie’s wedding: 0.111 is the exact value 1/9 that `P(rain) = 5/365` gives, `4.5 / 40.5`. The rounded terms as printed, `0.0126 / 0.1112`, give 0.113. Screening test: 0.095 is 0.09504 rounded.'
+				note: 'Marie’s wedding: with `P(rain) = 5/365` exactly, the result is `4.5 / 40.5 = 1/9 ≈ 0.111`. The rounded terms as printed, `0.0126 / 0.1112`, give 0.113. Screening test: 0.095 is 0.09504 rounded.'
 			},
 			extra: 'content',
 			examples: [
@@ -268,7 +272,7 @@ export const section: FinalSection = {
 				},
 				{
 					question:
-						'Marie’s wedding: it rains 5 days a year (5/365 = 0.014). Rain is forecast 90% of the time when it rains and 10% when it does not. Rain is forecast for the wedding. What is the probability of rain?',
+						'Marie’s wedding: it rains 5 days a year (`5/365 = 0.014`). Rain is forecast 90% of the time when it rains and 10% when it does not. Rain is forecast for the wedding. What is the probability of rain?',
 					answer:
 						'0.111: `0.9×0.014 / (0.9×0.014 + 0.1×0.986)`. With 5/365 exactly, `4.5 / (4.5 + 36) = 1/9 ≈ 0.111`. The rounded terms `0.0126 / (0.0126 + 0.0986)` give 0.113.',
 					cite: { deck: 'bayes-inference', slide: 6 }
@@ -330,21 +334,25 @@ export const section: FinalSection = {
 					cite: { deck: 'bayes-inference', slide: [15, 16] }
 				},
 				{
-					text: '**Bag of words**: the order of the words is not important. Each word is conditionally independent of the others given the document class: `P(document | class) = ∏ᵢ P(wᵢ | class)`.',
+					text: '**Bag of words**: the order of the words is not important. Each word is conditionally independent of the others given the document class, so `P(document | class) = ∏ᵢ P(wᵢ | class)`.',
 					cite: { deck: 'bayes-inference', slide: 25 }
 				},
 				{
-					text: '**ML estimate**: the maximum likelihood estimate, `P(word | class) = occurrences / total words`, counts the word’s occurrences and all words in docs from the class.',
+					text: '**Maximum likelihood (ML) estimate**: P(word | class) is the number of occurrences of the word in docs from the class, divided by the total number of words in those docs.',
 					cite: { deck: 'bayes-inference', slide: 27 }
 				},
 				{
-					text: '**Laplacian smoothing**: every vocabulary word counts as seen one more time than it was: `P(word | class) = (occurrences + 1) / (total words + V)`, V the total number of unique words.',
+					text: '**Parameter smoothing**: deals with words that were never seen or seen too few times.',
+					cite: { deck: 'bayes-inference', slide: 28 }
+				},
+				{
+					text: '**Laplacian smoothing**: `P(word | class) = (occurrences in docs from this class + 1) / (total words in docs from this class + V)`. V is the total number of unique words.',
 					cite: { deck: 'bayes-inference', slide: 28 }
 				}
 			],
 			details: [
 				{
-					text: '**Simplifying assumption**: the features are conditionally independent given the hypothesis: `P(E₁ = e₁, …, Eₙ = eₙ | X = x) = ∏ᵢ P(Eᵢ = eᵢ | X = x)`.',
+					text: '**Simplifying assumption**: the features are conditionally independent given the hypothesis. `P(E₁ = e₁, …, Eₙ = eₙ | X = x) = ∏ᵢ P(Eᵢ = eᵢ | X = x)`.',
 					cite: { deck: 'bayes-inference', slide: [12, 13] }
 				},
 				{
@@ -352,7 +360,7 @@ export const section: FinalSection = {
 					cite: { deck: 'bayes-inference', slide: 14 }
 				},
 				{
-					text: '**Spam**: a message is classified as spam if `P(spam | message) > P(¬spam | message)`.',
+					text: '**Spam classification**: a message is classified as spam if `P(spam | message) > P(¬spam | message)`.',
 					cite: { deck: 'bayes-inference', slide: [15, 16] }
 				},
 				{
@@ -360,11 +368,11 @@ export const section: FinalSection = {
 					cite: { deck: 'bayes-inference', slide: 25 }
 				},
 				{
-					text: '**Training set**: the parameters, priors P(class) and likelihoods P(word | class), come from a training set of labeled samples from both classes.',
+					text: '**Model parameters**: the priors P(class) and the likelihoods P(word | class). They come from a training set of labeled samples from both classes.',
 					cite: { deck: 'bayes-inference', slide: 27 }
 				},
 				{
-					text: '**Parameter smoothing**: deals with words that were never seen or seen too few times.',
+					text: '**Vocabulary words**: Laplacian smoothing pretends every vocabulary word was seen one more time than it actually was.',
 					cite: { deck: 'bayes-inference', slide: 28 }
 				},
 				{
@@ -396,7 +404,7 @@ export const section: FinalSection = {
 						cite: { deck: 'bayes-inference', slide: 26 }
 					}
 				],
-				note: 'Each column is the top of its list; the lists continue.'
+				note: 'Each column is the top of its list. The lists continue.'
 			},
 			code: {
 				label: 'Naïve Bayes for document classification',
@@ -440,7 +448,7 @@ export const section: FinalSection = {
 				{
 					question: 'Why are the word likelihoods smoothed?',
 					answer:
-						'A word never seen in a class’s training documents gets `P(word | class) = 0`, so `P(class) ∏ᵢ P(wᵢ | class)` is zero whatever the other words are. Laplacian smoothing counts every vocabulary word one more time, so no estimate is zero.',
+						'So that no estimate is zero. A word never seen in a class’s training documents gets `P(word | class) = 0`, which makes `P(class) ∏ᵢ P(wᵢ | class)` zero whatever the other words are. Laplacian smoothing counts every vocabulary word one more time.',
 					cite: { deck: 'bayes-inference', slide: 28 }
 				},
 				{
@@ -454,7 +462,7 @@ export const section: FinalSection = {
 					question:
 						'With the parameters of the slides (prior spam 0.33, ¬spam 0.67, and the word likelihoods in the table), which class does naïve Bayes give the message “the to and”?',
 					answer:
-						'¬spam. spam: `0.33 × 0.0156 × 0.0153 × 0.0115 ≈ 9.06 × 10⁻⁷`; ¬spam: `0.67 × 0.0210 × 0.0133 × 0.0105 ≈ 1.96 × 10⁻⁶`. Normalized, `P(spam | message) ≈ 0.32`.',
+						'¬spam. For spam, `0.33 × 0.0156 × 0.0153 × 0.0115 ≈ 9.06 × 10⁻⁷`. For ¬spam, `0.67 × 0.0210 × 0.0133 × 0.0105 ≈ 1.96 × 10⁻⁶`. Normalized, `P(spam | message) ≈ 0.32`.',
 					cite: { deck: 'bayes-inference', slide: 26 }
 				},
 				{
@@ -468,7 +476,7 @@ export const section: FinalSection = {
 					question:
 						'True or false: working with logs of probabilities can change which class is chosen.',
 					answer:
-						'False. log is increasing, so the class with the largest `L(class | document) = log P(class) + Σᵢ log P(wᵢ | class)` is the class with the largest posterior. Logs avoid the underflow of multiplying many small probabilities.',
+						'False. log is increasing, so the class with the largest `L(class | document)` is the class with the largest posterior. Logs avoid the underflow of multiplying many small probabilities.',
 					cite: { deck: 'bayes-inference', slide: 30 }
 				},
 				{
@@ -486,19 +494,19 @@ export const section: FinalSection = {
 			short: 'CPTs and parameter counts',
 			facts: [
 				{
-					text: '**Conditional probability table (CPT)**: the conditional distribution of a node given its parents, P(X | Parents(X)). One for each node specifies the full joint distribution.',
+					text: '**Conditional probability table (CPT)**: the conditional distribution of a node given its parents, P(X | Parents(X)).',
 					cite: { deck: 'bayes-nets', slide: 18 }
 				},
 				{
-					text: '**Model parameters**: the conditional probability tables are the model parameters.',
-					cite: { deck: 'bayes-nets', slide: 19 }
+					text: '**Model parameters**: the conditional probability tables, one for each node. Together they specify the full joint distribution.',
+					cite: { deck: 'bayes-nets', slide: [18, 19] }
 				},
 				{
 					text: '**Rows of a CPT**: a Boolean variable Xᵢ with k Boolean parents has a table of 2ᵏ rows, one for each combination of parent values.',
 					cite: { deck: 'bayes-nets', slide: 23 }
 				},
 				{
-					text: '**One number per row**: each row requires one number, `P(Xᵢ = true | parent values)`. The false entry is 1 minus it.',
+					text: '**One number per row**: each row of a Boolean variable’s table requires one number, `P(Xᵢ = true | parent values)`. The entry for false is 1 minus that number.',
 					cite: { deck: 'bayes-nets', slide: 23 }
 				},
 				{
@@ -512,11 +520,19 @@ export const section: FinalSection = {
 					cite: { deck: 'bayes-nets', slide: 18 }
 				},
 				{
-					text: '**Ordering M, J, A, B, E**: built with this ordering, the network is less compact: `1 + 2 + 4 + 2 + 4 = 13` numbers needed, against 10 for the causal ordering.',
+					text: '**Burglary network**: `1 + 1 + 4 + 2 + 2 = 10` numbers, against `2⁵ − 1 = 31` for the full joint.',
+					cite: { deck: 'bayes-nets', slide: 23 }
+				},
+				{
+					text: '**Ordering M, J, A, B, E**: a network built with this ordering is less compact. It needs `1 + 2 + 4 + 2 + 4 = 13` numbers, against 10 for the causal ordering.',
 					cite: { deck: 'bayes-nets', slide: 33 }
 				},
 				{
-					text: '**Dentist joint**: P(Toothache, Cavity, Catch), three Boolean variables, needs `2³ − 1 = 7` independent entries. With conditional independence, `P(Cavity) P(Catch | Cavity) P(Toothache | Cavity)` needs `1 + 2 + 2 = 5` independent numbers.',
+					text: '**Dentist joint table**: P(Toothache, Cavity, Catch), three Boolean variables, needs `2³ − 1 = 7` independent entries.',
+					cite: { deck: 'probability', slide: 29 }
+				},
+				{
+					text: '**Dentist joint, factored**: with conditional independence, `P(Cavity) P(Catch | Cavity) P(Toothache | Cavity)` needs `1 + 2 + 2 = 5` independent numbers.',
 					cite: { deck: 'probability', slide: 29 }
 				}
 			],
@@ -625,7 +641,8 @@ export const section: FinalSection = {
 				{
 					question:
 						'How many numbers do we need to represent the joint probability table P(Toothache, Cavity, Catch)? And P(Cavity), P(Catch | Cavity), P(Toothache | Cavity)?',
-					answer: '`2³ − 1 = 7` independent entries; `1 + 2 + 2 = 5` independent numbers.',
+					answer:
+						'The joint table: `2³ − 1 = 7` independent entries. The three distributions: `1 + 2 + 2 = 5` independent numbers.',
 					cite: { deck: 'probability', slide: 29 }
 				},
 				{
@@ -638,7 +655,7 @@ export const section: FinalSection = {
 					question:
 						'Naïve Bayes for documents with K classes and a vocabulary w_{1}, …, w_{n}: what are the model parameters?',
 					answer:
-						'The priors P(class_{1}), …, P(class_{K}), and for each class k the likelihoods P(w_{1} | class_{k}), …, P(w_{n} | class_{k}): `K + K · n` numbers in all.',
+						'The priors P(class_{1}), …, P(class_{K}). For each class k, the likelihoods P(w_{1} | class_{k}), …, P(w_{n} | class_{k}). In all, `K + K · n` numbers.',
 					cite: { deck: 'bayes-inference', slide: 29 }
 				},
 				{
@@ -657,7 +674,7 @@ export const section: FinalSection = {
 			short: 'Bayesian networks',
 			facts: [
 				{
-					text: '**Bayesian network**: nodes are random variables and arcs are interactions. It depicts conditional independence relationships and compactly specifies the full joint distribution.',
+					text: '**Bayesian network**: depicts conditional independence relationships and compactly specifies the full joint distribution. Nodes are random variables. Arcs are interactions.',
 					cite: { deck: 'bayes-nets', slide: [2, 3] }
 				},
 				{
@@ -665,53 +682,53 @@ export const section: FinalSection = {
 					cite: { deck: 'bayes-nets', slide: 16 }
 				},
 				{
-					text: '**Causal chain, common cause**: in X → Y → Z and in X ← Y → Z, X and Z are dependent but conditionally independent given Y.',
+					text: '**Causal chain, common cause**: X → Y → Z and X ← Y → Z. In both, X and Z are dependent but conditionally independent given Y.',
 					cite: { deck: 'bayes-nets', slide: [21, 22] }
 				},
 				{
-					text: '**Common effect**: in X → Y ← Z, X and Z are independent but not conditionally independent given Y.',
-					cite: { deck: 'bayes-nets', slide: [21, 22] }
+					text: '**Common effect**: X → Y ← Z. X and Z are independent but not conditionally independent given Y.',
+					cite: { deck: 'bayes-nets', slide: 22 }
 				},
 				{
-					text: '**Burglar alarm**: a burglar or an earthquake can set the alarm off, and the alarm can cause John or Mary to call: Burglary → Alarm ← Earthquake, Alarm → JohnCalls, Alarm → MaryCalls.',
+					text: '**Burglar alarm**: a burglar or an earthquake can set the alarm off. The alarm can cause John or Mary to call. Arcs: Burglary → Alarm ← Earthquake, Alarm → JohnCalls, Alarm → MaryCalls.',
 					cite: { deck: 'bayes-nets', slide: [7, 8] }
 				},
 				{
-					text: '**Joint distribution**: with the nodes in topological order, the chain rule and the general rule give `P(X₁, …, Xₙ) = ∏ᵢ P(Xᵢ | X₁, …, Xᵢ₋₁) = ∏ᵢ P(Xᵢ | Parents(Xᵢ))`.',
+					text: '**Joint distribution**: with the nodes in topological order, the chain rule gives `P(X₁, …, Xₙ) = ∏ᵢ P(Xᵢ | X₁, …, Xᵢ₋₁)`. By the general rule, this equals `∏ᵢ P(Xᵢ | Parents(Xᵢ))`.',
 					cite: { deck: 'bayes-nets', slide: [17, 20] }
 				}
 			],
 			details: [
 				{
+					text: '**Children and ancestors**: children are conditionally independent of ancestors given parents, a special case of the general rule. John and Mary are conditionally independent of Burglary and Earthquake given Alarm.',
+					cite: { deck: 'bayes-nets', slide: [13, 16] }
+				},
+				{
+					text: '**Siblings**: siblings are conditionally independent of each other given parents. John and Mary are conditionally independent of each other given Alarm.',
+					cite: { deck: 'bayes-nets', slide: [13, 16] }
+				},
+				{
+					text: '**Parents given children**: parents are not conditionally independent given children. Burglary and Earthquake are not conditionally independent of each other given Alarm.',
+					cite: { deck: 'bayes-nets', slide: [13, 16] }
+				},
+				{
+					text: '**Node and children**: nodes are not conditionally independent of children given parents. Alarm is not conditionally independent of John and Mary given Burglary and Earthquake.',
+					cite: { deck: 'bayes-nets', slide: [13, 16] }
+				},
+				{
 					text: '**Alarm story**: “I have a burglar alarm that is sometimes set off by minor earthquakes. My two neighbors, John and Mary, promised to call me at work if they hear the alarm.”',
 					cite: { deck: 'bayes-nets', slide: [7, 8] }
-				},
-				{
-					text: '**Children and ancestors**: John and Mary are conditionally independent of Burglary and Earthquake given Alarm. Children are conditionally independent of ancestors given parents, a special case of the general rule.',
-					cite: { deck: 'bayes-nets', slide: [13, 16] }
-				},
-				{
-					text: '**Siblings**: John and Mary are conditionally independent of each other given Alarm. Siblings are conditionally independent of each other given parents.',
-					cite: { deck: 'bayes-nets', slide: [13, 16] }
-				},
-				{
-					text: '**Parents given children**: Burglary and Earthquake are not conditionally independent of each other given Alarm. Parents are not conditionally independent given children.',
-					cite: { deck: 'bayes-nets', slide: [13, 16] }
-				},
-				{
-					text: '**Node and children**: Alarm is not conditionally independent of John and Mary given Burglary and Earthquake. Nodes are not conditionally independent of children given parents.',
-					cite: { deck: 'bayes-nets', slide: [13, 16] }
 				},
 				{
 					text: '**Joint entry**: `P(j, m, a, ¬b, ¬e) = P(¬b) P(¬e) P(a | ¬b, ¬e) P(j | a) P(m | a)`.',
 					cite: { deck: 'bayes-nets', slide: [17, 20] }
 				},
 				{
-					text: '**Noncausal directions**: conditional independence is hard to decide in noncausal directions, as with the ordering M, J, A, B, E.',
+					text: '**Noncausal directions**: deciding conditional independence is hard in noncausal directions, as with the ordering M, J, A, B, E.',
 					cite: { deck: 'bayes-nets', slide: [24, 33] }
 				},
 				{
-					text: '**Ordering M, J, A, B, E**: gives MaryCalls → JohnCalls, MaryCalls → Alarm, JohnCalls → Alarm, Alarm → Burglary, Alarm → Earthquake, Burglary → Earthquake, a less compact network than the causal one.',
+					text: '**Ordering M, J, A, B, E**: the network is less compact than the causal one. Arcs: MaryCalls → JohnCalls, MaryCalls → Alarm, JohnCalls → Alarm, Alarm → Burglary, Alarm → Earthquake, Burglary → Earthquake.',
 					cite: { deck: 'bayes-nets', slide: [24, 33] }
 				}
 			],
@@ -730,7 +747,7 @@ export const section: FinalSection = {
 				{
 					term: 'Parents, children',
 					meaning:
-						'The parents of X are the nodes with an arc into X; its children are the nodes X has an arc into. Each node has the table P(X | Parents(X)).'
+						'The parents of X are the nodes with an arc into X. Its children are the nodes X has an arc into. Each node has the table P(X | Parents(X)).'
 				},
 				{
 					term: 'Siblings',
@@ -740,7 +757,7 @@ export const section: FinalSection = {
 				{
 					term: 'Non-descendants',
 					meaning:
-						'The nodes other than X that cannot be reached from X by following arcs forward; they include X’s parents and other ancestors.'
+						'The nodes other than X that cannot be reached from X by following arcs forward. They include X’s parents and other ancestors.'
 				},
 				{
 					term: 'Topological order',
@@ -789,7 +806,7 @@ export const section: FinalSection = {
 						cite: { deck: 'bayes-nets', slide: 22 }
 					}
 				],
-				note: 'The causal-chain slide poses its two questions without answers; the answers here are the standard ones.'
+				note: 'The causal-chain slide poses its two questions without answers. The answers here are the standard ones.'
 			},
 			code: {
 				label: 'Constructing Bayesian networks',
@@ -859,7 +876,7 @@ export const section: FinalSection = {
 					question:
 						'Suppose the alarm went off. Does knowing whether there was an earthquake change the probability of burglary?',
 					answer:
-						'Yes: `P(Burglary | Alarm, Earthquake) ≠ P(Burglary | Alarm)`. The earthquake accounts for the alarm: with the slide CPTs, `P(b | a) ≈ 0.374` but `P(b | a, e) ≈ 0.003`.',
+						'Yes: `P(Burglary | Alarm, Earthquake) ≠ P(Burglary | Alarm)`. The earthquake accounts for the alarm. With the slide CPTs, `P(b | a) ≈ 0.374` but `P(b | a, e) ≈ 0.003`.',
 					cite: { deck: 'bayes-nets', slide: 11 }
 				},
 				{
@@ -873,13 +890,14 @@ export const section: FinalSection = {
 					question:
 						'Causal chain X → Y → Z (Low pressure → Rain → Traffic): are X and Z independent? Is Z independent of X given Y?',
 					answer:
-						'No: low pressure makes rain more likely, and rain makes traffic more likely. Yes: Z’s only parent is Y and X is a non-descendant of Z, so once Rain is known, Low pressure tells nothing more about Traffic.',
+						'Independent: no. Low pressure makes rain more likely, and rain makes traffic more likely. Given Y: yes. Z’s only parent is Y and X is a non-descendant of Z, so once Rain is known, Low pressure tells nothing more about Traffic.',
 					cite: { deck: 'bayes-nets', slide: 21 }
 				},
 				{
 					question:
 						'Common cause (Project due → Newsgroup busy, Lab full) and common effect (Raining → Traffic ← Ballgame): are X and Z independent? Are they conditionally independent given Y?',
-					answer: 'Common cause: No; Yes. Common effect: Yes; No.',
+					answer:
+						'Common cause: not independent, but conditionally independent given Y. Common effect: independent, but not conditionally independent given Y.',
 					cite: { deck: 'bayes-nets', slide: 22 }
 				},
 				{
@@ -892,7 +910,7 @@ export const section: FinalSection = {
 					question:
 						'Suppose there is a burglary and no earthquake. What is the probability of John calling?',
 					answer:
-						'0.849: `P(j | b, ¬e) = P(a | b, ¬e) P(j | a) + P(¬a | b, ¬e) P(j | ¬a) = .94 × .90 + .06 × .05 = 0.846 + 0.003`. The question is posed on slide 6 and left open; the numbers are the slide-19 CPTs.',
+						'0.849: `P(j | b, ¬e) = P(a | b, ¬e) P(j | a) + P(¬a | b, ¬e) P(j | ¬a) = .94 × .90 + .06 × .05 = 0.846 + 0.003`. The question is posed on slide 6 and left open. The numbers are the slide-19 CPTs.',
 					cite: { deck: 'bayes-nets', slide: 19 }
 				},
 				{

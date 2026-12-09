@@ -21,7 +21,7 @@ export const DEFINITIONS: readonly Definition[] = [
 	{
 		id: 'variables',
 		term: 'Variables and domains',
-		text: 'A set of variables V₁, V₂, …, Vₙ; each variable Vᵢ has an associated domain D_{V_{i}} of possible values.',
+		text: 'A set of variables V_{1}, V_{2}, …, V_{n}; each variable V_{i} has an associated domain D_{V_{i}} of possible values.',
 		cite: { deck: 'csp-pm', slide: 2 }
 	},
 	{

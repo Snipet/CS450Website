@@ -8,9 +8,11 @@
 		Kbd,
 		Panel,
 		PresetMenu,
+		RichText,
 		Stepper,
 		Tabs,
 		ToolPage,
+		plainText,
 		stepperKeys,
 		type Preset
 	} from '$lib/components/ui';
@@ -156,6 +158,12 @@
 
 	const presetId = $derived(matchPreset(scenario)?.id ?? null);
 	const preset = $derived(DECISION_TREE_PRESETS.find((p) => p.id === presetId) ?? null);
+	// The menu lists plain text: its labels and descriptions hold no markup.
+	const menuPresets = DECISION_TREE_PRESETS.map((p) => ({
+		...p,
+		label: plainText(p.label),
+		description: p.description && plainText(p.description)
+	}));
 
 	function load(s: DecisionTreeState) {
 		for (const st of [buildStepper, walkStepper, pruneStepper]) st.pause();
@@ -275,12 +283,7 @@
 
 <ToolPage {tool}>
 	{#snippet actions()}
-		<PresetMenu
-			presets={DECISION_TREE_PRESETS}
-			selected={presetId}
-			onselect={loadPreset}
-			align="end"
-		/>
+		<PresetMenu presets={menuPresets} selected={presetId} onselect={loadPreset} align="end" />
 	{/snippet}
 
 	<div
@@ -294,7 +297,10 @@
 				<p class="view-text">{VIEW_TEXT[id as View]}</p>
 				{#if preset}
 					<div class="preset-note">
-						<p><strong>{preset.label}.</strong> {preset.description}</p>
+						<p>
+							<strong><RichText text={preset.label} />.</strong>
+							<RichText text={preset.description ?? ''} />
+						</p>
 						{#if preset.cite}<CitationTag cite={preset.cite} />{/if}
 					</div>
 				{/if}
@@ -383,7 +389,7 @@
 						<CitationTag cite={note.cite} />
 						<ul>
 							{#each note.points as point, i (i)}
-								<li>{point}</li>
+								<li><RichText text={point} /></li>
 							{/each}
 						</ul>
 						{#if note.preset}
@@ -406,10 +412,10 @@
 			<div class="questions">
 				{#each QUESTIONS as q (q.id)}
 					<div class="question">
-						<p class="q">{q.question}</p>
+						<p class="q"><RichText text={q.question} /></p>
 						<CitationTag cite={q.cite} />
 						<Disclosure openSummary="Hide answer">
-							<p>{q.answer}</p>
+							<p><RichText text={q.answer} /></p>
 							{#if q.preset}
 								{@const p = q.preset}
 								<Button size="sm" onclick={() => openPreset(p.id)}>

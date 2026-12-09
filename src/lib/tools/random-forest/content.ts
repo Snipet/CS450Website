@@ -1,6 +1,8 @@
 /**
  * Statements and questions from the Ensemble Methods deck about random
- * forests, shown under the random forest tool with their slides.
+ * forests, shown under the random forest tool with their slides. The text
+ * uses the inline markup (rich-text.ts): X_{i} subscripts, identifiers in
+ * backticks.
  */
 import type { Citation } from '$lib/lectures';
 
@@ -22,7 +24,7 @@ export const NOTES: readonly NoteSection[] = [
 			'An example of manipulating the input features: the forest combines the predictions of multiple decision trees, each induced from an independent set of random vectors.',
 			'Random forests are generated from a fixed probability distribution, unlike boosting.',
 			'Bagging using decision trees is a special case of random forests.',
-			'Step 1: create random vectors D₁ … D_t from the original training data D; Step 2: use each random vector to build a decision tree T₁ … T_t; Step 3: combine the trees into T*.'
+			'Step 1: create random vectors D_{1} … D_{t} from the original training data D; Step 2: use each random vector to build a decision tree T_{1} … T_{t}; Step 3: combine the trees into T*.'
 		],
 		preset: { id: 'tennis-bagged', label: 'Play Tennis: bagged trees (m = d)' }
 	},
@@ -44,10 +46,10 @@ export const NOTES: readonly NoteSection[] = [
 		title: 'Random forests in scikit-learn',
 		cite: { deck: 'ensembles', slide: 42 },
 		points: [
-			'RandomForestClassifier has the same hyperparameters as a single tree, plus these.',
-			'n_estimators: how many trees to grow; more rarely hurts, but costs time.',
-			'max_features: how many randomly chosen features each split may consider; the default for classification is sqrt(d).',
-			'bootstrap: True by default: each tree trains on a bootstrap sample (bagging).'
+			'`RandomForestClassifier` has the same hyperparameters as a single tree, plus these.',
+			'`n_estimators`: how many trees to grow; more rarely hurts, but costs time.',
+			'`max_features`: how many randomly chosen features each split may consider; the default for classification is sqrt(d).',
+			'`bootstrap`: True by default: each tree trains on a bootstrap sample (bagging).'
 		],
 		preset: { id: 'curves-box', label: 'Box boundary with 2 noise features' }
 	},
@@ -58,7 +60,7 @@ export const NOTES: readonly NoteSection[] = [
 		points: [
 			'Each bootstrap sample leaves out about 37% of the training examples.',
 			'Predict each example using only the trees that never saw it: those predictions are honest, since the example was not used to train those trees.',
-			'oob_score=True makes the forest report this as oob_score_: a validation estimate with no separate split and no extra training, similar in spirit to cross-validation.'
+			'`oob_score=True` makes the forest report this as `oob_score_`: a validation estimate with no separate split and no extra training, similar in spirit to cross-validation.'
 		],
 		preset: { id: 'tennis-vote', label: 'Play Tennis: the vote and out-of-bag error' }
 	},
@@ -67,9 +69,9 @@ export const NOTES: readonly NoteSection[] = [
 		title: 'Feature importance',
 		cite: { deck: 'ensembles', slide: 44 },
 		points: [
-			'feature_importances_: how much each feature’s splits reduce impurity, averaged over all trees; the scores sum to 1, and higher means the forest relied on the feature more.',
+			'`feature_importances_`: how much each feature’s splits reduce impurity, averaged over all trees; the scores sum to 1, and higher means the forest relied on the feature more.',
 			'Read it with care: correlated features share the credit, so each looks less important; features with many possible split points tend to score higher; it is computed from the training data, not from held-out data.',
-			'Permutation importance (sklearn.inspection) measures the drop in held-out accuracy instead.'
+			'Permutation importance (`sklearn.inspection`) measures the drop in held-out accuracy instead.'
 		],
 		preset: { id: 'mammal-vote', label: 'Mammals: the vote, out-of-bag error, importance' }
 	},

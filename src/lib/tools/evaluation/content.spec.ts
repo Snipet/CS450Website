@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { richProblems } from '$lib/components/ui/rich-text';
 import { decks } from '$lib/lectures';
 import { NOTES, QUESTIONS } from './content';
 import { EVALUATION_TABS, presetById } from './presets';
@@ -26,5 +27,13 @@ describe('evaluation content', () => {
 		const text = QUESTIONS.map((q) => q.answer).join(' ');
 		for (const name of ['Baidu', 'Google', 'Microsoft', 'ImageNet'])
 			expect(text).not.toContain(name);
+	});
+	it('writes notation in the inline markup', () => {
+		const notes = EVALUATION_TABS.flatMap((tab) => NOTES[tab]);
+		for (const n of notes) for (const p of n.points) expect(richProblems(p), p).toEqual([]);
+		for (const q of QUESTIONS) {
+			expect(richProblems(q.question), q.id).toEqual([]);
+			expect(richProblems(q.answer), q.id).toEqual([]);
+		}
 	});
 });

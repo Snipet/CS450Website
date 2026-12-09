@@ -73,10 +73,16 @@ export function splitInfoFormula(sizes: readonly number[], info: number, decimal
 	return `${terms.join('')} = ${formatMeasure(info, decimals)}`;
 }
 
-/** GainRatio = Δ_info / Split_Info: "0.247 / 1.577 = 0.156". */
+/** The slides' name of the gain ratio's divisor (slide 43), in the inline markup (rich-text.ts). */
+export const SPLIT_INFO = 'Split_{Info}';
+
+/**
+ * GainRatio = Δ_info / Split_Info: "0.247 / 1.577 = 0.156". The zero case
+ * names Split_Info in the inline markup.
+ */
 export function gainRatioFormula(gain: number, info: number, ratio: number, decimals = 3): string {
 	if (info <= 1e-12)
-		return `${formatMeasure(gain, decimals)} / 0: Split_Info is 0, so the ratio is 0`;
+		return `${formatMeasure(gain, decimals)} / 0: ${SPLIT_INFO} is 0, so the ratio is 0`;
 	return `${formatMeasure(gain, decimals)} / ${formatMeasure(info, decimals)} = ${formatMeasure(ratio, decimals)}`;
 }
 

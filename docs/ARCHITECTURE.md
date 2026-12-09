@@ -415,7 +415,7 @@ Deck ids `csp` ("CSP 3" below is its slide 3) and `csp-pm` ("AC 3").
 
 | Term                    | Meaning / rendering                                                                                                                                                     | Source      |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| CSP                     | Variables Xᵢ with values from domains Dᵢ (AC: V₁ … Vₙ, D_Vᵢ); constraints on subsets of the variables are the goal test                                                 | CSP 3; AC 2 |
+| CSP                     | Variables Xᵢ with values from domains Dᵢ (AC: V₁ … Vₙ, `D_{V_{i}}`); constraints on subsets of the variables are the goal test                                          | CSP 3; AC 2 |
 | Solution                | A complete, consistent assignment; each constraint shows satisfied, violated, or not yet checked                                                                        | CSP 3, 5    |
 | Constraint graph        | A node per variable, an edge between variables sharing a constraint; the map, K₄ and tree at the slide positions                                                        | CSP 42–48   |
 | Constraint network      | Variable ovals with their domains, constraint rectangles, an arc from each variable to each of its constraints; scheduling at the slide 10 positions                    | AC 9–10     |
@@ -424,7 +424,7 @@ Deck ids `csp` ("CSP 3" below is its slide 3) and `csp-pm` ("AC 3").
 | Outcomes                | "One domain is empty ⟹ no solution" / "Each domain has a single value ⟹ unique solution" / "Some domains have more than one value ⟹ there may or may not be a solution" | AC 15       |
 | Heuristics              | Minimum remaining values (MRV); most constraining variable (degree heuristic), alone or as MRV's tie-breaker; least constraining value (LCV)                            | CSP 20–25   |
 | Inference               | Forward checking; maintaining arc consistency (MAC, the "Arc consistency" option)                                                                                       | CSP 26–40   |
-| Generate-and-test       | Test every assignment of D = D_V₁ × … × D_Vₙ (written D = D₁ × … × Dₙ)                                                                                                  | AC 4        |
+| Generate-and-test       | Test every assignment of `D = D_{V_{1}} × … × D_{V_{n}}` (written D = D₁ × … × Dₙ)                                                                                      | AC 4        |
 
 - Symbols: n variables, m values per domain (d on AC 4). The UI writes `dⁿ` (`4⁵ = 1,024`; a
   product `4 × 3 × 4 = 48` when sizes differ), `n! · mⁿ` paths and `mⁿ` leaves (CSP 13–14),

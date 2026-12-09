@@ -25,21 +25,21 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 4 }
 				},
 				{
-					text: '**Evaluative feedback**: RL feedback is only a score (how good was that?). Instructive feedback, as in supervised learning, is the correct answer.',
+					text: '**Evaluative feedback**: RL feedback is only a score (how good was that?). Supervised learning gives instructive feedback: the correct answer.',
 					cite: { deck: 'rl', slide: 5 }
 				},
 				{
-					text: '**Credit assignment**: the reward is often delayed, win or lose at the end. The learner has to work out which earlier actions deserved it.',
+					text: '**Credit assignment**: RL feedback is often delayed (win or lose at the end). The learner has to work out which earlier actions deserved the reward.',
 					cite: { deck: 'rl', slide: 5 }
 				},
 				{
-					text: '**Data from own actions**: what the agent does decides what it sees next. A supervised learner trains on a fixed dataset of independent examples.',
+					text: '**Data from own actions**: the agent’s own actions decide what it sees next. A supervised learner trains on a fixed dataset of independent examples.',
 					cite: { deck: 'rl', slide: 5 }
 				}
 			],
 			details: [
 				{
-					text: '**New in RL**: compared with search and supervised learning, RL has actions with uncertain outcomes, no right answers (only a score), consequences that show up much later, and learning by trying things.',
+					text: '**New in RL**: four things are new compared with search and supervised learning. Actions have uncertain outcomes. There are no right answers, only a score. Consequences show up much later. Learning is by trying things.',
 					cite: { deck: 'rl', slide: 3 }
 				},
 				{
@@ -47,19 +47,19 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 4 }
 				},
 				{
-					text: '**Game**: the same loop with the board as state, a move as action, and win = +1 as reward.',
+					text: '**Game**: the same loop. State: the board. Action: a move. Reward: win = +1.',
 					cite: { deck: 'rl', slide: 4 }
 				},
 				{
-					text: '**Robot**: the same loop with the sensors as state, a motor command as action, and distance walked as reward.',
+					text: '**Robot**: the same loop. State: the sensors. Action: a motor command. Reward: distance walked.',
 					cite: { deck: 'rl', slide: 4 }
 				},
 				{
-					text: '**Chatbot**: the same loop with the dialog as state, the next token as action, and a rating of the answer as reward.',
+					text: '**Chatbot**: the same loop. State: the dialog. Action: the next token. Reward: a rating of the answer.',
 					cite: { deck: 'rl', slide: 4 }
 				},
 				{
-					text: '**40-move game**: the game is lost after 40 moves, and the learner has to work out which move was the mistake.',
+					text: '**40-move game**: the game is lost after 40 moves. The learner has to work out which move was the mistake.',
 					cite: { deck: 'rl', slide: 5 }
 				},
 				{
@@ -82,7 +82,7 @@ export const section: FinalSection = {
 				{
 					term: 'Reward',
 					meaning:
-						'The number the environment returns after an action; the agent maximizes its total over time.',
+						'The number the environment returns after an action. The agent maximizes its total over time.',
 					cite: { deck: 'rl', slide: 4 }
 				},
 				{
@@ -145,7 +145,7 @@ export const section: FinalSection = {
 				{
 					question: 'You lost the game after 40 moves. Which move was the mistake?',
 					answer:
-						'No single answer: the slide poses the credit assignment problem. The reward comes only at the end, so the learner has to work out which earlier moves deserved the blame.',
+						'No single answer. The slide poses the credit assignment problem: the reward comes only at the end, so the learner has to work out which earlier moves deserved the blame.',
 					cite: { deck: 'rl', slide: 5 }
 				},
 				{
@@ -158,7 +158,7 @@ export const section: FinalSection = {
 				{
 					question: 'True or false: an RL agent tries to maximize the reward of its next action.',
 					answer:
-						'False. It maximizes total reward over time; a move that looks bad now may set up a big reward later.',
+						'False. It maximizes total reward over time. A move that looks bad now may set up a big reward later.',
 					cite: { deck: 'rl', slide: 4 }
 				},
 				{
@@ -170,7 +170,7 @@ export const section: FinalSection = {
 				{
 					question:
 						'In the agent–environment loop, what does the agent send to the environment, and what comes back?',
-					answer: 'The agent sends an action; the environment returns a new state and a reward.',
+					answer: 'The agent sends an action. The environment returns a new state and a reward.',
 					cite: { deck: 'rl', slide: 4 }
 				},
 				{
@@ -194,7 +194,7 @@ export const section: FinalSection = {
 			short: 'Markov decision processes',
 			facts: [
 				{
-					text: '**MDP**: five parts. A set of states S and of actions A, a transition model P(s′ | s, a), a reward function R(s, a, s′), and a discount γ.',
+					text: '**MDP**: a set of states S, a set of actions A, a transition model P(s′ | s, a) and a reward function R(s, a, s′). The fifth part is a discount γ.',
 					cite: { deck: 'rl', slide: 9 }
 				},
 				{
@@ -210,7 +210,7 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: [8, 9] }
 				},
 				{
-					text: '**Bellman equation**: value here = reward now + γ × value where the agent lands, averaged, for the best action.',
+					text: '**Bellman equation**: value here = reward now + γ × value where the agent lands. Average over where it might land, and pick the best action.',
 					cite: { deck: 'rl', slide: 18 }
 				},
 				{
@@ -220,15 +220,15 @@ export const section: FinalSection = {
 			],
 			details: [
 				{
-					text: '**4×3 world moves**: a move goes as intended with probability 0.8 and slips at right angles with probability 0.1 to each side. Bumping into a wall or the edge leaves the robot where it is.',
+					text: '**4×3 world moves**: a move goes as intended with probability 0.8. It slips at right angles with probability 0.1 to each side. Bumping into a wall or the edge leaves the robot where it is.',
 					cite: { deck: 'rl', slide: [7, 9] }
 				},
 				{
-					text: '**4×3 world and chess**: the Markov property holds. In the 4×3 world the square is all that matters. In chess it is the board plus whose turn and castling rights.',
+					text: '**4×3 world and chess**: the Markov property holds. In the 4×3 world the square is all that matters. In chess it is the board, plus whose turn it is and the castling rights.',
 					cite: { deck: 'rl', slide: 10 }
 				},
 				{
-					text: '**Pong and poker**: the Markov property fails unless information is added. One frame of Pong does not show which way the ball is moving (fix: stack several frames). Poker hides the other hands: partially observable.',
+					text: '**Pong and poker**: the Markov property fails unless information is added. One Pong frame does not show which way the ball is moving. Fix: stack several frames. Poker hides the other hands, so it is partially observable.',
 					cite: { deck: 'rl', slide: 10 }
 				},
 				{
@@ -240,15 +240,15 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: [8, 9] }
 				},
 				{
-					text: '**System of equations**: one Bellman equation per state, linked like a system of equations with a max in it.',
+					text: '**System of equations**: one Bellman equation per state. The equations are linked, like a system of equations with a max in it.',
 					cite: { deck: 'rl', slide: 18 }
 				},
 				{
-					text: '**V* of the 4×3 world**: with γ = 1 the top row ends at 0.812, 0.868, 0.918, the middle row at 0.762 and 0.660, and the bottom row at 0.705, 0.655, 0.611, 0.388. The policy stops changing after about 12 sweeps.',
+					text: '**V* of the 4×3 world**: with γ = 1 the top row ends at 0.812, 0.868, 0.918. The middle row ends at 0.762 and 0.660. The bottom row ends at 0.705, 0.655, 0.611, 0.388. The policy stops changing after about 12 sweeps.',
 					cite: { deck: 'rl', slide: [19, 21] }
 				},
 				{
-					text: '**Best-looking neighbor**: at (3,1), value 0.611, Up leads to 0.660 and Left to 0.655, yet Left is optimal. Up ≈ 0.59: its 10% slip right lands on (4,1) (0.388), next to −1. Left = 0.611: its bad slip only bumps the edge.',
+					text: '**Best-looking neighbor**: at (3,1), worth 0.611, Up leads to 0.660 and Left to 0.655, yet Left is optimal. Up ≈ 0.59: its 10% slip right lands on (4,1), worth 0.388, next to −1. Left = 0.611: its bad slip only bumps the edge.',
 					cite: { deck: 'rl', slide: 13 }
 				}
 			],
@@ -261,7 +261,7 @@ export const section: FinalSection = {
 				{
 					term: 'Optimal policy π*',
 					meaning:
-						'The policy with the highest expected total reward; π*(s) = the a that maximizes Q*(s, a).',
+						'The policy with the highest expected total reward. π*(s) is the a that maximizes Q*(s, a).',
 					cite: { deck: 'rl', slide: 13 }
 				},
 				{
@@ -276,7 +276,7 @@ export const section: FinalSection = {
 				},
 				{
 					term: 'V*(s), Q*(s, a)',
-					meaning: 'The same for the best policy; `V*(s) = max_{a} Q*(s, a)`.',
+					meaning: 'V^{π} and Q^{π} for the best policy. `V*(s) = max_{a} Q*(s, a)`.',
 					cite: { deck: 'rl', slide: 13 }
 				},
 				{
@@ -292,7 +292,7 @@ export const section: FinalSection = {
 				{
 					term: 'Sweep',
 					meaning:
-						'One value-iteration pass that recomputes every state from the previous values; each sweep looks one more step ahead.',
+						'One value-iteration pass that recomputes every state from the previous values. Each sweep looks one more step ahead.',
 					cite: { deck: 'rl', slide: 19 }
 				}
 			],
@@ -365,7 +365,7 @@ export const section: FinalSection = {
 				{
 					question: 'True or false: the solution to an MDP is a sequence of actions.',
 					answer:
-						'False. It is a policy: an action for every state. A fixed plan fails after one slip: in the 4×3 world Up, Up, Right, Right, Right succeeds only about 0.8⁵ ≈ 0.33 of the time.',
+						'False. It is a policy: an action for every state. In the 4×3 world the fixed plan Up, Up, Right, Right, Right succeeds only about 0.8⁵ ≈ 0.33 of the time. After one slip the rest of the plan is wrong.',
 					cite: { deck: 'rl', slide: 8 }
 				},
 				{
@@ -426,7 +426,7 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 11 }
 				},
 				{
-					text: '**Positive step reward**: with +0.1, living pays and the agent avoids both exits forever. This needs γ < 1, otherwise the total is infinite.',
+					text: '**Positive step reward**: at +0.1 living pays, so the agent avoids both exits forever. This needs γ < 1, otherwise the total is infinite.',
 					cite: { deck: 'rl', slide: 11 }
 				},
 				{
@@ -444,7 +444,7 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 7 }
 				},
 				{
-					text: '**Step reward −2**: even −1 beats wandering. The agent enters −1 from (3,2) and from (4,1).',
+					text: '**Step reward −2**: even the −1 exit beats wandering. The agent enters −1 from (3,2) and from (4,1).',
 					cite: { deck: 'rl', slide: 11 }
 				},
 				{
@@ -452,11 +452,11 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 11 }
 				},
 				{
-					text: '**Boat race**: the score came from hitting targets, so the agent circled hitting targets for points and never finished. It scored about 20% more than humans who actually raced.',
+					text: '**Boat race**: the score came from hitting targets. The agent circled, hitting targets for points, and never finished. It scored about 20% more than humans who actually raced.',
 					cite: { deck: 'rl', slide: 47 }
 				},
 				{
-					text: '**Reward-model score**: it keeps rising while true quality rises, then falls. The slide’s chart is an illustrative shape, not measured data.',
+					text: '**Reward-model score**: the score keeps rising. True quality rises at first, then falls. The slide’s chart is an illustrative shape, not measured data.',
 					cite: { deck: 'rl', slide: 47 }
 				}
 			],
@@ -479,7 +479,7 @@ export const section: FinalSection = {
 				{
 					term: 'Sycophancy',
 					meaning:
-						'Agreeing with or flattering the user, learned because people tend to prefer answers that agree with them.',
+						'Agreeing with or flattering the user. Models learn it because people tend to prefer answers that agree with them.',
 					cite: { deck: 'rl', slide: 47 }
 				}
 			],
@@ -566,13 +566,13 @@ export const section: FinalSection = {
 				{
 					question: 'With step reward −0.01, why does the agent at (3,2) move Left, into the wall?',
 					answer:
-						'Moving Left can only slip up or down, never right into −1, and bumping the wall costs one cheap step. Up, the choice at −0.04, has a 10% chance of slipping into −1.',
+						'Moving Left can only slip up or down, never right into −1. Bumping the wall costs one cheap step. Up, the choice at −0.04, has a 10% chance of slipping into −1.',
 					cite: { deck: 'rl', slide: 11 }
 				},
 				{
 					question: 'With step reward −2, why does the agent move into −1 from (3,2)?',
 					answer:
-						'Each step costs 2, so taking −1 now beats the extra steps (and slip risks) of going around to +1: “Hurry: even −1 beats wandering.”',
+						'Each step costs 2. Taking −1 now beats the extra steps (and slip risks) of going around to +1. The slide’s caption: “Hurry: even −1 beats wandering.”',
 					cite: { deck: 'rl', slide: 11 }
 				},
 				{
@@ -597,7 +597,7 @@ export const section: FinalSection = {
 					question:
 						'Why might people prefer a confident wrong answer to a hedged right one? What does RLHF learn from that?',
 					answer:
-						'People tend to reward confidence and agreement, so a reward model trained on their preferences can learn to favor confident or flattering answers: sycophancy and confident hallucination.',
+						'People tend to reward confidence and agreement. A reward model trained on their preferences can learn to favor confident or flattering answers: sycophancy and confident hallucination.',
 					cite: { deck: 'rl', slide: 55 }
 				},
 				{
@@ -614,11 +614,11 @@ export const section: FinalSection = {
 			title: 'Discounting (gamma)',
 			facts: [
 				{
-					text: '**Return**: `G = r₁ + γ r₂ + γ² r₃ + …`, the discounted sum of future rewards. The agent maximizes the return.',
+					text: '**γ (gamma)**: the discount, a number between 0 and 1. A reward k steps away counts γ^{k} as much.',
 					cite: { deck: 'rl', slide: 12 }
 				},
 				{
-					text: '**γ (gamma)**: between 0 and 1. A reward k steps away counts γ^{k} as much.',
+					text: '**Return**: `G = r₁ + γ r₂ + γ² r₃ + …`, the discounted sum of future rewards. The agent maximizes the return.',
 					cite: { deck: 'rl', slide: 12 }
 				},
 				{
@@ -630,7 +630,7 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 12 }
 				},
 				{
-					text: '**Planning horizon**: +1 every step forever totals `1/(1 − γ)`, a rough planning horizon. That is ~10 steps for γ = 0.9 and ~100 for γ = 0.99.',
+					text: '**Planning horizon**: roughly `1/(1 − γ)` steps, the total of +1 every step forever. That is ~10 steps for γ = 0.9 and ~100 for γ = 0.99.',
 					cite: { deck: 'rl', slide: 12 }
 				}
 			],
@@ -640,7 +640,7 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 12 }
 				},
 				{
-					text: '**4×3 world**: it uses γ = 1 (no discounting) because every episode ends at an exit. The +0.1 step-reward variant uses γ = 0.99 because that agent never exits.',
+					text: '**4×3 world**: γ = 1 (no discounting), because every episode ends at an exit. The +0.1 step-reward variant uses γ = 0.99, because that agent never exits.',
 					cite: { deck: 'rl', slide: [11, 12] }
 				},
 				{
@@ -652,11 +652,11 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 20 }
 				},
 				{
-					text: '**Convergence of value iteration**: with γ < 1 each sweep shrinks the error by at least a factor γ, so the error after k sweeps ≤ γ^{k} × the starting error. Every starting point reaches the same V*.',
+					text: '**Convergence of value iteration**: with γ < 1 each sweep shrinks the error by at least a factor γ. So after k sweeps the error is at most γ^{k} × the starting error. Every starting point reaches the same V*.',
 					cite: { deck: 'rl', slide: 23 }
 				},
 				{
-					text: '**γ = 0 at the exits**: in the deck’s value-iteration examples an exit is a square worth ±1 whose value is discounted like any next value. So γ = 0 multiplies it by 0 and every action ties at −0.04 in every square.',
+					text: '**γ = 0 at the exits**: in the deck’s value-iteration examples an exit is a square worth ±1, discounted like any next value. With γ = 0 that value is multiplied by 0, so every action ties at −0.04 in every square.',
 					cite: { deck: 'rl', slide: 26 }
 				}
 			],
@@ -718,7 +718,7 @@ export const section: FinalSection = {
 				{
 					question: 'What policy results with γ = 0 in the 4×3 world?',
 					answer:
-						'Short-sighted and effectively random: only the immediate reward counts, and every move pays the same −0.04. The slide excepts moves that might reach an exit, which holds only if the ±1 is the reward for entering. With the exit as a discounted square worth ±1, every action ties.',
+						'Short-sighted and effectively random. Only the immediate reward counts, and every move pays −0.04. The slide’s one exception is a move that might reach an exit. That holds only if ±1 is the reward for entering. With the exit as a discounted square worth ±1, every action ties.',
 					cite: { deck: 'rl', slide: 26 }
 				},
 				{
@@ -760,29 +760,29 @@ export const section: FinalSection = {
 			short: 'From MDP to RL',
 			facts: [
 				{
-					text: '**Planning**: in an MDP, know P and R → compute π*. Dynamic programming (value or policy iteration) finds V* and π*, if P and R are known.',
-					cite: { deck: 'rl', slide: [26, 28] }
-				},
-				{
 					text: '**Unknown P and R**: in RL the agent does not know the transition probabilities or the reward function.',
 					cite: { deck: 'rl', slide: 28 }
 				},
 				{
-					text: '**Learning**: experience (s, a, r, s′) → π*. All the agent can do is try an action, see what happens, and get a reward.',
+					text: '**Planning**: in an MDP, P and R are known, so π* can be computed. Dynamic programming (value or policy iteration) finds V* and π*.',
+					cite: { deck: 'rl', slide: [26, 28] }
+				},
+				{
+					text: '**Learning**: in RL, π* comes from experience (s, a, r, s′). All the agent can do is try an action, see what happens, and get a reward.',
 					cite: { deck: 'rl', slide: 28 }
 				},
 				{
-					text: '**Two ways to learn**: without P and R, an agent either learns a model from experience and plans with it, or learns values or a policy directly.',
+					text: '**Two ways to learn**: without P and R, an agent can learn a model from experience and plan with it. Or it can learn values or a policy directly.',
 					cite: { deck: 'rl', slide: 39 }
 				}
 			],
 			details: [
 				{
-					text: '**Experience tuples**: tuples of state, action, reward and next state, collected by acting, take the place of the model.',
+					text: '**Robot, game agent, chatbot**: a robot doesn’t know the physics of its own legs on gravel. A game agent doesn’t know what the opponent will do. A chatbot doesn’t know which answer a person will like.',
 					cite: { deck: 'rl', slide: 28 }
 				},
 				{
-					text: '**Robot, game agent, chatbot**: a robot doesn’t know the physics of its own legs on gravel. A game agent doesn’t know what the opponent will do. A chatbot doesn’t know which answer a person will like.',
+					text: '**Experience tuples**: state, action, reward and next state, collected by acting. The tuples take the place of the model.',
 					cite: { deck: 'rl', slide: 28 }
 				},
 				{
@@ -816,7 +816,7 @@ export const section: FinalSection = {
 					question:
 						'True or false: value iteration can run without the transition model P(s′ | s, a).',
 					answer:
-						'False. Each update averages over all next states using P; with P unknown the agent needs a learning method such as Q-learning.',
+						'False. Each update averages over all next states using P. With P unknown, the agent needs a learning method such as Q-learning.',
 					cite: { deck: 'rl', slide: 31 }
 				},
 				{
@@ -844,7 +844,7 @@ export const section: FinalSection = {
 			short: 'Model-based vs. model-free',
 			facts: [
 				{
-					text: '**Model**: here, a model of how the world works, meaning its transitions and rewards.',
+					text: '**Model**: here it means a model of how the world works (transitions and rewards).',
 					cite: { deck: 'rl', slide: 29 }
 				},
 				{
@@ -856,7 +856,7 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 29 }
 				},
 				{
-					text: '**Plus and minus**: model-based uses data efficiently, but model errors mislead the planner. Model-free is simple with no model to get wrong, but needs lots of experience.',
+					text: '**Plus and minus**: model-based uses data efficiently, but model errors mislead the planner. Model-free is simple, with no model to get wrong, but needs lots of experience.',
 					cite: { deck: 'rl', slide: 29 }
 				},
 				{
@@ -878,11 +878,11 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 29 }
 				},
 				{
-					text: '**Model known or learned**: in the map of RL methods, value iteration, policy iteration and Dyna learn values. AlphaZero (given the rules) and MuZero (learns the model) learn a policy (+ values).',
+					text: '**Map of RL methods, row 1**: model known or learned. Value iteration, policy iteration and Dyna learn values. AlphaZero (given the rules) and MuZero (learns the model) learn a policy (+ values).',
 					cite: { deck: 'rl', slide: 38 }
 				},
 				{
-					text: '**Model-free map row**: Q-learning and DQN learn values. REINFORCE, actor-critic, PPO and GRPO learn a policy (+ values).',
+					text: '**Map of RL methods, row 2**: model-free. Q-learning and DQN learn values. REINFORCE, actor-critic, PPO and GRPO learn a policy (+ values).',
 					cite: { deck: 'rl', slide: 38 }
 				},
 				{
@@ -950,7 +950,7 @@ export const section: FinalSection = {
 				{
 					question: 'True or false: RLHF is model-based RL because it trains a reward model.',
 					answer:
-						'False. The reward model predicts human preferences; it is not a model of how the world’s transitions work. The RL in RLHF is model-free.',
+						'False. The reward model predicts human preferences. It is not a model of how the world’s transitions work. The RL in RLHF is model-free.',
 					cite: { deck: 'rl', slide: 29 }
 				},
 				{
@@ -977,15 +977,19 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 13 }
 				},
 				{
-					text: '**Update**: `Q(s,a) ← Q(s,a) + α [ r + γ max_{a′} Q(s′,a′) − Q(s,a) ]`. The learning rate α sets how far to move toward the target.',
-					cite: { deck: 'rl', slide: 31 }
-				},
-				{
-					text: '**Target**: `r + γ max Q(s′,·)`, what was just seen + the best guess after. The bracket, target − Q(s,a), is the surprise (temporal-difference error).',
-					cite: { deck: 'rl', slide: 31 }
-				},
-				{
 					text: '**Value iteration from samples**: value iteration needs P and averages over all next states. Q-learning needs no P and uses the one next state that actually happened.',
+					cite: { deck: 'rl', slide: 31 }
+				},
+				{
+					text: '**Update rule**: `Q(s,a) ← Q(s,a) + α [ r + γ max_{a′} Q(s′,a′) − Q(s,a) ]`. The learning rate α sets how far to move toward the target.',
+					cite: { deck: 'rl', slide: 31 }
+				},
+				{
+					text: '**Target**: `r + γ max Q(s′,·)`, what was just seen + the best guess after.',
+					cite: { deck: 'rl', slide: 31 }
+				},
+				{
+					text: '**Surprise**: the bracket of the update, `target − Q(s,a)`. It is also called the temporal-difference (TD) error.',
 					cite: { deck: 'rl', slide: 31 }
 				},
 				{
@@ -1011,15 +1015,15 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 31 }
 				},
 				{
-					text: '**Corridor**: the same backward flow as value iteration, driven by experience, and gradual. With more experience Q(C, Right) → 9, Q(B, Right) → 8.1, Q(A, Right) → 7.29, the values value iteration found.',
+					text: '**Corridor**: the same backward flow as value iteration, but driven by experience, and gradual. With more experience Q(C, Right) → 9, Q(B, Right) → 8.1 and Q(A, Right) → 7.29. Value iteration found the same values.',
 					cite: { deck: 'rl', slide: 32 }
 				},
 				{
-					text: '**Table limits**: a table needs one entry per state (and action), and most states are never visited. Backgammon has about 10²⁰ states, Go about 2 × 10¹⁷⁰.',
+					text: '**Table limits**: a table needs one entry per state (and action). Most states are never visited. Backgammon has about 10²⁰ states and Go about 2 × 10¹⁷⁰.',
 					cite: { deck: 'rl', slide: 34 }
 				},
 				{
-					text: '**DQN**: the fix is to learn a function Q(s, a; θ), such as a neural net. DQN does this from the last 4 Atari frames, with a replay buffer and a target network to keep training stable.',
+					text: '**DQN**: the fix when tables break is to learn a function Q(s, a; θ), such as a neural net. DQN does this from the last 4 Atari frames. A replay buffer and a target network keep training stable.',
 					cite: { deck: 'rl', slide: [34, 35] }
 				}
 			],
@@ -1124,13 +1128,13 @@ export const section: FinalSection = {
 				{
 					question: 'Why are some arrows still wrong after many episodes of Q-learning?',
 					answer:
-						'Arrows in squares the agent rarely visits are based on almost no data; exploration fixes that.',
+						'Arrows in squares the agent rarely visits are based on almost no data. Exploration fixes that.',
 					cite: { deck: 'rl', slide: 33 }
 				},
 				{
 					question: 'What does the bracket `[ r + γ max_{a′} Q(s′,a′) − Q(s,a) ]` measure?',
 					answer:
-						'The temporal-difference error: the surprise, how much better or worse things went than the current estimate predicted.',
+						'The temporal-difference error, or surprise: how much better or worse things went than the current estimate predicted.',
 					cite: { deck: 'rl', slide: 31 }
 				},
 				{
@@ -1177,7 +1181,7 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 30 }
 				},
 				{
-					text: '**Untried actions**: the agent’s own actions decide what it sees next, so an action it never tries is never evaluated. This is why RL needs exploration.',
+					text: '**Need for exploration**: the agent’s own actions decide what it sees next. An action it never tries is never evaluated.',
 					cite: { deck: 'rl', slide: 5 }
 				},
 				{
@@ -1199,7 +1203,7 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 30 }
 				},
 				{
-					text: '**Value of ε**: say 0.1, often starting high and decaying.',
+					text: '**Value of ε**: 0.1, say. It often starts high and decays.',
 					cite: { deck: 'rl', slide: 30 }
 				},
 				{
@@ -1279,7 +1283,7 @@ export const section: FinalSection = {
 				{
 					question: 'Why can’t a bigger network replace exploration?',
 					answer:
-						'A network learns only about actions the agent has tried: a bigger network fixes capacity, not missing data. DQN scored essentially 0% of human level on Montezuma’s Revenge.',
+						'A network learns only about actions the agent has tried. A bigger network fixes capacity, not missing data. DQN scored essentially 0% of human level on Montezuma’s Revenge.',
 					cite: { deck: 'rl', slide: 39 }
 				},
 				{
@@ -1299,7 +1303,7 @@ export const section: FinalSection = {
 					question:
 						'DPO skips RL entirely. Is it still “reinforcement learning”? Why might online RL still win?',
 					answer:
-						'It is preference optimization, not trial-and-error learning: DPO optimizes the same objective as RLHF in closed form. Online RL can still win because it generates and learns from new answers. It explores, while DPO learns only from the fixed pairs it is given.',
+						'It is preference optimization, not trial-and-error learning. DPO optimizes the same objective as RLHF in closed form. Online RL can still win because it explores: it generates new answers and learns from them. DPO learns only from the fixed pairs it is given.',
 					cite: { deck: 'rl', slide: 55 }
 				}
 			]
@@ -1320,7 +1324,7 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 44 }
 				},
 				{
-					text: '**RLHF**: the model writes two answers → a person picks the better one → a reward model is trained on the picks → PPO maximizes `reward − β·KL`.',
+					text: '**RLHF**: the model writes two answers and a person picks the better one. A reward model is trained on the picks. PPO then maximizes `reward − β·KL`.',
 					cite: { deck: 'rl', slide: 46 }
 				},
 				{
@@ -1328,17 +1332,17 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 46 }
 				},
 				{
-					text: '**KL penalty**: stay close to the reference, a frozen copy of the starting model. Without it the model drifts into text that fools the reward model.',
+					text: '**KL penalty**: keeps the model close to the reference, a frozen copy of the starting model. Without it the model drifts into text that fools the reward model.',
 					cite: { deck: 'rl', slide: 46 }
 				}
 			],
 			details: [
 				{
-					text: '**RL as fine-tuning**: the LLM is already trained by next-token prediction (pretraining, then supervised fine-tuning), so RL fine-tunes it rather than starting from scratch.',
+					text: '**RL as fine-tuning**: the LLM is already trained by next-token prediction (pretraining, then supervised fine-tuning). So RL fine-tunes it rather than starting from scratch.',
 					cite: { deck: 'rl', slide: 44 }
 				},
 				{
-					text: '**Credit assignment**: the reward comes only at the end of the answer, so credit assignment appears again.',
+					text: '**Credit assignment**: it appears again, because the reward comes only at the end of the answer.',
 					cite: { deck: 'rl', slide: 44 }
 				},
 				{
@@ -1346,11 +1350,11 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 45 }
 				},
 				{
-					text: '**Humans rank answers**: RLHF uses a reward model + PPO. DPO has no RL loop and trains directly on pairs.',
+					text: '**Humans rank answers**: two methods. RLHF uses a reward model + PPO. DPO has no RL loop and trains directly on pairs.',
 					cite: { deck: 'rl', slide: 45 }
 				},
 				{
-					text: '**AI judge or program**: an AI judges using principles (RLAIF / Constitutional AI), or a program checks the answer (RLVR: GRPO, reasoning models).',
+					text: '**AI judge or program**: in RLAIF / Constitutional AI, an AI judges using principles. In RLVR, a program checks the answer (GRPO, reasoning models).',
 					cite: { deck: 'rl', slide: 45 }
 				},
 				{
@@ -1366,7 +1370,7 @@ export const section: FinalSection = {
 				{
 					term: 'RLHF',
 					meaning:
-						'Reinforcement learning from human feedback: people compare answers, a reward model learns their preferences, and PPO optimizes the LLM against it.',
+						'Reinforcement learning from human feedback. People compare answers, a reward model learns their preferences, and PPO optimizes the LLM against it.',
 					cite: { deck: 'rl', slide: 45 }
 				},
 				{
@@ -1383,7 +1387,7 @@ export const section: FinalSection = {
 				{
 					term: 'KL penalty',
 					meaning:
-						'β times the Kullback–Leibler divergence from the reference model, subtracted from the reward; β sets how far the policy may drift.',
+						'β times the Kullback–Leibler divergence from the reference model, subtracted from the reward. β sets how far the policy may drift.',
 					cite: { deck: 'rl', slide: 65 }
 				}
 			],
@@ -1451,7 +1455,7 @@ export const section: FinalSection = {
 				{
 					question: 'True or false: in RLHF, people write the ideal answer for each prompt.',
 					answer:
-						'False. The model writes two answers and a person picks the better one; a reward model learns from those picks.',
+						'False. The model writes two answers and a person picks the better one. A reward model learns from those picks.',
 					cite: { deck: 'rl', slide: 46 }
 				},
 				{
