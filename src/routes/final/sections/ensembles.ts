@@ -17,7 +17,7 @@ export const section: FinalSection = {
 					cite: { deck: 'ensembles', slide: 3 }
 				},
 				{
-					text: '**Conditions for success**: to perform better than a single classifier, base classifiers should be independent of each other and no worse than random guessing.',
+					text: '**Conditions for success**: for an ensemble to perform better than a single classifier, base classifiers should be independent of each other and no worse than random guessing.',
 					cite: { deck: 'ensembles', slide: 6 }
 				},
 				{
@@ -107,7 +107,7 @@ export const section: FinalSection = {
 					question:
 						'How can an ensemble method improve a classifier’s performance? (25 binary classifiers, each with ε = 0.35)',
 					answer:
-						'By combining independent base classifiers (uncorrelated errors). Identical classifiers vote alike, so the error stays at 0.35. With independent ones, the vote is wrong only when 13 or more of the 25 are wrong: 0.06, much less than 35%.',
+						'By combining independent base classifiers (uncorrelated errors). Identical classifiers vote alike, so the error stays at 0.35. With independent ones, the vote is wrong only when 13 or more of the 25 are wrong. That has probability 0.06, much less than 35%.',
 					cite: { deck: 'ensembles', slide: [4, 5] }
 				},
 				{
@@ -181,7 +181,7 @@ export const section: FinalSection = {
 					cite: { deck: 'ensembles', slide: 10 }
 				},
 				{
-					text: '**Sampling distribution**: determines how likely each example is to be selected for a training set. Examples: equal probability, weighted.',
+					text: '**Sampling distribution**: the resampling follows one, such as equal probability or weighted. It determines how likely each example is to be selected for training.',
 					cite: { deck: 'ensembles', slide: 12 }
 				},
 				{
@@ -345,7 +345,7 @@ export const section: FinalSection = {
 					cite: { deck: 'ensembles', slide: 24 }
 				},
 				{
-					text: '**Stable classifiers**: not much variance. Bagging can degrade performance, because the “training set is ~37% smaller than original data”. A sample of the original size holds only about 63% of the distinct original instances.',
+					text: '**Stable classifiers**: not much variance. Bagging them can degrade performance, because the “training set is ~37% smaller than original data”. A sample of the original size holds only about 63% of the distinct original instances.',
 					cite: { deck: 'ensembles', slide: 24 }
 				},
 				{
@@ -416,7 +416,7 @@ export const section: FinalSection = {
 					{
 						cells: [
 							'Each D_{i}',
-							'Bootstrap sample: drawn with replacement, same size as the training set, about 63% of the distinct original instances',
+							'Bootstrap sample: drawn with replacement, same size as the training set, holding about 63% of the distinct original instances',
 							'Drawn with replacement according to the current weights ω (1/N each at the start)'
 						]
 					},
@@ -495,7 +495,7 @@ export const section: FinalSection = {
 					question:
 						'What is the chance that a particular instance is not picked for a bootstrap sample of size N?',
 					answer:
-						'`(1 − 1/N)^{N} ≈ e^{−1} = 0.368`, a 36.8% chance. Each of the N draws misses the instance with probability 1 − 1/N. For N = 10 it is `0.9^{10} ≈ 0.349`. The sample holds about 63.2% of the original instances.',
+						'`(1 − 1/N)^{N} ≈ e^{−1} = 0.368`, a 36.8% chance. Each of the N draws misses the instance with probability `1 − 1/N`. The sample therefore holds about 63.2% of the original instances. For N = 10 the chance is `0.9^{10} ≈ 0.349`.',
 					cite: { deck: 'ensembles', slide: 17 }
 				},
 				{
@@ -705,7 +705,8 @@ export const section: FinalSection = {
 						],
 						cite: { deck: 'ensembles', slide: 46 }
 					}
-				]
+				],
+				note: 'The means and the counts of data sets are computed from the 24 rows of the slide 45 table.'
 			},
 			code: {
 				label: 'Random forest algorithm',
