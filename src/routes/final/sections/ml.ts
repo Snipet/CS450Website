@@ -271,7 +271,7 @@ export const section: FinalSection = {
 					cite: { deck: 'ml-intro', slide: [25, 26] }
 				},
 				{
-					text: '**Repeated test submissions**: testing many slightly different solutions lets a team select the best by test performance. It can also choose methods from the test data instead of using only the training and validation data.',
+					text: '**Repeated test submissions**: testing many slightly different solutions lets a team select the best by test performance. The team can also choose methods from the test data instead of using only the training and validation data.',
 					cite: { deck: 'ml-intro', slide: [25, 26] }
 				},
 				{
