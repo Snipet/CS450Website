@@ -181,7 +181,7 @@ export const section: FinalSection = {
 					cite: { deck: 'ensembles', slide: 10 }
 				},
 				{
-					text: '**Sampling distribution**: the resampling follows one, such as equal probability or weighted. It determines how likely each example is to be selected for training.',
+					text: '**Sampling distribution**: resampling follows a sampling distribution, such as equal probability or weighted. It determines how likely each example is to be selected for training.',
 					cite: { deck: 'ensembles', slide: 12 }
 				},
 				{

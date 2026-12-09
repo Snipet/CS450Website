@@ -119,8 +119,10 @@ visible. Text uses the inline markup of rich-text.ts.
 					{#each links as l, i (i)}
 						<li>
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- toolLink resolves the path -->
-							<a href={l.href}>{l.label}<Icon name="arrow-right" size={14} class="arrow" /></a>
-							{#if l.note}<span class="link-note">{l.note}</span>{/if}
+							<a href={l.href}
+								><RichText text={l.label} /><Icon name="arrow-right" size={14} class="arrow" /></a
+							>
+							{#if l.note}<span class="link-note"><RichText text={l.note} /></span>{/if}
 						</li>
 					{/each}
 				</ul>

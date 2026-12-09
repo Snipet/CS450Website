@@ -456,7 +456,7 @@ export const section: FinalSection = {
 					cite: { deck: 'rl', slide: 47 }
 				},
 				{
-					text: '**Reward-model score**: the score keeps rising. True quality rises at first, then falls. The slide’s chart is an illustrative shape, not measured data.',
+					text: '**Reward-model score**: with more optimization the score keeps rising, while true quality rises, then falls. The slide’s chart is an illustrative shape, not measured data.',
 					cite: { deck: 'rl', slide: 47 }
 				}
 			],
@@ -718,7 +718,7 @@ export const section: FinalSection = {
 				{
 					question: 'What policy results with γ = 0 in the 4×3 world?',
 					answer:
-						'Short-sighted and effectively random. Only the immediate reward counts, and every move pays −0.04. The slide’s one exception is a move that might reach an exit. That holds only if ±1 is the reward for entering. With the exit as a discounted square worth ±1, every action ties.',
+						'Short-sighted and effectively random. Only the immediate reward counts, and every move pays −0.04. The slide’s one exception, a move that might reach an exit, holds only if ±1 is the reward for entering. The deck’s examples discount ±1 as the exit’s value, so every action ties.',
 					cite: { deck: 'rl', slide: 26 }
 				},
 				{
@@ -1283,7 +1283,7 @@ export const section: FinalSection = {
 				{
 					question: 'Why can’t a bigger network replace exploration?',
 					answer:
-						'A network learns only about actions the agent has tried. A bigger network fixes capacity, not missing data. DQN scored essentially 0% of human level on Montezuma’s Revenge.',
+						'A network learns only about actions the agent has tried. A bigger network fixes capacity, not missing data. DQN scored essentially 0% of human level on Montezuma’s Revenge: random moves almost never reached a reward to learn from.',
 					cite: { deck: 'rl', slide: 39 }
 				},
 				{

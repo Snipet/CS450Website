@@ -490,7 +490,7 @@ export const section: FinalSection = {
 				{
 					slug: 'attention',
 					state: { preset: 'scaled' },
-					label: 'Divided by √d_k',
+					label: 'Divided by √d_{k}',
 					note: 'the same example with scaled scores'
 				},
 				{

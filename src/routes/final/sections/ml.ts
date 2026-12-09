@@ -150,7 +150,7 @@ export const section: FinalSection = {
 					{
 						cells: [
 							'Active learning',
-							'The algorithm can choose its own training examples, or ask a “teacher” for an answer on selected inputs',
+							'The learning algorithm can choose its own training examples, or ask a “teacher” for an answer on selected inputs',
 							'Annotators asked for a full segmentation of a chosen image'
 						],
 						cite: { deck: 'ml-intro', slide: 44 }
@@ -271,7 +271,7 @@ export const section: FinalSection = {
 					cite: { deck: 'ml-intro', slide: [25, 26] }
 				},
 				{
-					text: '**Repeated test submissions**: testing many slightly different solutions lets a team select the best by test performance. Methods are then chosen from the test data, not only from the training and validation data.',
+					text: '**Repeated test submissions**: testing many slightly different solutions lets a team select the best by test performance. It can also choose methods from the test data instead of using only the training and validation data.',
 					cite: { deck: 'ml-intro', slide: [25, 26] }
 				},
 				{
@@ -561,7 +561,7 @@ export const section: FinalSection = {
 					cite: { deck: 'decision-trees', slide: 68 }
 				},
 				{
-					text: '**Straight line**: in the slide example, a simple, linear model separates dark points from light points. It has some classification error, low variance, and bias present.',
+					text: '**Straight line**: a simple, linear model for separating dark points from light points in the slide example. It has some classification error, low variance, and bias present.',
 					cite: { deck: 'decision-trees', slide: 69 }
 				},
 				{
@@ -781,7 +781,7 @@ export const section: FinalSection = {
 					cite: { deck: 'clustering', slide: [17, 23] }
 				},
 				{
-					text: '**Elbow method**: plot SSE against k and look for where adding clusters stops helping much. SSE always decreases as k grows. On slide 50 the elbow is at k = 4.',
+					text: '**Elbow method**: to choose k, plot SSE against k and look for where adding clusters stops helping much. SSE always decreases as k grows, so smaller SSE is only “better” when k is fixed. On slide 50 the elbow is at k = 4.',
 					cite: { deck: 'clustering', slide: 50 }
 				},
 				{
@@ -927,6 +927,7 @@ export const section: FinalSection = {
 			},
 			code: {
 				label: 'K-means and agglomerative clustering',
+				kind: 'pseudocode',
 				text: "Basic K-means (slide 17)\n1: Select K points as the initial centroids.\n2: repeat\n3:    Form K clusters by assigning all points to the closest centroid.\n4:    Recompute the centroid of each cluster.\n5: until The centroids don't change\n\nAgglomerative clustering (slide 34)\n1. Compute the proximity matrix\n2. Let each data point be a cluster\n3. Repeat\n4.     Merge the two closest clusters\n5.     Update the proximity matrix\n6. Until only a single cluster remains",
 				note: 'Clustering, slides 17 and 34.'
 			},
@@ -1005,7 +1006,7 @@ export const section: FinalSection = {
 				{
 					question: 'Do two runs of k-means on the same data give the same clusters?',
 					answer:
-						'Not necessarily. With initial centroids chosen at random, runs produce different iterations and may produce different final clusters. A poor start can split one natural group in two and merge two others (slide 21). Compare the runs by SSE.',
+						'Not necessarily. With initial centroids chosen at random, different runs produce different iterations and may produce different final clusters. A poor start can split one natural group in two and merge two others (slide 21). Compare the runs by SSE.',
 					cite: { deck: 'clustering', slide: [20, 21] }
 				},
 				{

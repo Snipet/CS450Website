@@ -560,7 +560,7 @@ export const section: FinalSection = {
 					slug: 'neural-network',
 					state: { preset: 'cat-dog-truck' },
 					label: 'Cat, Dog, Truck',
-					note: 'softmax of the scores step by step: e^z, the total, divide'
+					note: 'softmax of the scores step by step: e^{z}, the total, divide'
 				},
 				{
 					slug: 'neural-network',
